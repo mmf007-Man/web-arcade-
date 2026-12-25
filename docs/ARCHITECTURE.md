@@ -58,6 +58,8 @@
 - **규약**:
   - `export const meta`: 타이틀, 아이콘, 카테고리, 저자 등 메타 정보.
   - `export class Game`: `mount(container)` 및 `unmount()` 생명주기 메서드 구현.
+  - `meta.responsive: true` (선택): 게임이 화면 크기에 스스로 맞춘다면 지정합니다. 지정하면 무대 없이 컨테이너에 직접 `mount`됩니다. 생략하면 태블릿에서 무대 방식으로 표시됩니다.
+- **태블릿 무대(`.game-stage`)**: 태블릿 조건(`(pointer: coarse) and (min-width: 600px) and (min-height: 600px)`)에서는 게임을 390px 폭의 무대에 올린 뒤 `transform: scale`로 확대합니다. 휴대폰과 PC의 화면은 그대로입니다.
 
 ---
 

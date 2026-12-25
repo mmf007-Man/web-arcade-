@@ -84,6 +84,31 @@
   - **화면 정중앙(`X=180`) 아웃홀 & 슬라이딩 물리**: 좌우 완벽 대칭 플리퍼와 정중앙 아웃홀 배치, 방향키 미입력 시 공이 튀지 않고 경사면을 따라 미끄러지는 물리 엔진 탑재.
 - **관련 파일**: [`games/pinball/index.js`](file:///c:/Users/xojhj/Desktop/게임/web-arcade--main/web-arcade--main/games/pinball/index.js), [`games/pinball/style.css`](file:///c:/Users/xojhj/Desktop/게임/web-arcade--main/web-arcade--main/games/pinball/style.css), [`games/manifest.json`](file:///c:/Users/xojhj/Desktop/게임/web-arcade--main/web-arcade--main/games/manifest.json), [`js/registry.js`](file:///c:/Users/xojhj/Desktop/게임/web-arcade--main/web-arcade--main/js/registry.js)
 
+---
+
+## 📅 작업 기록 (2026년 12월 25일)
+
+### 11. 🧩 매치 3(Match 3) 게임 추가
+- **배경**: 기존 7개 게임과 겹치지 않는 퍼즐 게임 요청. 무한 점수 도전 방식, 아이템, 콤보 보너스, 배경음악 요소를 함께 넣기로 함.
+- **조치 사항**:
+  - `games/match-3/` 신규 개발 (7×8 판, 보석 6종).
+  - 시간 게이지가 0이 되면 끝나는 무한 점수 도전 방식 적용. 에너지(1000점마다)로 망치·셔플·시간 충전 아이템 획득.
+  - 4개 연결은 줄 폭탄, L·T·십자 연결은 폭탄, 5개 연결은 무지개 보석 생성.
+  - 터치 드래그, 두 번 탭, 키보드 조작 지원. 최고 점수 저장, 효과음, 8비트 배경음악 탑재.
+  - `js/registry.js` 기본 목록, `README.md`, `docs/PRD.md`에 매치 3 추가 (총 8개).
+- **관련 파일**: [`games/match-3/index.js`](../games/match-3/index.js), [`games/match-3/style.css`](../games/match-3/style.css), [`games/match-3/logic/board.js`](../games/match-3/logic/board.js), [`games/match-3/utils/sound.js`](../games/match-3/utils/sound.js), [`games/manifest.json`](../games/manifest.json), [`js/registry.js`](../js/registry.js)
+
+---
+
+### 12. 📱 아이패드(태블릿) 전체 화면 지원
+- **배경**: 아이패드 등 태블릿에서 휴대폰 틀(9:16) 안에만 표시되어 화면을 꽉 채우지 못하는 문제 해결 요청.
+- **조치 사항**:
+  - 태블릿 조건(`(pointer: coarse) and (min-width: 600px) and (min-height: 600px)`)에서 휴대폰 틀 없이 화면 전체를 사용하도록 변경. 카탈로그는 여러 열로 표시.
+  - 기존 게임은 390px 폭의 무대(`.game-stage`)에 올린 뒤 `transform: scale`로 확대. 게임 메타에 `responsive: true`를 넣으면 무대 없이 컨테이너에 직접 `mount`.
+  - 매치 3은 `responsive: true`로 화면 크기에 스스로 맞춤. 휴대폰과 PC 화면은 그대로 유지.
+  - `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_GUIDE.md`에 태블릿 지원 및 확대 시 좌표 환산 안내 추가.
+- **관련 파일**: [`css/style.css`](../css/style.css), [`js/main.js`](../js/main.js), [`games/match-3/index.js`](../games/match-3/index.js), [`docs/DEVELOPMENT_GUIDE.md`](DEVELOPMENT_GUIDE.md)
+
 
 
 
