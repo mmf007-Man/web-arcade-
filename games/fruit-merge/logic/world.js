@@ -14,8 +14,8 @@ export const WIDTH = 400;
 export const HEIGHT = 560;
 export const LINE_Y = 100;
 export const DROP_Y = 50;
-export const RADII = [14, 20, 27, 33, 42, 52, 63, 74, 88, 104, 124];
-export const POINTS = [0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55];
+export const RADII = [14, 19, 25, 31, 39, 48, 58, 69, 82, 98];
+export const POINTS = [0, 1, 3, 6, 10, 15, 21, 28, 36, 45];
 export const VANISH_POINTS = 100;
 
 const MAX_LEVEL = RADII.length - 1;

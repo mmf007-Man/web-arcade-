@@ -16,7 +16,7 @@ const START_DELAY = 0.05;
 const FADE = 0.025;            // 즉시 정지할 때의 짧은 페이드(초)
 const STALE_MS = 250;          // 오디오가 깨어나기를 기다리다 이보다 늦으면 효과음은 버린다
 
-const MAX_LEVEL = 10;
+const MAX_LEVEL = 9;
 const HIT_GAP = 0.07;          // 충돌음 사이의 최소 간격(초)
 const HIT_PER_SECOND = 8;      // 1초에 낼 수 있는 충돌음 수
 const HIT_SOFT = 60;           // 이 속도 이하는 가장 작게
@@ -124,7 +124,7 @@ const SONG = buildSong();
 // 콤보가 오를수록 따라 올라가는 음계 (상한 있음)
 const COMBO_SCALE = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6', 'G6', 'A6'].map(hz);
 
-// 과일 단계(0~10)를 안전한 정수로
+// 과일 단계(0~9)를 안전한 정수로
 function clampLevel(level) {
   return Math.min(MAX_LEVEL, Math.max(0, Math.floor(Number(level)) || 0));
 }

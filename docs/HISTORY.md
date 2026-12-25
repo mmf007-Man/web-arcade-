@@ -135,6 +135,11 @@
   - `js/registry.js` 기본 목록에 추가 (총 9개).
 - **관련 파일**: [`games/fruit-merge/index.js`](../games/fruit-merge/index.js), [`games/fruit-merge/style.css`](../games/fruit-merge/style.css), [`games/fruit-merge/logic/world.js`](../games/fruit-merge/logic/world.js), [`games/fruit-merge/utils/sound.js`](../games/fruit-merge/utils/sound.js), [`js/registry.js`](../js/registry.js)
 
+---
 
-
-
+### 15. 🍉 과일 합치기 난이도 완화
+- **배경**: 난이도가 어렵다는 의견에 따라 과일을 한 단계 줄이기로 함.
+- **조치 사항**:
+  - 귤과 색이 비슷한 감을 빼서 11단계를 10단계(체리~수박)로 변경.
+  - 단계만 줄이면 버티는 난이도가 그대로여서, 과일 크기도 조금씩 줄임. 자동 플레이 기준으로 약 40% 더 오래 진행됨.
+- **관련 파일**: [`games/fruit-merge/index.js`](../games/fruit-merge/index.js), [`games/fruit-merge/logic/world.js`](../games/fruit-merge/logic/world.js), [`games/fruit-merge/utils/sound.js`](../games/fruit-merge/utils/sound.js)
