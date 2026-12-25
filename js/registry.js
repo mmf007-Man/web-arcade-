@@ -15,7 +15,7 @@ export class GameRegistry {
   async loadAllGames() {
     if (this.isLoaded) return Array.from(this.gamesMap.values());
 
-    let gameIds = ['dodge-poop', 'ladder-climb', 'match-3', 'merge-2048', 'minesweeper', 'pinball', 'snake', 'tetris'];
+    let gameIds = ['dodge-poop', 'fruit-merge', 'ladder-climb', 'match-3', 'merge-2048', 'minesweeper', 'pinball', 'snake', 'tetris'];
 
     try {
       const response = await fetch('./games/manifest.json?t=' + Date.now(), { cache: 'no-store' });

@@ -1,0 +1,425 @@
+/* ==========================================================================
+   🍉 과일 합치기 스타일시트
+   크기는 index.js의 layout()이 정하는 CSS 변수를 따른다.
+     --fm-u : 정보 영역의 글자·버튼·여백 기준 단위
+     --fm-c : 시작·게임 오버 카드의 기준 단위 (상자 크기에 비례)
+   정보 영역의 높이(4.2u, 옆 패널 5u·4u·7u 등)는 index.js의 배치 수치와 맞춰져 있다.
+   ========================================================================== */
+
+.fm-root {
+  --fm-u: 12px;
+  --fm-c: 12px;
+  --fm-hud-w: 340px;
+  --fm-panel-w: 190px;
+
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template: "header" auto "stage" auto "order" auto / minmax(0, 1fr);
+  row-gap: calc(var(--fm-u) * 0.5);
+  align-content: center;
+  justify-items: center;
+  overflow: hidden;
+  color: #f8fafc;
+  font-size: var(--fm-u);
+  line-height: 1.2;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.fm-root [hidden] {
+  display: none !important;
+}
+
+.fm-root canvas {
+  display: block;
+}
+
+.fm-root button {
+  font-family: inherit;
+  font-size: 1em;
+  line-height: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.fm-root button:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: -3px;
+}
+
+/* ──────────────────────────────────────────
+   1. 정보 영역
+   ────────────────────────────────────────── */
+.fm-header {
+  grid-area: header;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.25fr) minmax(0, 1fr)
+    calc(var(--fm-u) * 3.8) calc(var(--fm-u) * 4.8) calc(var(--fm-u) * 3.6);
+  grid-auto-rows: calc(var(--fm-u) * 4.2);
+  gap: calc(var(--fm-u) * 0.5);
+  width: var(--fm-hud-w);
+}
+
+.fm-box,
+.fm-root .fm-shake,
+.fm-root .fm-mute {
+  min-width: 0;
+  padding: 0;
+  background: rgba(30, 27, 75, 0.7);
+  border: 1px solid rgba(165, 180, 252, 0.22);
+  border-radius: calc(var(--fm-u) * 0.8);
+}
+
+.fm-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.fm-box-label {
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #a5b4fc;
+  white-space: nowrap;
+}
+
+.fm-box-value {
+  font-size: 1.35em;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fm-box-score .fm-box-value {
+  color: #fde047;
+}
+
+.fm-mute-icon {
+  font-size: 1.6em;
+  line-height: 1;
+}
+
+/* 흔들기 버튼: 그림, 이름, 충전 게이지, 개수 */
+.fm-root .fm-shake {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--fm-u) * 0.15);
+  background: linear-gradient(180deg, #6d28d9, #3b1a8f);
+  border-color: rgba(216, 180, 254, 0.55);
+}
+
+.fm-shake:active .fm-shake-icon {
+  transform: rotate(-8deg);
+}
+
+.fm-shake-icon {
+  width: calc(var(--fm-u) * 2.4);
+  height: calc(var(--fm-u) * 1.8);
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.fm-shake-icon circle {
+  fill: #fde047;
+  stroke: none;
+}
+
+.fm-shake-label {
+  font-size: 0.85em;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.fm-gauge {
+  width: 78%;
+  height: calc(var(--fm-u) * 0.4);
+  min-height: 4px;
+  overflow: hidden;
+  background: rgba(8, 5, 28, 0.75);
+  border-radius: 999px;
+}
+
+.fm-gauge-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #22d3ee, #fde047);
+  border-radius: 999px;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease-out;
+}
+
+.fm-badge {
+  position: absolute;
+  top: 0.2em;
+  right: 0.2em;
+  min-width: 1.45em;
+  font-size: 0.9em;
+  font-weight: 800;
+  line-height: 1.45em;
+  text-align: center;
+  color: #0f172a;
+  background: #fde047;
+  border-radius: 999px;
+}
+
+.fm-shake.fm-off .fm-shake-icon,
+.fm-shake.fm-off .fm-shake-label,
+.fm-shake.fm-off .fm-badge {
+  opacity: 0.45;
+}
+
+/* 과일 순서표 (캔버스에 그린다) */
+.fm-order {
+  grid-area: order;
+}
+
+/* ──────────────────────────────────────────
+   2. 상자
+   ────────────────────────────────────────── */
+.fm-stage {
+  grid-area: stage;
+  position: relative; /* 크기는 layout()이 캔버스와 똑같이 정한다 */
+}
+
+.fm-canvas {
+  border-radius: calc(var(--fm-u) * 0.9);
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+}
+
+.fm-toast {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 6%;
+  width: max-content;
+  max-width: 90%;
+  padding: 0.6em 1.1em;
+  font-size: calc(var(--fm-c) * 1.1);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+  background: rgba(15, 12, 41, 0.92);
+  border: 1px solid rgba(167, 139, 250, 0.7);
+  border-radius: 1em;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0.6em);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.fm-toast.fm-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ──────────────────────────────────────────
+   3. 시작 화면과 게임 오버
+   ────────────────────────────────────────── */
+.fm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  overflow: auto;
+  font-size: var(--fm-c);
+  background: rgba(6, 4, 22, 0.55);
+  border-radius: calc(var(--fm-u) * 0.9);
+  animation: fmFade 0.35s ease-out;
+}
+
+.fm-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9em;
+  max-width: 96%;
+  margin: auto; /* 넘칠 때도 위쪽이 잘리지 않는다 */
+  padding: 1.3em 1.2em;
+  text-align: center;
+  background: rgba(20, 16, 52, 0.94);
+  border: 1px solid rgba(167, 139, 250, 0.6);
+  border-radius: 1.4em;
+}
+
+.fm-card-title {
+  font-size: 2em;
+  font-weight: 900;
+}
+
+.fm-rules {
+  display: grid;
+  gap: 0.5em;
+  font-size: 1.1em;
+  line-height: 1.4;
+  text-align: left;
+  list-style: none;
+  color: #cbd5e1;
+  word-break: keep-all;
+}
+
+.fm-rules b {
+  color: #fde047;
+}
+
+.fm-root .fm-main-btn {
+  flex: none;
+  min-width: 9em;
+  min-height: 44px;
+  padding: 0.5em 1.6em;
+  font-size: 1.35em;
+  font-weight: 800;
+  background: linear-gradient(135deg, #7c3aed, #db2777);
+  border: none;
+  border-radius: 999px;
+}
+
+.fm-root .fm-main-btn.fm-sub-btn {
+  background: rgba(99, 102, 241, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(165, 180, 252, 0.6);
+}
+
+.fm-record {
+  font-size: 1.4em;
+  font-weight: 800;
+  color: #fde047;
+  animation: fmPulse 0.8s ease-in-out infinite;
+}
+
+.fm-final-score {
+  font-size: 3em;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.fm-final-fruit {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  font-size: 1.1em;
+  color: #cbd5e1;
+}
+
+.fm-final-fruit b {
+  display: block;
+  font-size: 1.35em;
+  color: #fff;
+}
+
+.fm-final-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3em 1.1em;
+  font-size: 1.1em;
+  color: #cbd5e1;
+}
+
+.fm-final-info b {
+  color: #fff;
+}
+
+/* ──────────────────────────────────────────
+   4. 가로 배치 (넓은 화면): 상자 옆에 정보 패널
+   ────────────────────────────────────────── */
+.fm-side {
+  grid-template: "stage header" auto "stage order" auto / auto var(--fm-panel-w);
+  justify-content: center;
+  column-gap: var(--fm-u);
+  row-gap: calc(var(--fm-u) * 0.7);
+}
+
+/* 상자가 패널보다 높을 때 패널이 벌어지지 않도록 위아래로 모은다 */
+.fm-side .fm-header {
+  align-self: end;
+  /* grid-template 한 줄 표기에는 repeat()를 쓸 수 없어 나눠 적는다 */
+  grid-template-areas:
+    "score score score score score score"
+    "best best best best mute mute"
+    "next next next shake shake shake";
+  grid-template-rows: calc(var(--fm-u) * 5) calc(var(--fm-u) * 4) calc(var(--fm-u) * 7);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: calc(var(--fm-u) * 0.7);
+  width: 100%;
+}
+
+.fm-side .fm-order {
+  align-self: start;
+}
+
+.fm-side .fm-box-score { grid-area: score; }
+.fm-side .fm-box-best { grid-area: best; }
+.fm-side .fm-box-next { grid-area: next; }
+.fm-side .fm-shake { grid-area: shake; }
+.fm-side .fm-mute { grid-area: mute; }
+
+.fm-side .fm-box-score .fm-box-value {
+  font-size: 2.1em;
+}
+
+.fm-side .fm-shake {
+  gap: calc(var(--fm-u) * 0.45);
+}
+
+.fm-side .fm-shake-icon {
+  width: calc(var(--fm-u) * 4);
+  height: calc(var(--fm-u) * 3);
+}
+
+.fm-side .fm-shake-label {
+  font-size: 1.05em;
+}
+
+.fm-side .fm-gauge {
+  height: calc(var(--fm-u) * 0.55);
+}
+
+.fm-side .fm-badge {
+  font-size: 1.1em;
+}
+
+/* ──────────────────────────────────────────
+   5. 움직임
+   ────────────────────────────────────────── */
+.fm-pulse {
+  animation: fmPulse 0.5s ease-out;
+}
+
+@keyframes fmPulse {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.1); }
+}
+
+@keyframes fmFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fm-pulse,
+  .fm-record,
+  .fm-overlay {
+    animation: none;
+  }
+
+  .fm-toast,
+  .fm-gauge-bar {
+    transition: none;
+  }
+}
