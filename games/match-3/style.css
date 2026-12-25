@@ -1,0 +1,817 @@
+/* ==========================================================================
+   💎 매치 3 스타일시트
+   크기는 index.js의 layout()이 정하는 CSS 변수를 따른다.
+     --m3-u : 글자·버튼·여백의 기준 단위
+     --m3-s : 보석 한 칸의 크기
+   보석 위치는 자기 크기 대비 %로 옮기므로 화면 크기가 바뀌어도 어긋나지 않는다.
+   ========================================================================== */
+
+.m3-root {
+  --m3-u: 12px;
+  --m3-s: 40px;
+  --m3-board-w: 292px;
+  --m3-panel-w: 200px;
+  --m3-hud-w: 300px;
+
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template: "header" auto "time" auto "stage" minmax(0, 1fr) "footer" auto / minmax(0, 1fr);
+  row-gap: calc(var(--m3-u) * 0.5);
+  justify-items: center;
+  overflow: hidden;
+  color: #f8fafc;
+  font-size: var(--m3-u);
+  line-height: 1.2;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.m3-root [hidden] {
+  display: none !important;
+}
+
+.m3-root button {
+  font-family: inherit;
+  font-size: 1em;
+  line-height: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.m3-root button:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: -3px;
+}
+
+.m3-defs {
+  position: absolute;
+}
+
+/* ──────────────────────────────────────────
+   1. 점수판
+   ────────────────────────────────────────── */
+.m3-header {
+  grid-area: header;
+  display: grid;
+  grid-template-columns: 1.3fr 1.2fr 0.7fr auto;
+  gap: calc(var(--m3-u) * 0.5);
+  width: var(--m3-hud-w);
+}
+
+.m3-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: calc(var(--m3-u) * 3.6);
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: calc(var(--m3-u) * 0.8);
+}
+
+.m3-box-label {
+  font-size: 0.9em;
+  font-weight: 700;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.m3-box-value {
+  font-size: 1.35em;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.m3-box-score .m3-box-value {
+  color: #fde047;
+}
+
+.m3-mute {
+  width: calc(var(--m3-u) * 3.6);
+  height: calc(var(--m3-u) * 3.6);
+  padding: 0;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: calc(var(--m3-u) * 0.8);
+}
+
+.m3-mute-icon {
+  font-size: 1.6em;
+  line-height: 1;
+}
+
+/* ──────────────────────────────────────────
+   2. 시간과 에너지 게이지
+   ────────────────────────────────────────── */
+.m3-time,
+.m3-energy {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--m3-u) * 0.5);
+}
+
+.m3-time {
+  grid-area: time;
+  width: var(--m3-hud-w);
+  height: calc(var(--m3-u) * 1.7);
+}
+
+.m3-energy {
+  width: 100%;
+  height: calc(var(--m3-u) * 1.4);
+}
+
+.m3-track {
+  flex: 1;
+  height: 70%;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+.m3-bar {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  transform: translateX(-100%);
+}
+
+.m3-time-bar {
+  background: linear-gradient(90deg, #22c55e, #38bdf8);
+}
+
+.m3-energy-bar {
+  background: linear-gradient(90deg, #f59e0b, #ec4899);
+  transition: transform 0.25s ease-out;
+}
+
+.m3-gauge-icon {
+  font-size: 1.1em;
+  line-height: 1;
+}
+
+.m3-time-text {
+  min-width: 2.6em;
+  font-size: 1.15em;
+  font-weight: 800;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.m3-danger .m3-time-bar {
+  background: linear-gradient(90deg, #dc2626, #fb7185);
+}
+
+.m3-danger .m3-time-text {
+  color: #fb7185;
+}
+
+.m3-danger .m3-time {
+  animation: m3Blink 0.8s ease-in-out infinite;
+}
+
+/* ──────────────────────────────────────────
+   3. 판
+   ────────────────────────────────────────── */
+.m3-stage {
+  grid-area: stage;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.m3-board {
+  width: var(--m3-board-w);
+  height: calc(var(--m3-s) * 8 + var(--m3-u));
+  padding: calc(var(--m3-u) * 0.5);
+  background: #0b1222;
+  border-radius: calc(var(--m3-u) * 1.1);
+  box-shadow: inset 0 0 0 2px rgba(168, 85, 247, 0.45);
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+}
+
+.m3-danger .m3-board {
+  box-shadow: inset 0 0 0 3px #f43f5e;
+}
+
+.m3-field {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* 터치는 항상 판이 받아, 보석이 사라져도 끊기지 않는다 */
+}
+
+.m3-gems {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(var(--m3-u) * 0.6);
+  background-color: rgba(148, 163, 184, 0.07);
+  /* 칸 경계선 */
+  background-image:
+    linear-gradient(90deg, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: var(--m3-s) var(--m3-s);
+}
+
+.m3-gem {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / 7);
+  height: calc(100% / 8);
+  will-change: transform;
+}
+
+.m3-gem-in {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 7%;
+}
+
+.m3-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 특수 보석: 칸 전체가 밝게 빛나고 흰 표시가 얹힌다 */
+.m3-special::before {
+  content: '';
+  position: absolute;
+  inset: 3%;
+  border-radius: 22%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1) 75%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+  animation: m3Glow 1.4s ease-in-out infinite alternate;
+}
+
+.m3-clear::before {
+  display: none;
+}
+
+.m3-special-rainbow .m3-gem-in {
+  padding: 3%;
+}
+
+.m3-hammering .m3-gem-in {
+  animation: m3Aim 0.5s ease-in-out infinite alternate;
+}
+
+.m3-hammering .m3-board {
+  box-shadow: inset 0 0 0 3px #fbbf24;
+  cursor: crosshair;
+}
+
+.m3-press .m3-gem-in {
+  transform: scale(1.12);
+}
+
+.m3-gem.m3-hint .m3-gem-in {
+  animation: m3Hint 0.9s ease-in-out infinite;
+}
+
+.m3-gem.m3-born .m3-gem-in {
+  animation: m3Born 0.2s ease-out;
+}
+
+.m3-gem.m3-clear .m3-gem-in {
+  animation: m3Clear 0.21s ease-in forwards;
+}
+
+/* 선택 테두리와 키보드 커서 */
+.m3-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / 7);
+  height: calc(100% / 8);
+}
+
+.m3-frame::before {
+  content: '';
+  position: absolute;
+  inset: 2%;
+  border-radius: 20%;
+}
+
+.m3-frame-select::before {
+  border: 3px solid #fff;
+  background: rgba(255, 255, 255, 0.16);
+  animation: m3Select 0.6s ease-in-out infinite alternate;
+}
+
+.m3-frame-cursor::before {
+  border: 3px dashed #38bdf8;
+}
+
+.m3-hammering .m3-frame-cursor::before {
+  border: 3px solid #fbbf24;
+  background: rgba(251, 191, 36, 0.3);
+}
+
+/* ──────────────────────────────────────────
+   4. 효과
+   ────────────────────────────────────────── */
+.m3-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.m3-fx > * {
+  position: absolute;
+}
+
+.m3-particle {
+  width: calc(var(--m3-s) * 0.16);
+  height: calc(var(--m3-s) * 0.16);
+  margin: calc(var(--m3-s) * -0.08);
+  border-radius: 30%;
+  animation: m3Particle 0.5s ease-out forwards;
+}
+
+.m3-popup {
+  z-index: 2;
+  font-size: calc(var(--m3-s) * 0.46);
+  font-weight: 900;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow: 0 0 4px #0f172a, 0 2px 4px #0f172a;
+  animation: m3Popup 0.8s ease-out forwards;
+}
+
+.m3-combo {
+  z-index: 3;
+  font-size: calc(var(--m3-s) * 0.8);
+  font-weight: 900;
+  white-space: nowrap;
+  color: #7dd3fc;
+  text-shadow: 0 0 6px #0f172a, 0 3px 6px #0f172a;
+  animation: m3Combo 0.9s ease-out forwards;
+}
+
+.m3-combo-2 {
+  font-size: calc(var(--m3-s) * 0.95);
+  color: #fde047;
+}
+
+.m3-combo-3 {
+  font-size: calc(var(--m3-s) * 1.1);
+  color: #fb923c;
+  text-shadow: 0 0 14px #ea580c, 0 3px 6px #0f172a;
+}
+
+.m3-combo-4 {
+  font-size: calc(var(--m3-s) * 1.25);
+  color: #fff;
+  text-shadow: 0 0 10px #ec4899, 0 0 24px #a855f7, 0 3px 6px #0f172a;
+}
+
+/* 특수 보석이 휩쓴 칸 */
+.m3-hit {
+  width: var(--m3-s);
+  height: var(--m3-s);
+  margin: calc(var(--m3-s) * -0.5);
+  border-radius: 20%;
+  background: rgba(255, 255, 255, 0.75);
+  animation: m3Hit 0.3s ease-out forwards;
+}
+
+/* 특수 보석 발동 */
+.m3-blast-row {
+  left: 0 !important;
+  width: 100%;
+  height: calc(var(--m3-s) * 0.7);
+  margin-top: calc(var(--m3-s) * -0.35);
+  background: linear-gradient(180deg, transparent, #fff 45%, #fff 55%, transparent);
+  animation: m3BlastRow 0.4s ease-out forwards;
+}
+
+.m3-blast-col {
+  top: 0 !important;
+  width: calc(var(--m3-s) * 0.7);
+  height: 100%;
+  margin-left: calc(var(--m3-s) * -0.35);
+  background: linear-gradient(90deg, transparent, #fff 45%, #fff 55%, transparent);
+  animation: m3BlastCol 0.4s ease-out forwards;
+}
+
+.m3-blast-bomb {
+  width: calc(var(--m3-s) * 3);
+  height: calc(var(--m3-s) * 3);
+  margin: calc(var(--m3-s) * -1.5);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgba(253, 224, 71, 0.75) 55%, transparent);
+  animation: m3BlastBomb 0.4s ease-out forwards;
+}
+
+.m3-blast-rainbow {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--m3-u) * 0.6);
+  background: linear-gradient(120deg, #f43f5e, #fb7a1e, #facc15, #22c55e, #0ea5e9, #a855f7);
+  animation: m3Flash 0.4s ease-out forwards;
+}
+
+.m3-hammer-hit {
+  width: var(--m3-s);
+  height: var(--m3-s);
+  margin: calc(var(--m3-s) * -0.5);
+  font-size: calc(var(--m3-s) * 0.8);
+  line-height: var(--m3-s);
+  text-align: center;
+  transform-origin: 90% 90%;
+  animation: m3Hammer 0.24s ease-in forwards;
+}
+
+.m3-shake {
+  animation: m3Shake 0.3s linear;
+}
+
+.m3-pulse {
+  animation: m3Pulse 0.5s ease-out;
+}
+
+.m3-toast {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 8%;
+  width: max-content;
+  max-width: 94%;
+  padding: 0.6em 1.1em;
+  font-size: 1.15em;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  white-space: pre-line;
+  word-break: keep-all;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  border-radius: 1em;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0.6em);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.m3-toast.m3-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ──────────────────────────────────────────
+   5. 에너지와 아이템
+   ────────────────────────────────────────── */
+.m3-footer {
+  grid-area: footer;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--m3-u) * 0.5);
+  width: var(--m3-hud-w);
+}
+
+.m3-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--m3-u) * 0.6);
+}
+
+.m3-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  height: calc(var(--m3-u) * 4);
+  padding: 0;
+  background: linear-gradient(180deg, #334155, #1e293b);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: calc(var(--m3-u) * 0.9);
+}
+
+.m3-item:active {
+  transform: scale(0.96);
+}
+
+.m3-item-icon {
+  font-size: 1.7em;
+  line-height: 1;
+}
+
+.m3-item-label {
+  font-size: 1.05em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.m3-badge {
+  position: absolute;
+  top: -0.5em; /* 긴 이름(시간 충전)을 가리지 않도록 모서리에 걸친다 */
+  right: -0.15em;
+  min-width: 1.6em;
+  padding: 0 0.35em;
+  font-size: 0.95em;
+  font-weight: 800;
+  line-height: 1.6em;
+  text-align: center;
+  color: #0f172a;
+  background: #fde047;
+  border-radius: 999px;
+}
+
+.m3-item.m3-off > * {
+  opacity: 0.45;
+}
+
+.m3-item.m3-active {
+  background: linear-gradient(180deg, #f59e0b, #b45309);
+  border-color: #fde68a;
+}
+
+/* ──────────────────────────────────────────
+   6. 시작 화면과 게임 오버
+   ────────────────────────────────────────── */
+.m3-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  overflow: auto;
+  background: rgba(7, 10, 18, 0.72);
+  border-radius: calc(var(--m3-u) * 1.1);
+}
+
+.m3-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--m3-u) * 0.9);
+  max-width: 96%;
+  margin: auto; /* 넘칠 때도 위쪽이 잘리지 않는다 */
+  padding: calc(var(--m3-u) * 1.2);
+  text-align: center;
+  background: rgba(19, 25, 39, 0.96);
+  border: 1px solid rgba(168, 85, 247, 0.5);
+  border-radius: calc(var(--m3-u) * 1.3);
+}
+
+.m3-card-title {
+  font-size: 2em;
+  font-weight: 900;
+}
+
+.m3-rules {
+  display: grid;
+  gap: 0.55em;
+  font-size: 1.15em;
+  line-height: 1.4;
+  text-align: left;
+  list-style: none;
+  color: #cbd5e1;
+  word-break: keep-all;
+}
+
+.m3-rules b {
+  color: #fde047;
+}
+
+.m3-root .m3-main-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0.6em 2em;
+  font-size: 1.4em;
+  font-weight: 800;
+  background: linear-gradient(135deg, #9333ea, #db2777);
+  border: none;
+  border-radius: 999px;
+}
+
+.m3-record {
+  font-size: 1.4em;
+  font-weight: 800;
+  color: #fde047;
+  animation: m3Pulse 0.8s ease-in-out infinite;
+}
+
+.m3-final-score {
+  font-size: 3em;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.m3-final-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3em 1.1em;
+  font-size: 1.1em;
+  color: #cbd5e1;
+}
+
+.m3-final-info b {
+  color: #fff;
+}
+
+/* ──────────────────────────────────────────
+   7. 가로 배치 (넓고 낮은 화면): 판 옆에 정보 패널
+   ────────────────────────────────────────── */
+.m3-side {
+  grid-template:
+    "stage header" auto
+    "stage time" auto
+    "stage footer" auto / var(--m3-board-w) var(--m3-panel-w);
+  align-content: center;
+  justify-content: center;
+  column-gap: var(--m3-u);
+  row-gap: calc(var(--m3-u) * 0.8);
+}
+
+.m3-side .m3-header,
+.m3-side .m3-time,
+.m3-side .m3-footer {
+  width: 100%;
+}
+
+/* 판이 패널보다 높을 때 패널 줄 사이가 벌어지지 않도록 위아래로 모은다 */
+.m3-side .m3-header {
+  align-self: end;
+  grid-template-columns: 1.4fr 1fr auto;
+}
+
+.m3-side .m3-time {
+  align-self: center;
+}
+
+.m3-side .m3-footer {
+  align-self: start;
+}
+
+.m3-side .m3-box-score {
+  grid-column: 1 / -1;
+}
+
+.m3-side .m3-item {
+  flex-direction: column;
+  gap: 0.15em;
+  height: calc(var(--m3-u) * 5);
+}
+
+.m3-side .m3-item-label {
+  font-size: 0.95em;
+}
+
+/* ──────────────────────────────────────────
+   8. 움직임
+   ────────────────────────────────────────── */
+@keyframes m3Clear {
+  0% { transform: scale(1); opacity: 1; }
+  35% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.1); opacity: 0; }
+}
+
+@keyframes m3Born {
+  0% { transform: scale(0.2); }
+  65% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@keyframes m3Land {
+  0% { transform: scale(1); }
+  40% { transform: translateY(5%) scale(1.07, 0.9); }
+  100% { transform: scale(1); }
+}
+
+@keyframes m3Hint {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.1) rotate(-6deg); }
+  75% { transform: scale(1.1) rotate(6deg); }
+}
+
+@keyframes m3Aim {
+  from { transform: scale(0.88); }
+  to { transform: scale(0.96); }
+}
+
+@keyframes m3Glow {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+@keyframes m3Select {
+  from { transform: scale(1); }
+  to { transform: scale(0.92); }
+}
+
+@keyframes m3Blink {
+  50% { opacity: 0.55; }
+}
+
+@keyframes m3Particle {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% {
+    transform: translate(calc(var(--m3-s) * var(--m3-dx)), calc(var(--m3-s) * var(--m3-dy))) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes m3Popup {
+  0% { transform: translate(-50%, -30%) scale(0.6); opacity: 0; }
+  20% { transform: translate(-50%, -50%) scale(var(--m3-pop, 1)); opacity: 1; }
+  70% { transform: translate(-50%, -90%) scale(var(--m3-pop, 1)); opacity: 1; }
+  100% { transform: translate(-50%, -130%) scale(var(--m3-pop, 1)); opacity: 0; }
+}
+
+@keyframes m3Combo {
+  0% { transform: translate(-50%, -50%) scale(0.4) rotate(-6deg); opacity: 0; }
+  20% { transform: translate(-50%, -50%) scale(1.2) rotate(-3deg); opacity: 1; }
+  35%, 70% { transform: translate(-50%, -50%) scale(1) rotate(-3deg); opacity: 1; }
+  100% { transform: translate(-50%, -90%) scale(1) rotate(-3deg); opacity: 0; }
+}
+
+@keyframes m3Hit {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(1.05); opacity: 0; }
+}
+
+@keyframes m3BlastRow {
+  0% { transform: scale(0.1, 1); opacity: 1; }
+  45% { transform: scale(1, 1); opacity: 1; }
+  100% { transform: scale(1, 0.1); opacity: 0; }
+}
+
+@keyframes m3BlastCol {
+  0% { transform: scale(1, 0.1); opacity: 1; }
+  45% { transform: scale(1, 1); opacity: 1; }
+  100% { transform: scale(0.1, 1); opacity: 0; }
+}
+
+@keyframes m3BlastBomb {
+  0% { transform: scale(0.2); opacity: 1; }
+  60% { transform: scale(1.1); opacity: 0.9; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+
+@keyframes m3Flash {
+  0% { opacity: 0; }
+  30% { opacity: 0.55; }
+  100% { opacity: 0; }
+}
+
+@keyframes m3Hammer {
+  0% { transform: rotate(50deg) scale(1.3); }
+  100% { transform: rotate(-25deg) scale(1.1); }
+}
+
+@keyframes m3Shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-1.2%, 0.6%); }
+  40% { transform: translate(1.1%, -0.7%); }
+  60% { transform: translate(-0.8%, -0.4%); }
+  80% { transform: translate(0.5%, 0.4%); }
+}
+
+@keyframes m3Pulse {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.1); }
+}
+
+/* 움직임 줄이기 설정: 진행에 필요한 이동만 남긴다 */
+@media (prefers-reduced-motion: reduce) {
+  .m3-special::before,
+  .m3-frame-select::before,
+  .m3-danger .m3-time,
+  .m3-hammering .m3-gem-in,
+  .m3-record,
+  .m3-pulse,
+  .m3-shake {
+    animation: none;
+  }
+
+  .m3-gem.m3-hint .m3-gem-in {
+    animation: none;
+    opacity: 0.55;
+  }
+
+  .m3-svg {
+    animation: none !important;
+  }
+}
