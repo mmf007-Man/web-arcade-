@@ -7,6 +7,7 @@ index.html과 games/ 모듈들을 브라우저에 실시간 서빙합니다.
 """
 
 import os
+import re
 import sys
 import json
 import socket
@@ -107,7 +108,11 @@ class ArcadeHTTPRequestHandler(BaseHTTPRequestHandler):
         real_root = os.path.realpath(ROOT_DIR)
         real_file = os.path.realpath(file_path)
 
-        if not real_file.startswith(real_root):
+        # 보안 검사: 숨김 파일/폴더('.'으로 시작, '..' 포함)와 루트 밖 접근 차단
+        has_hidden = any(part.startswith('.') for part in re.split(r'[/\\]', req_path))
+        is_inside = real_file == real_root or real_file.startswith(real_root + os.sep)
+
+        if has_hidden or not is_inside:
             self.send_response(403)
             self.send_header('Content-Type', 'text/plain; charset=utf-8')
             self.end_headers()
@@ -158,7 +163,8 @@ def start_server(port):
         sys.stdout.flush()
         server.serve_forever()
     except OSError as e:
-        if e.errno in (98, 10048):
+        # 포트 사용 중 오류 번호: macOS 48, Linux 98, Windows 10048
+        if e.errno in (48, 98, 10048):
             print(f"⚠️  Port {port} is in use. Trying port {port + 1}...")
             start_server(port + 1)
         else:

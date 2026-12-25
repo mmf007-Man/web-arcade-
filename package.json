@@ -4,8 +4,8 @@
   "description": "9:16 Mobile-First Web Arcade Lounge",
   "type": "module",
   "scripts": {
-    "dev": "python scripts/server.py",
-    "start": "python scripts/server.py"
+    "dev": "python scripts/server.py || python3 scripts/server.py",
+    "start": "python scripts/server.py || python3 scripts/server.py"
   },
   "keywords": [
     "arcade",

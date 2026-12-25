@@ -96,8 +96,11 @@ function startServer(port) {
 
     const filePath = path.join(ROOT_DIR, reqPath);
 
-    // 보안 검사: ROOT_DIR 외부 접근 차단
-    if (!filePath.startsWith(ROOT_DIR)) {
+    // 보안 검사: 숨김 파일/폴더('.'으로 시작, '..' 포함)와 ROOT_DIR 외부 접근 차단
+    const hasHidden = reqPath.split(/[/\\]/).some(part => part.startsWith('.'));
+    const isInside = filePath === ROOT_DIR || filePath.startsWith(ROOT_DIR + path.sep);
+
+    if (hasHidden || !isInside) {
       res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('403 Forbidden');
       return;
