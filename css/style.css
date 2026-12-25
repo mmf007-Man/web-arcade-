@@ -310,3 +310,123 @@ body {
   align-items: center;
   flex: 1;
 }
+
+/* 태블릿용 게임 무대 (js/main.js가 생성, 확대는 transform으로만 처리) */
+.modal-content.has-stage {
+  position: relative;
+}
+
+.game-stage {
+  position: absolute;
+  top: 8px; /* .modal-content의 상단 padding과 동일 */
+  left: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-origin: top center;
+  transform: translateX(-50%);
+}
+
+/* 태블릿: 휴대폰 틀 없이 화면 전체 사용 (js/main.js의 TABLET_QUERY와 동일한 조건) */
+@media (pointer: coarse) and (min-width: 600px) and (min-height: 600px) {
+  body {
+    padding: 0;
+  }
+
+  .mobile-app-wrapper {
+    max-width: none;
+    min-height: 100dvh;
+    max-height: none;
+    height: 100dvh;
+    aspect-ratio: auto;
+    border: none;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  /* 모달은 absolute라 wrapper의 padding을 따르지 않으므로 안전 영역을 따로 반영 */
+  .modal-overlay {
+    padding:
+      calc(8px + env(safe-area-inset-top))
+      calc(8px + env(safe-area-inset-right))
+      calc(8px + env(safe-area-inset-bottom))
+      calc(8px + env(safe-area-inset-left));
+  }
+
+  .arcade-header {
+    padding: 16px 24px;
+  }
+
+  .arcade-logo {
+    font-size: 1.5rem;
+  }
+
+  .arcade-tagline {
+    font-size: 0.85rem;
+  }
+
+  .hero-banner {
+    margin: 16px 20px 2px 20px;
+    padding: 18px 20px;
+  }
+
+  .hero-title {
+    font-size: 1.4rem;
+  }
+
+  .hero-subtitle {
+    font-size: 0.92rem;
+  }
+
+  .arcade-container {
+    padding: 14px 20px 28px 20px;
+  }
+
+  .section-title {
+    font-size: 1.2rem;
+  }
+
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .game-card {
+    height: 136px;
+  }
+
+  .card-thumbnail {
+    width: 116px;
+    font-size: 3.1rem;
+  }
+
+  .card-body {
+    padding: 12px 14px;
+  }
+
+  .card-category {
+    font-size: 0.74rem;
+  }
+
+  .card-title {
+    font-size: 1.12rem;
+  }
+
+  .card-desc {
+    font-size: 0.85rem;
+  }
+
+  .card-footer {
+    font-size: 0.8rem;
+  }
+
+  .modal-title {
+    font-size: 1.15rem;
+  }
+
+  .modal-close-btn {
+    font-size: 1.8rem;
+    padding: 2px 10px;
+  }
+}

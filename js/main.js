@@ -1,5 +1,10 @@
 import { gameRegistry } from './registry.js';
 
+// 태블릿 판정 (css/style.css의 태블릿 미디어 쿼리와 동일한 조건)
+const TABLET_QUERY = '(pointer: coarse) and (min-width: 600px) and (min-height: 600px)';
+const STAGE_WIDTH = 390; // 무대의 레이아웃 폭 (휴대폰 화면 기준)
+const STAGE_MAX_SCALE = 2.5;
+
 class ArcadeLoungeApp {
   constructor() {
     this.catalogContainer = document.getElementById('arcade-catalog');
@@ -11,6 +16,9 @@ class ArcadeLoungeApp {
     this.modalCloseBtn = document.getElementById('modal-close-btn');
 
     this.currentGameInstance = null;
+    this.stageEl = null;
+    this.stageObserver = null;
+    this.stageFrame = 0;
     this.isDragging = false;
     this.hasMoved = false;
 
@@ -124,12 +132,95 @@ class ArcadeLoungeApp {
       try { this.currentGameInstance.unmount(); } catch (e) { console.error(e); }
       this.currentGameInstance = null;
     }
+    this.destroyStage();
 
     this.modalGameName.textContent = meta.title;
     this.modalEl.classList.add('active');
 
     this.currentGameInstance = new GameClass();
-    this.currentGameInstance.mount(this.modalGameContainer);
+
+    if (meta.responsive === true || !window.matchMedia(TABLET_QUERY).matches) {
+      this.currentGameInstance.mount(this.modalGameContainer);
+      return;
+    }
+
+    this.createStage();
+    try {
+      this.currentGameInstance.mount(this.stageEl);
+    } finally {
+      // mount가 중간에 실패해도 이미 그려진 화면은 보이도록 맞춤 처리는 항상 수행
+      this.watchStage();
+    }
+  }
+
+  // 태블릿: 고정 폭 '무대'에 게임을 올리고 transform으로만 확대
+  createStage() {
+    this.modalGameContainer.innerHTML = '';
+    this.modalGameContainer.classList.add('has-stage');
+    this.stageEl = document.createElement('div');
+    this.stageEl.className = 'game-stage';
+    this.modalGameContainer.appendChild(this.stageEl);
+    // 게임이 mount 시점에 크기를 재므로 폭을 먼저 정해 둠
+    this.fitStage();
+  }
+
+  watchStage() {
+    this.fitStage();
+    if (!window.ResizeObserver) return;
+
+    this.stageObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(this.stageFrame);
+      this.stageFrame = requestAnimationFrame(() => this.fitStage());
+    });
+    this.stageObserver.observe(this.modalGameContainer); // 화면 회전·크기 변경
+    const gameEl = this.stageEl.firstElementChild;
+    if (gameEl) this.stageObserver.observe(gameEl); // 게임 CSS 지연 로드 등 높이 변화
+  }
+
+  fitStage() {
+    const stage = this.stageEl;
+    if (!stage) return;
+
+    const container = this.modalGameContainer;
+    const style = getComputedStyle(container);
+    const availW = container.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const availH = container.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    if (availW <= 0 || availH <= 0) return;
+
+    // 값이 실제로 바뀔 때만 써서 옵저버가 반복 호출되지 않게 함
+    const setStyle = (prop, value) => {
+      if (stage.dataset[prop] !== value) {
+        stage.dataset[prop] = value;
+        stage.style[prop] = value;
+      }
+    };
+
+    const width = Math.min(STAGE_WIDTH, availW);
+    setStyle('width', `${width}px`);
+
+    // offsetWidth/Height는 transform의 영향을 받지 않는 레이아웃 값
+    const gameEl = stage.firstElementChild;
+    let scale = 1;
+    if (gameEl && gameEl.offsetHeight > 0) {
+      const fit = Math.min(availW / Math.max(width, gameEl.offsetWidth), availH / gameEl.offsetHeight);
+      scale = Math.max(1, Math.min(fit, STAGE_MAX_SCALE));
+    }
+
+    setStyle('minHeight', `${Math.floor(availH / scale)}px`);
+    setStyle('transform', `translateX(-50%) scale(${scale.toFixed(4)})`);
+  }
+
+  destroyStage() {
+    if (this.stageObserver) {
+      this.stageObserver.disconnect();
+      this.stageObserver = null;
+    }
+    cancelAnimationFrame(this.stageFrame);
+    if (this.stageEl) {
+      this.stageEl.remove();
+      this.stageEl = null;
+    }
+    this.modalGameContainer.classList.remove('has-stage');
   }
 
   closeGameModal() {
@@ -138,6 +229,7 @@ class ArcadeLoungeApp {
       this.currentGameInstance = null;
     }
     this.modalEl.classList.remove('active');
+    this.destroyStage();
     this.modalGameContainer.innerHTML = '';
   }
 }
