@@ -3,8 +3,10 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
+  width: 100%;
   max-width: 100%;
   padding: 10px;
+  container-type: inline-size; /* 칸 크기 계산(cqw)의 기준 폭 */
 }
 
 .ms-difficulty-selector {
@@ -72,26 +74,33 @@
 }
 
 .ms-board {
+  --ms-gap: 2px;
+  --ms-pad: 8px;
+  --ms-border: 2px;
+  /* 칸 크기 = (사용 가능 폭 - 여백 - 테두리 - 간격) / 열 수, 최대 38px */
+  --ms-cell-size: min(38px, calc((100cqw - 2 * var(--ms-pad) - 2 * var(--ms-border) - (var(--ms-cols, 9) - 1) * var(--ms-gap)) / var(--ms-cols, 9)));
   display: grid;
-  gap: 2px;
+  grid-template-columns: repeat(var(--ms-cols, 9), var(--ms-cell-size));
+  gap: var(--ms-gap);
   background-color: #1e293b;
-  padding: 8px;
+  padding: var(--ms-pad);
   border-radius: 8px;
-  border: 2px solid #334155;
-  /* 가로 스크롤 제거 - 셀 크기가 동적으로 조정됨 */
+  border: var(--ms-border) solid #334155;
 }
 
 .ms-cell {
-  width: var(--ms-cell-size, 36px);
-  height: var(--ms-cell-size, 36px);
+  width: var(--ms-cell-size);
+  height: var(--ms-cell-size);
+  overflow: hidden;
+  line-height: 1;
   background-color: #334155;
   border-radius: 4px;
   display: flex;
   justify-content: center;
   align-items: center;
   font-weight: 800;
-  /* 셀 크기에 비례한 폰트 크기 (최소 10px) */
-  font-size: clamp(10px, calc(var(--ms-cell-size, 36px) * 0.55), 1.1rem);
+  /* 칸 크기에 비례한 글자 크기 */
+  font-size: min(1.1rem, calc(var(--ms-cell-size) * 0.6));
   cursor: pointer;
   user-select: none;
   transition: background-color 0.1s ease;

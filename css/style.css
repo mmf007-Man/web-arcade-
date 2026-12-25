@@ -308,6 +308,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  align-items: safe center; /* 창보다 높은 게임의 위쪽 잘림 방지 */
   flex: 1;
 }
 

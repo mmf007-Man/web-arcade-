@@ -13,6 +13,12 @@ const COLS = 10;
 const ROWS = 20;
 const BLOCK_SIZE = 18;
 
+// 캔버스 논리 크기와 내부 해상도 배율 (고해상도 화면·태블릿 확대에서도 또렷하게)
+const BOARD_WIDTH = COLS * BLOCK_SIZE;   // 180
+const BOARD_HEIGHT = ROWS * BLOCK_SIZE;  // 360
+const NEXT_SIZE = 60;
+const K = 4;
+
 const SHAPES = [
   [],
   [[1, 1, 1, 1]],         // I (Cyan)
@@ -94,12 +100,12 @@ export class Game {
           </div>
           <div class="tetris-next-box">
             <span>NEXT</span>
-            <canvas id="tetris-next-canvas" width="60" height="60" class="tetris-next-canvas"></canvas>
+            <canvas id="tetris-next-canvas" class="tetris-next-canvas" style="width: 62px; height: 62px;"></canvas>
           </div>
         </div>
 
-        <!-- 게임 캔버스 -->
-        <canvas id="tetris-canvas" width="180" height="360" class="tetris-canvas"></canvas>
+        <!-- 게임 캔버스 (표시 크기는 테두리 포함) -->
+        <canvas id="tetris-canvas" class="tetris-canvas" style="width: 184px; height: 364px;"></canvas>
 
         <!-- 모바일 컨트롤 버튼 패드 -->
         <div class="tetris-controls">
@@ -119,9 +125,15 @@ export class Game {
     `;
 
     this.canvas = this.container.querySelector('#tetris-canvas');
+    this.canvas.width = BOARD_WIDTH * K;
+    this.canvas.height = BOARD_HEIGHT * K;
     this.ctx = this.canvas.getContext('2d');
+    this.ctx.setTransform(K, 0, 0, K, 0, 0);
     this.nextCanvas = this.container.querySelector('#tetris-next-canvas');
+    this.nextCanvas.width = NEXT_SIZE * K;
+    this.nextCanvas.height = NEXT_SIZE * K;
     this.nextCtx = this.nextCanvas.getContext('2d');
+    this.nextCtx.setTransform(K, 0, 0, K, 0, 0);
 
     // 키보드
     window.addEventListener('keydown', this.handleKeyDown);
@@ -192,6 +204,7 @@ export class Game {
     this.nextPiece = this.generateRandomPiece();
     this.updateScoreUI();
     this.spawnPiece();
+    this.draw(); // 이전 화면이 남지 않도록 바로 그림
     this.gameInterval = setInterval(() => this.moveDown(), 500);
   }
 
@@ -229,20 +242,20 @@ export class Game {
     // 캔버스 위에 게임오버 오버레이 렌더링
     const ctx = this.ctx;
     ctx.fillStyle = 'rgba(11, 15, 25, 0.82)';
-    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.fillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
 
     ctx.fillStyle = '#ef4444';
     ctx.font = 'bold 22px "Outfit", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('GAME OVER', this.canvas.width / 2, this.canvas.height / 2 - 16);
+    ctx.fillText('GAME OVER', BOARD_WIDTH / 2, BOARD_HEIGHT / 2 - 16);
 
     ctx.fillStyle = '#f8fafc';
     ctx.font = '14px "Outfit", sans-serif';
-    ctx.fillText(`최종 점수: ${this.score}`, this.canvas.width / 2, this.canvas.height / 2 + 12);
+    ctx.fillText(`최종 점수: ${this.score}`, BOARD_WIDTH / 2, BOARD_HEIGHT / 2 + 12);
 
     ctx.fillStyle = '#a855f7';
     ctx.font = '12px "Outfit", sans-serif';
-    ctx.fillText('↺ 버튼으로 다시 시작', this.canvas.width / 2, this.canvas.height / 2 + 36);
+    ctx.fillText('↺ 버튼으로 다시 시작', BOARD_WIDTH / 2, BOARD_HEIGHT / 2 + 36);
   }
 
   moveLeft() {
@@ -356,13 +369,13 @@ export class Game {
   drawNextPiece() {
     if (!this.nextPiece || !this.nextCtx) return;
     this.nextCtx.fillStyle = '#0f172a';
-    this.nextCtx.fillRect(0, 0, this.nextCanvas.width, this.nextCanvas.height);
+    this.nextCtx.fillRect(0, 0, NEXT_SIZE, NEXT_SIZE);
 
     const shape = this.nextPiece.shape;
     const color = COLORS[this.nextPiece.typeId];
     const size = 12;
-    const offsetX = (this.nextCanvas.width - shape[0].length * size) / 2;
-    const offsetY = (this.nextCanvas.height - shape.length * size) / 2;
+    const offsetX = (NEXT_SIZE - shape[0].length * size) / 2;
+    const offsetY = (NEXT_SIZE - shape.length * size) / 2;
 
     for (let r = 0; r < shape.length; r++) {
       for (let c = 0; c < shape[r].length; c++) {
@@ -376,14 +389,21 @@ export class Game {
 
   draw() {
     this.ctx.fillStyle = '#0f172a';
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    this.ctx.fillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
 
-    this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        this.ctx.strokeRect(c * BLOCK_SIZE, r * BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
-      }
+    // 격자: 반 픽셀 위치에 한 번씩만 그려 또렷하고 은은하게
+    this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+    this.ctx.lineWidth = 1;
+    this.ctx.beginPath();
+    for (let c = 1; c < COLS; c++) {
+      this.ctx.moveTo(c * BLOCK_SIZE + 0.5, 0);
+      this.ctx.lineTo(c * BLOCK_SIZE + 0.5, BOARD_HEIGHT);
     }
+    for (let r = 1; r < ROWS; r++) {
+      this.ctx.moveTo(0, r * BLOCK_SIZE + 0.5);
+      this.ctx.lineTo(BOARD_WIDTH, r * BLOCK_SIZE + 0.5);
+    }
+    this.ctx.stroke();
 
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
@@ -423,11 +443,14 @@ export class Game {
   }
 
   drawGhostBlock(x, y, color) {
+    this.ctx.save();
     this.ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
     this.ctx.fillRect(x * BLOCK_SIZE + 1, y * BLOCK_SIZE + 1, BLOCK_SIZE - 2, BLOCK_SIZE - 2);
     this.ctx.strokeStyle = color;
     this.ctx.lineWidth = 1.5;
-    this.ctx.strokeRect(x * BLOCK_SIZE + 1, y * BLOCK_SIZE + 1, BLOCK_SIZE - 2, BLOCK_SIZE - 2);
+    // 선 두께의 절반만큼 안으로 들여 선의 바깥 가장자리를 블록 경계에 맞춤
+    this.ctx.strokeRect(x * BLOCK_SIZE + 1.75, y * BLOCK_SIZE + 1.75, BLOCK_SIZE - 3.5, BLOCK_SIZE - 3.5);
+    this.ctx.restore();
   }
 
   drawBlock(x, y, color, alpha = 1.0) {
@@ -437,7 +460,7 @@ export class Game {
     this.ctx.fillRect(x * BLOCK_SIZE + 1, y * BLOCK_SIZE + 1, BLOCK_SIZE - 2, BLOCK_SIZE - 2);
     this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
     this.ctx.lineWidth = 1;
-    this.ctx.strokeRect(x * BLOCK_SIZE + 1, y * BLOCK_SIZE + 1, BLOCK_SIZE - 2, BLOCK_SIZE - 2);
+    this.ctx.strokeRect(x * BLOCK_SIZE + 1.5, y * BLOCK_SIZE + 1.5, BLOCK_SIZE - 3, BLOCK_SIZE - 3);
     this.ctx.restore();
   }
 }

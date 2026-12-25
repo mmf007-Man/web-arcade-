@@ -21,7 +21,6 @@ export class Game {
     this.game = null;
     this.timer = null;
     this.styleLink = null;
-    this._resizeObserver = null;
     this.cellElements = [];
     this.longPressTimer = null;
   }
@@ -49,10 +48,6 @@ export class Game {
   unmount() {
     if (this.timer) {
       this.timer.stop();
-    }
-    if (this._resizeObserver) {
-      this._resizeObserver.disconnect();
-      this._resizeObserver = null;
     }
     if (this.container) {
       this.container.innerHTML = '';
@@ -102,14 +97,6 @@ export class Game {
     });
 
     this.updateBestScoreDisplay();
-
-    if (window.ResizeObserver) {
-      this._resizeObserver = new ResizeObserver(() => {
-        this.adjustCellSize();
-      });
-      const containerEl = this.container.querySelector('.ms-game-container');
-      if (containerEl) this._resizeObserver.observe(containerEl);
-    }
   }
 
   changeDifficulty(levelKey) {
@@ -133,40 +120,12 @@ export class Game {
     this.updateBoardDOM();
   }
 
-  computeCellSize() {
-    const containerEl = this.container.querySelector('.ms-game-container');
-    const boardEl = this.container.querySelector('#ms-board');
-    if (!containerEl || !boardEl) return 30;
-
-    const containerH = containerEl.clientHeight || 500;
-    const siblingsH = Array.from(containerEl.children)
-      .filter(el => el !== boardEl)
-      .reduce((sum, el) => sum + el.offsetHeight, 0);
-    const gapCount = containerEl.children.length - 1;
-    const gapTotal = 16 * gapCount;
-    const availableH = Math.max(150, containerH - siblingsH - gapTotal - 10);
-    const availableW = Math.max(150, (containerEl.clientWidth || 340) - 16);
-
-    const GAP = 2;
-    const cellByW = Math.floor((availableW - GAP * (this.game.cols - 1)) / this.game.cols);
-    const cellByH = Math.floor((availableH - GAP * (this.game.rows - 1)) / this.game.rows);
-
-    return Math.max(18, Math.min(38, Math.min(cellByW, cellByH)));
-  }
-
-  adjustCellSize() {
-    const boardEl = this.container.querySelector('#ms-board');
-    if (!boardEl) return;
-    const cellSize = this.computeCellSize();
-    boardEl.style.setProperty('--ms-cell-size', `${cellSize}px`);
-    boardEl.style.gridTemplateColumns = `repeat(${this.game.cols}, ${cellSize}px)`;
-  }
-
   buildBoardDOM() {
     const boardEl = this.container.querySelector('#ms-board');
     if (!boardEl) return;
 
-    this.adjustCellSize();
+    // 칸 크기는 CSS가 열 수와 폭으로 계산
+    boardEl.style.setProperty('--ms-cols', this.game.cols);
     boardEl.innerHTML = '';
     this.cellElements = Array.from({ length: this.game.rows }, () => []);
 
@@ -182,6 +141,7 @@ export class Game {
         const handlePress = () => {
           isLongPress = false;
           this.longPressTimer = setTimeout(() => {
+            this.longPressTimer = null;
             isLongPress = true;
             this.handleCellRightClick(r, c);
           }, 350);
@@ -208,11 +168,25 @@ export class Game {
 
         cellEl.addEventListener('contextmenu', (e) => {
           e.preventDefault();
+          // 터치 길게 누르기로 이미 처리했으면 무시 (안드로이드 중복 토글 방지)
+          if (isLongPress) return;
+          // 타이머보다 contextmenu가 먼저 온 경우, 여기서 한 번만 처리
+          if (this.longPressTimer) {
+            clearTimeout(this.longPressTimer);
+            this.longPressTimer = null;
+            isLongPress = true;
+          }
           this.handleCellRightClick(r, c);
+        });
+
+        // 터치 겸용 기기에서 이후 마우스 입력은 정상 동작하도록 초기화
+        cellEl.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse') isLongPress = false;
         });
 
         cellEl.addEventListener('touchstart', handlePress, { passive: true });
         cellEl.addEventListener('touchend', handleRelease);
+        cellEl.addEventListener('touchcancel', handleRelease);
         cellEl.addEventListener('touchmove', () => {
           if (this.longPressTimer) {
             clearTimeout(this.longPressTimer);

@@ -94,6 +94,18 @@
   transition: opacity 0.3s ease;
 }
 
+/* 승리 화면: 춤이 보이도록 배경을 옅게, 내용은 아래로 */
+#lc-overlay-victory {
+  background: rgba(7, 10, 18, 0.3);
+  backdrop-filter: none;
+  padding-top: 30%;
+  text-shadow: 0 1px 3px #000, 0 0 10px #000;
+}
+
+#lc-overlay-victory .lc-overlay-desc {
+  color: #f1f5f9;
+}
+
 .lc-overlay.hidden {
   display: none;
 }

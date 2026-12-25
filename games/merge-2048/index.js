@@ -395,10 +395,6 @@ export class Game {
 
   renderTiles() {
     this.tileContainerEl.innerHTML = '';
-    const containerWidth = this.tileContainerEl.clientWidth || 300;
-    const gap = 8;
-    const tileSize = (containerWidth - gap * (GRID_SIZE - 1)) / GRID_SIZE;
-
     for (let r = 0; r < GRID_SIZE; r++) {
       for (let c = 0; c < GRID_SIZE; c++) {
         const val = this.grid[r][c];
@@ -407,10 +403,9 @@ export class Game {
           const tileClass = val <= 2048 ? `m2048-tile-${val}` : 'm2048-tile-super';
           tile.className = `m2048-tile ${tileClass}`;
           tile.textContent = val;
-          tile.style.width = `${tileSize}px`;
-          tile.style.height = `${tileSize}px`;
-          tile.style.left = `${c * (tileSize + gap)}px`;
-          tile.style.top = `${r * (tileSize + gap)}px`;
+          // 크기와 위치는 CSS 그리드가 정하고, JS는 행/열만 지정
+          tile.style.gridArea = `${r + 1} / ${c + 1}`;
+          if (val >= 100000) tile.classList.add('m2048-tile-long'); // 6자리 이상
 
           // 망치 모드 타일 클릭 이벤트
           tile.addEventListener('click', (e) => {

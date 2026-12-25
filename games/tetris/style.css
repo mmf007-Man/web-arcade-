@@ -43,6 +43,10 @@
 }
 
 .tetris-next-canvas {
+  box-sizing: border-box;
+  width: 62px;   /* 안쪽 60px + 테두리 */
+  height: 62px;
+  flex-shrink: 0;
   background-color: #0f172a;
   border: 1px solid #475569;
   border-radius: 6px;
@@ -50,9 +54,13 @@
 
 /* 게임 캔버스 */
 .tetris-canvas {
+  box-sizing: border-box;
+  width: 184px;  /* 안쪽 180×360 + 테두리 */
+  height: 364px;
+  flex-shrink: 0;
   background-color: #0f172a;
   border: 2px solid #a855f7;
-  border-radius: 8px;
+  border-radius: 5px; /* 맨 아래 양 끝 블록이 깎이지 않는 크기 (안쪽 반지름 3px) */
   box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
   touch-action: none;
   -webkit-touch-callout: none;

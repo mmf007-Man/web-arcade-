@@ -332,10 +332,11 @@ export class Game {
   }
 
   setupCanvasDPI() {
-    const dpr = window.devicePixelRatio || 1;
-    this.canvas.width = this.vWidth * dpr;
-    this.canvas.height = this.vHeight * dpr;
-    this.ctx.scale(dpr, dpr);
+    // 태블릿에서 화면이 확대(최대 2.5배)돼도 흐리지 않도록 여유 있게 렌더링
+    const scale = Math.min(4, (window.devicePixelRatio || 1) * 2);
+    this.canvas.width = this.vWidth * scale;
+    this.canvas.height = this.vHeight * scale;
+    this.ctx.scale(scale, scale);
   }
 
   bindEvents() {
@@ -522,7 +523,7 @@ export class Game {
     }
 
     // 경계 제한
-    const pMargin = 18;
+    const pMargin = this.player.hasUmbrella ? 27 : 18; // 우산(반지름 26)은 잘리지 않게
     if (this.player.x < pMargin) this.player.x = pMargin;
     if (this.player.x > this.vWidth - pMargin) this.player.x = this.vWidth - pMargin;
 
@@ -544,21 +545,19 @@ export class Game {
       p.y += p.speed * dt;
       p.rotation += p.rotSpeed * dt;
 
-      // 바닥 충돌 (y >= 430)
-      if (p.y >= 424) {
+      // 바닥 충돌: 그림의 아랫면이 바닥선(430)에 닿으면 터짐
+      if (p.y + this.getPoopBottom(p) >= 430) {
         this.createPoopSplash(p.x, 428);
         this.sound.playSplash();
         this.poops.splice(i, 1);
         continue;
       }
 
-      // 플레이어와 충돌 판정 (원-박스 / 히트박스 판정)
-      // 졸라맨 히트박스: x: player.x - 12 ~ player.x + 12, y: 385 ~ 430
+      // 플레이어와 충돌 판정
       const px = this.player.x;
-      const py = 405; // 졸라맨 중심
-      const dist = Math.hypot(p.x - px, p.y - py);
+      const py = 405; // 졸라맨 중심 (이펙트 위치 기준)
 
-      if (dist < p.radius + 16) {
+      if (this.hitsUmbrella(p) || this.distToBody(p) < p.radius + 6) {
         if (this.player.hasUmbrella) {
           // ☂️ 우산이 똥을 1회 방어!
           this.player.hasUmbrella = false;
@@ -588,8 +587,8 @@ export class Game {
       c.y += c.speed * dt;
       c.anim += 0.08 * dt;
 
-      // 바닥에 닿으면 사라짐
-      if (c.y >= 430) {
+      // 아랫면이 바닥에 닿으면 사라짐
+      if (c.y + c.radius >= 430) {
         this.coins.splice(i, 1);
         continue;
       }
@@ -597,9 +596,8 @@ export class Game {
       // 플레이어와 충돌 (코인 획득 - 우산은 코인을 통과시켜 정상 획득됨)
       const px = this.player.x;
       const py = 405;
-      const dist = Math.hypot(c.x - px, c.y - py);
 
-      if (dist < c.radius + 18) {
+      if (this.distToBody(c) < c.radius + 12) {
         this.score++;
         this.updateUI();
         this.sound.playCoin();
@@ -623,6 +621,31 @@ export class Game {
         }
       }
     }
+  }
+
+  // 몸 중심선(머리 378 ~ 발 424)까지의 거리
+  distToBody(obj) {
+    const cy = Math.min(424, Math.max(378, obj.y));
+    return Math.hypot(obj.x - this.player.x, obj.y - cy);
+  }
+
+  // 우산 돔(중심 y=364, 반지름 26의 위쪽 반원)에 닿았는지
+  hitsUmbrella(p) {
+    if (!this.player.hasUmbrella || p.y > 364) return false;
+    return Math.hypot(p.x - this.player.x, p.y - 364) < 26 + p.radius * 0.9;
+  }
+
+  // 회전을 반영한 똥 그림의 중심~아랫면 거리 (drawPoop의 도형 기준)
+  getPoopBottom(p) {
+    const r = p.radius;
+    const sin = Math.sin(p.rotation);
+    const cos = Math.cos(p.rotation);
+    const ellipse = (cy, a, b) => cy * cos + Math.hypot(a * sin, b * cos);
+    return Math.max(
+      ellipse(r * 0.4, r * 1.1, r * 0.5),   // 하단
+      ellipse(-r * 0.1, r * 0.85, r * 0.45), // 중단
+      r * 0.4 * sin - r * 1.1 * cos          // 꼭지
+    );
   }
 
   spawnPoop() {
@@ -1157,7 +1180,8 @@ export class Game {
   // 똥 맞고 쓰러진 졸라맨
   drawDeadStickman(ctx) {
     const angle = this.player.fallAngle;
-    ctx.rotate(angle); // 쓰러지는 모션
+    // 쓰러지는 모션 (화면 밖으로 나가지 않게 오른쪽 절반에서는 왼쪽으로)
+    ctx.rotate(this.player.x > this.vWidth / 2 ? -angle : angle);
 
     ctx.strokeStyle = '#ef4444';
     ctx.lineWidth = 3;

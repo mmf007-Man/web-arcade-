@@ -109,7 +109,6 @@
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
-  max-height: 440px;
   background: #0f172a;
   border: 2px solid rgba(56, 189, 248, 0.3);
   border-radius: 18px;
@@ -136,12 +135,29 @@
   padding: 20px;
   text-align: center;
   z-index: 10;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.25s ease, visibility 0.25s;
 }
 
 .dp-overlay.hidden {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+}
+
+/* 승리 화면: 춤이 보이도록 배경을 옅게, 내용은 위로 */
+#dp-overlay-victory {
+  background: rgba(15, 23, 42, 0.3);
+  backdrop-filter: none;
+  padding-bottom: 28%;
+  text-shadow: 0 1px 3px #000, 0 0 10px #000;
+}
+
+#dp-overlay-victory .dp-overlay-desc {
+  color: #f1f5f9;
+}
+
+#dp-overlay-victory .dp-result-score {
+  background: rgba(15, 23, 42, 0.85);
 }
 
 .dp-overlay-icon {

@@ -232,6 +232,9 @@ class SoundManager {
 // ========================================================
 // 2. 메인 게임 클래스 (자연스러운 슬라이딩 & 롤링 물리)
 // ========================================================
+// 같은 장애물에서 연달아 득점하지 못하는 시간 (프레임). 반짝이는 시간(hitTimer)과는 별개다.
+const HIT_COOLDOWN = 15 / 8;
+
 export class Game {
   constructor() {
     this.container = null;
@@ -241,6 +244,8 @@ export class Game {
 
     this.vWidth = 360;
     this.vHeight = 480;
+    this.glowScale = 1;
+    this.stuckWatch = { x: 0, y: 0, time: 0 };
 
     this.gameState = 'READY';
     this.score = 0;
@@ -252,7 +257,9 @@ export class Game {
       vx: 0,
       vy: 0,
       radius: 7,
-      inPlunger: true
+      inPlunger: true,
+      inLane: true,
+      launching: false
     };
 
     this.plunger = {
@@ -265,10 +272,12 @@ export class Game {
     };
 
     // 화면 정중앙 X = 180 기준 플리퍼 막대
+    // 그림과 충돌 판정이 length(회전축 사이 길이)와 radius(반두께)를 함께 쓴다. 실제 끝은 length + radius 지점.
     this.leftFlipper = {
       pivotX: 108,
       pivotY: 415,
-      length: 56,
+      length: 54,
+      radius: 6,
       angle: 0.42,
       targetAngle: 0.42,
       restAngle: 0.42,
@@ -279,7 +288,8 @@ export class Game {
     this.rightFlipper = {
       pivotX: 252,
       pivotY: 415,
-      length: 56,
+      length: 54,
+      radius: 6,
       angle: Math.PI - 0.42,
       targetAngle: Math.PI - 0.42,
       restAngle: Math.PI - 0.42,
@@ -300,8 +310,8 @@ export class Game {
     ];
 
     this.slingshots = [
-      { id: 'sl1', x1: 60, y1: 345, x2: 100, y2: 395, score: 3, hitTimer: 0, color: '#f43f5e' },
-      { id: 'sl2', x1: 285, y1: 345, x2: 245, y2: 395, score: 3, hitTimer: 0, color: '#f43f5e' }
+      { id: 'sl1', x1: 60, y1: 345, x2: 100, y2: 395, radius: 4, score: 3, hitTimer: 0, color: '#f43f5e' },
+      { id: 'sl2', x1: 285, y1: 345, x2: 245, y2: 395, radius: 4, score: 3, hitTimer: 0, color: '#f43f5e' }
     ];
 
     this.targets = [
@@ -316,14 +326,20 @@ export class Game {
       { x1: 20, y1: 100, x2: 50, y2: 45 },
       { x1: 50, y1: 45, x2: 110, y2: 22 },
       { x1: 110, y1: 22, x2: 250, y2: 22 },
-      { x1: 250, y1: 22, x2: 310, y2: 45 },
-      { x1: 310, y1: 45, x2: 355, y2: 100 },
+      // guide: 발사된 공이 튕기지 않고 타고 넘어가는 우상단 곡면
+      { x1: 250, y1: 22, x2: 310, y2: 45, guide: true },
+      { x1: 310, y1: 45, x2: 355, y2: 100, guide: true },
       { x1: 355, y1: 100, x2: 355, y2: 450 },
       { x1: 325, y1: 450, x2: 355, y2: 450 },
       { x1: 325, y1: 110, x2: 325, y2: 450 },
       { x1: 20, y1: 320, x2: 108, y2: 415 },
       { x1: 325, y1: 320, x2: 252, y2: 415 }
     ];
+
+    // 발사 통로 입구의 한 방향 문. 통로에서 나온 공만 지나가고, 게임장 쪽 공은 튕겨 낸다.
+    // 통로 안쪽 벽 끝에서 우상단 곡면까지 직각으로 막아, 위에 떨어진 공은 게임장 쪽으로 굴러 내려간다.
+    // 그림과 충돌 판정이 같은 선분과 radius(반두께)를 쓴다. open은 열린 정도(0~1).
+    this.gate = { x1: 325, y1: 110, x2: 347.9, y2: 91.3, radius: 2, open: 0, color: '#4ade80' };
 
     this.particles = [];
     this.floatingTexts = [];
@@ -409,10 +425,14 @@ export class Game {
 
     this.canvas = this.container.querySelector('#pb-canvas');
     this.ctx = this.canvas.getContext('2d');
+    // 태블릿에서 캔버스가 크게 늘어나도 선명하도록 화면 배율보다 촘촘하게 그린다 (좌표는 360x480 그대로)
     const dpr = window.devicePixelRatio || 1;
-    this.canvas.width = this.vWidth * dpr;
-    this.canvas.height = this.vHeight * dpr;
-    this.ctx.scale(dpr, dpr);
+    const scale = Math.min(4, dpr * 2);
+    this.canvas.width = Math.round(this.vWidth * scale);
+    this.canvas.height = Math.round(this.vHeight * scale);
+    this.ctx.scale(this.canvas.width / this.vWidth, this.canvas.height / this.vHeight);
+    // shadowBlur는 ctx.scale의 영향을 받지 않으므로, 빛 번짐 크기가 예전과 같도록 따로 보정한다
+    this.glowScale = scale / dpr;
 
     this.readyOverlay = this.container.querySelector('#pb-overlay-ready');
     this.gameOverOverlay = this.container.querySelector('#pb-overlay-gameover');
@@ -492,11 +512,20 @@ export class Game {
       vx: 0,
       vy: 0,
       radius: 7,
-      inPlunger: true
+      inPlunger: true,
+      inLane: true,
+      launching: false
     };
 
     this.plunger.charge = 0;
     this.plunger.isCharging = false;
+    this.gate.open = 0;
+
+    [...this.bumpers, ...this.slingshots, ...this.targets].forEach(o => {
+      o.hitTimer = 0;
+      o.cooldown = 0;
+      o.touching = false;
+    });
 
     this.particles = [];
     this.floatingTexts = [];
@@ -538,6 +567,7 @@ export class Game {
   update(dt = 1.0) {
     this.updateParticles(dt);
     this.updateFloatingTexts(dt);
+    this.updateHitTimers(dt);
 
     if (this.gameState !== 'PLAYING') return;
 
@@ -554,6 +584,7 @@ export class Game {
         this.ball.vy = -launchPower;
         this.ball.vx = -0.5;
         this.ball.inPlunger = false;
+        this.ball.launching = true;
         this.plunger.isCharging = false;
         this.sound.playLaunch(this.plunger.charge);
         this.plunger.charge = 0;
@@ -569,83 +600,135 @@ export class Game {
     this.leftFlipper.prevUp = this.keys.left;
     this.rightFlipper.prevUp = this.keys.right;
 
-    this.updateFlipper(this.leftFlipper, dt);
-    this.updateFlipper(this.rightFlipper, dt);
+    // 화면 주사율과 상관없이 한 단계가 1/8 프레임을 넘지 않게 나눈다 (빠른 플리퍼와 공이 서로 지나치지 않게)
+    const subSteps = Math.max(1, Math.ceil(8 * dt));
+    const subDt = dt / subSteps;
+    const gravity = 0.24 * subDt;
+    const frictionX = Math.pow(0.993, subDt);
+    const frictionY = Math.pow(0.996, subDt);
 
-    if (!this.ball.inPlunger) {
-      const subSteps = 8;
-      const subDt = dt / subSteps;
-      const gravity = (0.24 * dt) / subSteps;
-      const frictionX = Math.pow(0.993, subDt);
-      const frictionY = Math.pow(0.996, subDt);
+    for (let s = 0; s < subSteps; s++) {
+      // 플리퍼도 공과 같은 단계로 움직인다. 공이 발사대에 있어도 계속 움직인다.
+      this.updateFlipper(this.leftFlipper, subDt);
+      this.updateFlipper(this.rightFlipper, subDt);
+      this.updateGate(subDt);
+      if (this.ball.inPlunger) continue;
 
-      for (let s = 0; s < subSteps; s++) {
-        if (this.gameState !== 'PLAYING' || this.ball.inPlunger) break;
+      this.ball.vy += gravity;
+      this.ball.vx *= frictionX;
+      this.ball.vy *= frictionY;
 
-        this.ball.vy += gravity;
-        this.ball.vx *= frictionX;
-        this.ball.vy *= frictionY;
+      // 공 최고 속도 제한 (클램핑)
+      const speed = Math.hypot(this.ball.vx, this.ball.vy);
+      const maxSpeed = 15.0;
+      if (speed > maxSpeed) {
+        this.ball.vx = (this.ball.vx / speed) * maxSpeed;
+        this.ball.vy = (this.ball.vy / speed) * maxSpeed;
+      }
 
-        // 공 최고 속도 제한 (클램핑)
-        const speed = Math.hypot(this.ball.vx, this.ball.vy);
-        const maxSpeed = 15.0;
-        if (speed > maxSpeed) {
-          this.ball.vx = (this.ball.vx / speed) * maxSpeed;
-          this.ball.vy = (this.ball.vy / speed) * maxSpeed;
-        }
+      // 플런저 레인(우측 발사 통로): 순간이동 없이 통로 가운데로 부드럽게 모은다
+      if (this.ball.x > 325 && this.ball.y > 110) {
+        const pull = 1 - Math.pow(0.75, subDt);
+        this.ball.x += (this.plunger.x - this.ball.x) * pull;
+        this.ball.vx *= 1 - pull;
 
-        // 플런저 레인(우측 발사 통로) 바운더리 처리
-        if (this.ball.x > 325 && this.ball.y > 110) {
-          this.ball.x = 340;
-          this.ball.vx = 0;
-
-          if (this.ball.y > 425 && this.ball.vy > 0) {
-            this.ball.y = 430;
-            this.ball.vy = 0;
-            this.ball.inPlunger = true;
-            break;
-          }
-        }
-
-        this.ball.x += this.ball.vx * subDt;
-        this.ball.y += this.ball.vy * subDt;
-
-        // 하드 바운더리 안전망 (외곽 벽 탈출 방지)
-        const rad = this.ball.radius;
-        if (this.ball.x < 20 + rad) {
-          this.ball.x = 20 + rad;
-          if (this.ball.vx < 0) this.ball.vx = -this.ball.vx * 0.8;
-        }
-        if (this.ball.y < 22 + rad) {
-          this.ball.y = 22 + rad;
-          if (this.ball.vy < 0) this.ball.vy = -this.ball.vy * 0.8;
-        }
-        if (this.ball.x > 355 - rad) {
-          this.ball.x = 355 - rad;
-          if (this.ball.vx > 0) this.ball.vx = -this.ball.vx * 0.8;
-        } else if (this.ball.x > 325 - rad && this.ball.y < 110) {
-          this.ball.x = 325 - rad;
-          if (this.ball.vx > 0) this.ball.vx = -this.ball.vx * 0.8;
-        }
-
-        this.handleWallCollisions();
-        this.handleBumperCollisions();
-        this.handleSlingshotCollisions();
-        this.handleTargetCollisions();
-        this.handleFlipperCollisions(this.leftFlipper, subDt);
-        this.handleFlipperCollisions(this.rightFlipper, subDt);
-
-        if (this.ball.y > 438 && this.ball.x > 135 && this.ball.x < 225) {
-          this.onBallDrain();
-          break;
+        if (this.ball.y > 425 && this.ball.vy > 0) {
+          this.returnToPlunger();
+          continue;
         }
       }
+
+      this.ball.x += this.ball.vx * subDt;
+      this.ball.y += this.ball.vy * subDt;
+
+      // 하드 바운더리 안전망 (외곽 벽 탈출 방지)
+      const rad = this.ball.radius;
+      if (this.ball.x < 20 + rad) {
+        this.ball.x = 20 + rad;
+        if (this.ball.vx < 0) this.ball.vx = -this.ball.vx * 0.8;
+      }
+      if (this.ball.y < 22 + rad) {
+        this.ball.y = 22 + rad;
+        if (this.ball.vy < 0) this.ball.vy = -this.ball.vy * 0.8;
+      }
+      if (this.ball.x > 355 - rad) {
+        this.ball.x = 355 - rad;
+        if (this.ball.vx > 0) this.ball.vx = -this.ball.vx * 0.8;
+      }
+
+      // 곡면을 지나 게임장 안으로 들어오면 발사 끝
+      if (this.ball.x < 250) this.ball.launching = false;
+
+      this.handleWallCollisions();
+      this.handleGateCollision();
+      this.handleBumperCollisions(subDt);
+      this.handleSlingshotCollisions(subDt);
+      this.handleTargetCollisions();
+      this.handleFlipperCollisions(this.leftFlipper, subDt);
+      this.handleFlipperCollisions(this.rightFlipper, subDt);
+
+      if (this.checkBallOut()) break;
     }
+
+    this.checkBallStuck(dt);
+  }
+
+  // 공을 발사대로 되돌려 다시 쏠 수 있게 한다
+  returnToPlunger() {
+    const b = this.ball;
+    b.x = this.plunger.x;
+    b.y = 430;
+    b.vx = 0;
+    b.vy = 0;
+    b.inPlunger = true;
+    b.inLane = true;
+    b.launching = false;
+  }
+
+  // 플리퍼 아래로 빠졌거나 화면을 벗어난 공을 회수한다. 게임이 끝났으면 true
+  checkBallOut() {
+    const b = this.ball;
+
+    // 좌표가 깨졌거나 아래쪽이 아닌 곳으로 나간 공은 플레이어 실수가 아니므로 발사대로 되돌린다
+    const margin = 30;
+    const broken = !Number.isFinite(b.x + b.y + b.vx + b.vy);
+    if (broken || b.x < -margin || b.x > this.vWidth + margin || b.y < -margin ||
+        (b.x >= 325 && b.y > this.vHeight + margin)) {
+      this.returnToPlunger();
+      return false;
+    }
+
+    // 발사 통로(x >= 325)를 뺀 바닥 전체가 드레인
+    if (b.y > 438 && b.x < 325) {
+      this.onBallDrain();
+      return true;
+    }
+    return false;
+  }
+
+  // 좁은 틈에 끼어 1초 동안 제자리(12px 안)에 머문 공은 발사대로 되돌린다
+  checkBallStuck(dt) {
+    const b = this.ball;
+    const w = this.stuckWatch;
+    if (b.inPlunger || Math.hypot(b.x - w.x, b.y - w.y) > 12) {
+      this.stuckWatch = { x: b.x, y: b.y, time: 0 };
+      return;
+    }
+    w.time += dt;
+    if (w.time > 60) this.returnToPlunger();
+  }
+
+  // 맞았을 때 반짝이는 시간 (화면 프레임 기준)
+  updateHitTimers(dt) {
+    [this.bumpers, this.slingshots, this.targets].forEach(list => {
+      list.forEach(o => { o.hitTimer = Math.max(0, o.hitTimer - dt); });
+    });
   }
 
   updateFlipper(flipper, dt) {
     const target = flipper.isUp ? flipper.upAngle : flipper.restAngle;
-    flipper.angle += (target - flipper.angle) * 0.48 * dt;
+    // 한 프레임(dt = 1)에 남은 각도의 48%를 움직인다. 단계를 나눠도 합은 같다.
+    flipper.angle += (target - flipper.angle) * (1 - Math.pow(0.52, dt));
   }
 
   handleWallCollisions() {
@@ -675,7 +758,15 @@ export class Game {
         b.y = closestY + ny * b.radius;
 
         const dot = b.vx * nx + b.vy * ny;
-        if (dot < 0) {
+        if (dot < 0 && w.guide && b.launching) {
+          // 발사된 공: 속력은 그대로 두고 진행 방향만 곡면을 따라 꺾는다
+          const speed = Math.hypot(b.vx, b.vy);
+          const tx = b.vx - dot * nx;
+          const ty = b.vy - dot * ny;
+          const tLen = Math.hypot(tx, ty) || 1;
+          b.vx = (tx / tLen) * speed;
+          b.vy = (ty / tLen) * speed;
+        } else if (dot < 0) {
           b.vx = (b.vx - 2 * dot * nx) * 0.82;
           b.vy = (b.vy - 2 * dot * ny) * 0.82;
         }
@@ -683,10 +774,66 @@ export class Game {
     });
   }
 
-  handleBumperCollisions() {
+  // 공에서 가장 가까운 문 위의 점과 거리
+  getGateContact() {
+    const b = this.ball;
+    const g = this.gate;
+    const fx = g.x2 - g.x1;
+    const fy = g.y2 - g.y1;
+    let t = ((b.x - g.x1) * fx + (b.y - g.y1) * fy) / (fx * fx + fy * fy);
+    t = Math.max(0, Math.min(1, t));
+
+    const closestX = g.x1 + t * fx;
+    const closestY = g.y1 + t * fy;
+    const dx = b.x - closestX;
+    const dy = b.y - closestY;
+    // 문을 기준으로 게임장 쪽(왼쪽 위)에 있는지
+    const isFieldSide = b.x < g.x1 || (b.x - g.x1) * fy - (b.y - g.y1) * fx > 0;
+    return { closestX, closestY, dx, dy, dist: Math.hypot(dx, dy), isFieldSide };
+  }
+
+  // 통로에서 올라온 공이 다가오면 문이 열리고, 완전히 빠져나가는 순간 닫힌다
+  updateGate(dt) {
+    const b = this.ball;
+    const g = this.gate;
+    if (!b.inLane) return;
+
+    const c = this.getGateContact();
+    if (c.isFieldSide && c.dist >= b.radius + g.radius) {
+      b.inLane = false;
+      g.open = 0;
+      return;
+    }
+    const target = !b.inPlunger && b.y < 170 ? 1 : 0;
+    g.open += (target - g.open) * (1 - Math.pow(0.5, dt));
+  }
+
+  handleGateCollision() {
+    const b = this.ball;
+    if (b.inLane) return;
+
+    const { closestX, closestY, dx, dy, dist } = this.getGateContact();
+    const minDist = b.radius + this.gate.radius;
+    if (dist >= minDist) return;
+
+    b.launching = false;
+    const nx = dx / (dist || 1);
+    const ny = dy / (dist || 1);
+    b.x = closestX + nx * minDist;
+    b.y = closestY + ny * minDist;
+
+    const dot = b.vx * nx + b.vy * ny;
+    if (dot < 0) {
+      // 튕기는 방향 속도만 줄인다. 미끄러지는 속도까지 줄이면 공이 문 위에 들러붙는다.
+      b.vx -= 1.82 * dot * nx;
+      b.vy -= 1.82 * dot * ny;
+    }
+  }
+
+  handleBumperCollisions(dt) {
     const b = this.ball;
     this.bumpers.forEach(bmp => {
-      if (bmp.hitTimer > 0) bmp.hitTimer--;
+      if (bmp.cooldown > 0) bmp.cooldown -= dt;
 
       const dx = b.x - bmp.x;
       const dy = b.y - bmp.y;
@@ -694,6 +841,7 @@ export class Game {
       const minDist = b.radius + bmp.radius;
 
       if (dist < minDist) {
+        b.launching = false;
         const nx = dx / (dist || 1);
         const ny = dy / (dist || 1);
 
@@ -704,7 +852,8 @@ export class Game {
         b.vx = nx * bouncePower;
         b.vy = ny * bouncePower;
 
-        if (bmp.hitTimer <= 0) {
+        if (!(bmp.cooldown > 0)) {
+          bmp.cooldown = HIT_COOLDOWN;
           bmp.hitTimer = 15;
           this.addScore(bmp.score, bmp.x, bmp.y, bmp.type === 'hazard');
           this.createHitParticles(bmp.x, bmp.y, bmp.color);
@@ -713,10 +862,10 @@ export class Game {
     });
   }
 
-  handleSlingshotCollisions() {
+  handleSlingshotCollisions(dt) {
     const b = this.ball;
     this.slingshots.forEach(sl => {
-      if (sl.hitTimer > 0) sl.hitTimer--;
+      if (sl.cooldown > 0) sl.cooldown -= dt;
 
       const fx = sl.x2 - sl.x1;
       const fy = sl.y2 - sl.y1;
@@ -730,17 +879,18 @@ export class Game {
       const dy = b.y - closestY;
       const dist = Math.hypot(dx, dy);
 
-      if (dist < b.radius + 4) {
+      if (dist < b.radius + sl.radius) {
         const nx = dx / (dist || 1);
         const ny = dy / (dist || 1);
 
-        b.x = closestX + nx * (b.radius + 4);
-        b.y = closestY + ny * (b.radius + 4);
+        b.x = closestX + nx * (b.radius + sl.radius);
+        b.y = closestY + ny * (b.radius + sl.radius);
 
         b.vx = nx * 9.5;
         b.vy = ny * 9.5;
 
-        if (sl.hitTimer <= 0) {
+        if (!(sl.cooldown > 0)) {
+          sl.cooldown = HIT_COOLDOWN;
           sl.hitTimer = 15;
           this.addScore(sl.score, closestX, closestY, false);
           this.createHitParticles(closestX, closestY, sl.color);
@@ -752,17 +902,18 @@ export class Game {
   handleTargetCollisions() {
     const b = this.ball;
     this.targets.forEach(tgt => {
-      if (tgt.hitTimer > 0) tgt.hitTimer--;
+      // 공(원)과 타깃(사각형)이 그림상 닿았는지 검사
+      const dx = Math.max(Math.abs(b.x - tgt.x) - tgt.w / 2, 0);
+      const dy = Math.max(Math.abs(b.y - tgt.y) - tgt.h / 2, 0);
+      const touching = Math.hypot(dx, dy) < b.radius;
 
-      if (b.x > tgt.x - tgt.w / 2 && b.x < tgt.x + tgt.w / 2 &&
-          b.y > tgt.y - tgt.h / 2 && b.y < tgt.y + tgt.h / 2) {
+      // 닿는 순간에만 한 번 튕기고 득점한다. 떨어졌다가 다시 닿으면 새로 득점한다.
+      if (touching && !tgt.touching) {
         b.vy = Math.abs(b.vy) * 0.8;
-
-        if (tgt.hitTimer <= 0) {
-          tgt.hitTimer = 20;
-          this.addScore(tgt.score, tgt.x, tgt.y, false);
-        }
+        tgt.hitTimer = 20;
+        this.addScore(tgt.score, tgt.x, tgt.y, false);
       }
+      tgt.touching = touching;
     });
   }
 
@@ -787,13 +938,13 @@ export class Game {
     const dy = b.y - closestY;
     const dist = Math.hypot(dx, dy);
 
-    if (dist < b.radius + 4) {
+    if (dist < b.radius + flipper.radius) {
       const nx = dx / (dist || 1);
       const ny = dy / (dist || 1);
 
       // 공 위치를 막대 표면에 맞춤
-      b.x = closestX + nx * (b.radius + 4);
-      b.y = closestY + ny * (b.radius + 4);
+      b.x = closestX + nx * (b.radius + flipper.radius);
+      b.y = closestY + ny * (b.radius + flipper.radius);
 
       if (flipper.isUp) {
         // 🚀 키를 눌러 막대를 쳐올릴 때는 강력 발사!
@@ -901,16 +1052,20 @@ export class Game {
       ctx.stroke();
     });
 
+    this.drawGate(ctx);
+
     this.slingshots.forEach(sl => {
       ctx.save();
       if (sl.hitTimer > 0) {
         ctx.shadowColor = sl.color;
-        ctx.shadowBlur = 15;
+        ctx.shadowBlur = 15 * this.glowScale;
         ctx.strokeStyle = '#ffffff';
       } else {
         ctx.strokeStyle = sl.color;
       }
-      ctx.lineWidth = 4;
+      // 충돌 판정과 같은 두께와 둥근 끝
+      ctx.lineWidth = sl.radius * 2;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(sl.x1, sl.y1);
       ctx.lineTo(sl.x2, sl.y2);
@@ -929,7 +1084,7 @@ export class Game {
 
       if (bmp.hitTimer > 0) {
         ctx.shadowColor = bmp.color;
-        ctx.shadowBlur = 18;
+        ctx.shadowBlur = 18 * this.glowScale;
       }
 
       ctx.fillStyle = bmp.hitTimer > 0 ? '#ffffff' : bmp.color;
@@ -983,7 +1138,7 @@ export class Game {
     const b = this.ball;
     ctx.save();
     ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 10 * this.glowScale;
 
     const ballGrad = ctx.createRadialGradient(b.x - 2, b.y - 2, 1, b.x, b.y, b.radius);
     ballGrad.addColorStop(0, '#ffffff');
@@ -997,6 +1152,23 @@ export class Game {
     ctx.restore();
   }
 
+  // 통로 입구 문: 공이 지나갈 때는 통로 벽 쪽으로 접혀 길을 비켜 준다
+  drawGate(ctx) {
+    const g = this.gate;
+    const len = 1 - g.open;
+    ctx.save();
+    ctx.shadowColor = g.color;
+    ctx.shadowBlur = 8 * this.glowScale;
+    ctx.strokeStyle = g.color;
+    ctx.lineWidth = g.radius * 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(g.x1, g.y1);
+    ctx.lineTo(g.x1 + (g.x2 - g.x1) * len, g.y1 + (g.y2 - g.y1) * len);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   drawFlipper(ctx, flipper, color) {
     ctx.save();
     ctx.translate(flipper.pivotX, flipper.pivotY);
@@ -1006,8 +1178,10 @@ export class Game {
     ctx.strokeStyle = '#f8fafc';
     ctx.lineWidth = 2;
 
+    // 테두리 바깥선이 충돌 판정(반두께 radius, 양 끝 둥근 막대)과 일치하도록 테두리 절반(1)만큼 안쪽에 그린다
+    const r = flipper.radius - 1;
     ctx.beginPath();
-    ctx.roundRect(0, -6, flipper.length, 12, 6);
+    ctx.roundRect(-r, -r, flipper.length + r * 2, r * 2, r);
     ctx.fill();
     ctx.stroke();
 
@@ -1034,7 +1208,7 @@ export class Game {
       ctx.font = 'bold 15px "JetBrains Mono", sans-serif';
       ctx.textAlign = 'center';
       ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-      ctx.shadowBlur = 4;
+      ctx.shadowBlur = 4 * this.glowScale;
       ctx.fillText(ft.text, ft.x, ft.y);
       ctx.restore();
     });

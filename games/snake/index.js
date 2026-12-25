@@ -9,6 +9,10 @@ export const meta = {
   version: '2.0.0'
 };
 
+// 캔버스 논리 크기와 내부 해상도 배율 (고해상도 화면·태블릿 확대에서도 또렷하게)
+const BOARD_SIZE = 300;
+const K = 4;
+
 // ========================================================
 // 1. Web Audio API 효과음 매니저
 // ========================================================
@@ -162,7 +166,7 @@ export class Game {
 
         <!-- 게임 캔버스 영역 -->
         <div class="snake-canvas-wrapper">
-          <canvas id="snake-canvas" width="300" height="300" class="snake-canvas"></canvas>
+          <canvas id="snake-canvas" class="snake-canvas" style="width: 300px; max-width: 100%;"></canvas>
           
           <!-- 게임오버 오버레이 -->
           <div class="snake-overlay" id="snake-overlay">
@@ -197,7 +201,10 @@ export class Game {
     `;
 
     this.canvas = this.container.querySelector('#snake-canvas');
+    this.canvas.width = BOARD_SIZE * K;
+    this.canvas.height = BOARD_SIZE * K;
     this.ctx = this.canvas.getContext('2d');
+    this.ctx.setTransform(K, 0, 0, K, 0, 0); // 이후 그리기는 300×300 논리 좌표
     this.overlayEl = this.container.querySelector('#snake-overlay');
 
     // 이벤트 바인딩: 키보드
@@ -402,8 +409,8 @@ export class Game {
 
   draw() {
     const ctx = this.ctx;
-    const width = this.canvas.width;
-    const height = this.canvas.height;
+    const width = BOARD_SIZE;
+    const height = BOARD_SIZE;
     const sz = this.gridSize;
 
     // 배경
@@ -432,7 +439,7 @@ export class Game {
 
     ctx.save();
     ctx.shadowColor = '#ef4444';
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 10 * K; // shadowBlur는 변환 배율을 따르지 않음
     ctx.fillStyle = '#ef4444';
     ctx.beginPath();
     ctx.arc(fx, fy, sz / 2 - 3, 0, Math.PI * 2);
@@ -456,7 +463,7 @@ export class Game {
       if (isHead) {
         // 머리 (네온 그린 + 라운드 사각형)
         ctx.shadowColor = '#4ade80';
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 8 * K;
         ctx.fillStyle = '#22c55e';
         this.roundRect(ctx, px + 1, py + 1, sz - 2, sz - 2, 6);
         ctx.fill();

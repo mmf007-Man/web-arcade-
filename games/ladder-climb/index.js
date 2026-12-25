@@ -370,10 +370,11 @@ export class Game {
   }
 
   setupCanvasDPI() {
-    const dpr = window.devicePixelRatio || 1;
-    this.canvas.width = this.vWidth * dpr;
-    this.canvas.height = this.vHeight * dpr;
-    this.ctx.scale(dpr, dpr);
+    // 태블릿에서 화면이 확대(최대 2.5배)돼도 흐리지 않도록 여유 있게 렌더링
+    const scale = Math.min(4, (window.devicePixelRatio || 1) * 2);
+    this.canvas.width = this.vWidth * scale;
+    this.canvas.height = this.vHeight * scale;
+    this.ctx.scale(scale, scale);
   }
 
   bindEvents() {
@@ -630,17 +631,17 @@ export class Game {
       log.y += log.speed * dt;
       log.rot += log.rotSpeed * dt;
 
-      // 바닥 도착 시 통나무 파괴 파티클 생성
-      if (log.y >= 430) {
-        this.createLogBreak(log.x, 432);
+      // 통나무 아랫면이 바닥에 닿으면 파괴
+      if (log.y + 11 >= 430) {
+        this.createLogBreak(log.x, 430);
         this.sound.playLogSplash();
         this.logs.splice(i, 1);
         continue;
       }
 
-      // 통나무 충돌 판정 (플레이어 히트박스: x, y - 22 중심 원/박스)
+      // 통나무 충돌 판정 (그림의 머리~발, 점프 높이 반영)
       const px = this.player.x;
-      const py = this.player.y - 24;
+      const py = this.player.y + this.getJumpArcY() - 29;
 
       // 통나무 박스 크기: 가로 40px, 세로 22px
       const logMinX = log.x - 20;
@@ -649,7 +650,7 @@ export class Game {
       const logMaxY = log.y + 11;
 
       // 충돌 여부 검사
-      if (px >= logMinX - 10 && px <= logMaxX + 10 && py >= logMinY - 14 && py <= logMaxY + 14) {
+      if (px >= logMinX - 10 && px <= logMaxX + 10 && py >= logMinY - 24 && py <= logMaxY + 24) {
         // 통나무 피격! 게임 오버
         this.triggerGameOver();
         return;
@@ -665,7 +666,7 @@ export class Game {
 
     this.logs.push({
       x,
-      y: 20,
+      y: -14, // 화면 위에서 내려오도록
       speed,
       rot: Math.random() * Math.PI,
       rotSpeed: 0.08 + Math.random() * 0.06
@@ -755,6 +756,7 @@ export class Game {
 
   triggerVictory() {
     this.setGameState('VICTORY');
+    this.player.isJumping = false; // 점프 중 도착해도 발판 위에 서도록
     this.sound.playVictory();
     this.createFloatingText('🏆 미션 성공!', 180, 120, '#4ade80');
     for (let i = 0; i < 40; i++) {
@@ -807,24 +809,7 @@ export class Game {
     const topY = this.topY;
     const bottomY = this.bottomY;
 
-    // 1. 정상 플랫폼 (목표 도착 장소)
-    const topGrad = ctx.createLinearGradient(0, topY - 18, 0, topY);
-    topGrad.addColorStop(0, '#22c55e');
-    topGrad.addColorStop(1, '#15803d');
-    ctx.fillStyle = topGrad;
-    ctx.fillRect(10, topY - 18, this.vWidth - 20, 18);
-
-    ctx.strokeStyle = '#4ade80';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(10, topY - 18, this.vWidth - 20, 18);
-
-    // 정상 안내 텍스트
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 12px "Pretendard", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('🏆 GOAL (정상 탈출구)', this.vWidth / 2, topY - 5);
-
-    // 2. 바닥 시작 발판
+    // 1. 바닥 시작 발판
     ctx.fillStyle = '#1e293b';
     ctx.fillRect(0, bottomY, this.vWidth, this.vHeight - bottomY);
     ctx.strokeStyle = '#eab308';
@@ -834,7 +819,7 @@ export class Game {
     ctx.lineTo(this.vWidth, bottomY);
     ctx.stroke();
 
-    // 3. 5개의 세로 사다리 그리기 (독립형 촘촘한 발판)
+    // 2. 5개의 세로 사다리 그리기 (독립형 촘촘한 발판)
     this.ladderXList.forEach(lx => {
       const halfW = 14;
 
@@ -859,6 +844,23 @@ export class Game {
         ctx.stroke();
       }
     });
+
+    // 3. 정상 플랫폼 (목표 도착 장소, 윗면이 승리 시 발 높이)
+    const topGrad = ctx.createLinearGradient(0, topY, 0, topY + 18);
+    topGrad.addColorStop(0, '#22c55e');
+    topGrad.addColorStop(1, '#15803d');
+    ctx.fillStyle = topGrad;
+    ctx.fillRect(10, topY, this.vWidth - 20, 18);
+
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, topY, this.vWidth - 20, 18);
+
+    // 정상 안내 텍스트
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px "Pretendard", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🏆 GOAL (정상 탈출구)', this.vWidth / 2, topY + 13);
   }
 
   drawLog(ctx, log) {
@@ -943,13 +945,17 @@ export class Game {
   // ========================================================
   // 5. 졸라맨(Stickman) 렌더링 & 모션
   // ========================================================
+  // 점프 이동 시 호 형태의 Y 오프셋 (그림과 충돌 판정이 함께 사용)
+  getJumpArcY() {
+    const p = this.player;
+    return p.isJumping ? -Math.sin(p.jumpProgress * Math.PI) * 16 : 0;
+  }
+
   drawStickman(ctx) {
     ctx.save();
     const p = this.player;
 
-    // 점프 이동 시 호 형태의 포보선 Y 오프셋 적용
-    const jumpArcY = p.isJumping ? -Math.sin(p.jumpProgress * Math.PI) * 16 : 0;
-    ctx.translate(p.x, p.y + jumpArcY);
+    ctx.translate(p.x, p.y + this.getJumpArcY());
 
     if (this.gameState === 'GAMEOVER') {
       this.drawDeadStickman(ctx);
@@ -1114,6 +1120,7 @@ export class Game {
     ctx.strokeStyle = '#4ade80';
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
+    ctx.scale(0.78, 0.78); // 정상(y=65)에서 왕관이 화면 위로 잘리지 않게
 
     const headCenterY = -50 - bounce;
 
