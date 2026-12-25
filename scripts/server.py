@@ -10,7 +10,6 @@ import os
 import re
 import sys
 import json
-import socket
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, unquote
 

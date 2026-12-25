@@ -24,15 +24,30 @@ class SoundManager {
   constructor() {
     this.ctx = null;
     this.isMuted = false;
+    this.disposed = false;
   }
 
   init() {
+    if (this.disposed) return;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) this.ctx = new AudioCtx();
     }
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume();
+    }
+  }
+
+  // 게임을 닫을 때 AudioContext를 반납한다. 이후의 재생 요청은 무시한다.
+  dispose() {
+    this.disposed = true;
+    if (this.ctx) {
+      try {
+        this.ctx.close()?.catch(() => {});
+      } catch (e) {
+        // 이미 닫힌 컨텍스트는 무시
+      }
+      this.ctx = null;
     }
   }
 
@@ -280,6 +295,12 @@ export class Game {
   }
 
   mount(container) {
+    // unmount 뒤 다시 mount하면 음소거 상태를 이어받아 새로 만든다
+    if (this.sound.disposed) {
+      const { isMuted } = this.sound;
+      this.sound = new SoundManager();
+      this.sound.isMuted = isMuted;
+    }
     this.loadStyle();
     this.container = container;
     this.initDOM();
@@ -289,6 +310,7 @@ export class Game {
   }
 
   unmount() {
+    this.sound.dispose();
     this.stopLoop();
     this.unbindEvents();
     if (this.container) {

@@ -9,7 +9,8 @@ export const meta = {
   author: 'Antigravity Team',
   category: '아케이드 / 액션',
   icon: '🎰',
-  thumbnailColor: 'linear-gradient(135deg, #eab308 0%, #854d0e 100%)'
+  thumbnailColor: 'linear-gradient(135deg, #eab308 0%, #854d0e 100%)',
+  version: '1.0.0'
 };
 
 // ========================================================
@@ -19,17 +20,33 @@ class SoundManager {
   constructor() {
     this.ctx = null;
     this.isMuted = false;
+    this.disposed = false;
     this.bgmTimer = null;
     this.bgmStep = 0;
   }
 
   init() {
+    if (this.disposed) return;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) this.ctx = new AudioCtx();
     }
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume();
+    }
+  }
+
+  // 게임을 닫을 때 AudioContext를 반납한다. 이후의 재생 요청은 무시한다.
+  dispose() {
+    this.disposed = true;
+    this.stopBGM();
+    if (this.ctx) {
+      try {
+        this.ctx.close()?.catch(() => {});
+      } catch (e) {
+        // 이미 닫힌 컨텍스트는 무시
+      }
+      this.ctx = null;
     }
   }
 
@@ -249,7 +266,12 @@ export class Game {
 
     this.gameState = 'READY';
     this.score = 0;
-    this.highScore = Number(localStorage.getItem('pb_highscore') || 0);
+    this.highScore = 0;
+    try {
+      this.highScore = Number(localStorage.getItem('pb_highscore') || 0);
+    } catch (e) {
+      // 저장소가 막혀 있으면 0점부터 시작
+    }
 
     this.ball = {
       x: 340,
@@ -354,6 +376,12 @@ export class Game {
   }
 
   mount(container) {
+    // unmount 뒤 다시 mount하면 음소거 상태를 이어받아 새로 만든다
+    if (this.sound.disposed) {
+      const { isMuted } = this.sound;
+      this.sound = new SoundManager();
+      this.sound.isMuted = isMuted;
+    }
     this.loadStyle();
     this.container = container;
     this.initDOM();
@@ -363,7 +391,7 @@ export class Game {
   }
 
   unmount() {
-    this.sound.stopBGM();
+    this.sound.dispose();
     this.stopLoop();
     this.unbindEvents();
     if (this.container) this.container.innerHTML = '';
@@ -988,7 +1016,11 @@ export class Game {
     this.sound.playDrain();
     if (this.score > this.highScore) {
       this.highScore = this.score;
-      localStorage.setItem('pb_highscore', this.highScore);
+      try {
+        localStorage.setItem('pb_highscore', this.highScore);
+      } catch (e) {
+        // 저장에 실패해도 게임은 계속한다
+      }
     }
 
     this.resultScoreTxt.textContent = `최종 점수: ${this.score}점`;

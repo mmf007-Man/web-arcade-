@@ -1,15 +1,15 @@
 /**
  * scripts/server.js
- * 
+ *
  * [Zero-Dependency Local Dev Server with Auto Game Discovery & Manifest Sync]
  * Node.js 내장 http 모듈을 사용하여 외부 패키지 설치(npm i) 0개로
  * index.html과 games/ 모듈들을 브라우저에 실시간 서빙합니다.
- * 
+ *
  * ⭐️ 자동 게임 감지 & GitHub Pages 자동 동기화:
  *   - games/ 디렉터리를 실시간으로 자동 스캔합니다.
- *   - 새 게임 폴더가 감지되면 정적 호스팅(GitHub Pages)용 `games/manifest.json`도 
+ *   - 새 게임 폴더가 감지되면 정적 호스팅(GitHub Pages)용 `games/manifest.json`도
  *     자동으로 최신화하여 저장하므로, GitHub 배포 시에도 100% 동일하게 자동 동작합니다!
- * 
+ *
  * 실행 방법:
  *   npm run dev  또는  npm start  또는  node scripts/server.js
  */

@@ -1,6 +1,6 @@
 /**
  * Game Registry Engine
- * 
+ *
  * `games/manifest.json`에 등록된 게임 목록을 읽어와
  * 브라우저 Native ES Module dynamic import(`import()`)를 통해 게임 모듈들을 수집합니다.
  * 별도의 번들/빌드 단계 없이 소스 코드 변경 사항이 실시간으로 즉시 반영됩니다.
@@ -43,10 +43,6 @@ export class GameRegistry {
 
     this.isLoaded = true;
     return Array.from(this.gamesMap.values());
-  }
-
-  getGame(id) {
-    return this.gamesMap.get(id);
   }
 }
 

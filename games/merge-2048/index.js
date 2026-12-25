@@ -1,6 +1,6 @@
 /**
  * 🎮 merge-2048/index.js
- * 
+ *
  * 2048 머지 퍼즐 (모바일 터치 스와이프 & 마우스 드래그 최적화, 키보드 방향키 지원)
  * 에너지 게이지 충전 및 랜덤 아이템 지급(망치, 되돌리기, 셔플) 시스템 탑재
  */
@@ -25,7 +25,12 @@ export class Game {
     this.container = null;
     this.grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
     this.score = 0;
-    this.bestScore = parseInt(localStorage.getItem(STORAGE_BEST_KEY) || '0', 10);
+    this.bestScore = 0;
+    try {
+      this.bestScore = parseInt(localStorage.getItem(STORAGE_BEST_KEY) || '0', 10);
+    } catch (e) {
+      // 저장소를 쓸 수 없으면 0점에서 시작
+    }
     this.gauge = 0;
 
     // 아이템 인벤토리 (시작 시 기본 1개씩 제공)
@@ -485,7 +490,11 @@ export class Game {
     if (this.score > this.bestScore) {
       this.bestScore = this.score;
       this.bestEl.textContent = this.bestScore;
-      localStorage.setItem(STORAGE_BEST_KEY, this.bestScore.toString());
+      try {
+        localStorage.setItem(STORAGE_BEST_KEY, this.bestScore.toString());
+      } catch (e) {
+        // 저장에 실패해도 게임은 계속 진행
+      }
     }
   }
 

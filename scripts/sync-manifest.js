@@ -1,6 +1,6 @@
 /**
  * scripts/sync-manifest.js
- * 
+ *
  * games/ 디렉터리를 스캔하여 index.js를 보유한 모든 게임 폴더를 찾고
  * games/manifest.json 파일을 자동으로 갱신합니다.
  * (GitHub Actions 및 로컬 공용)

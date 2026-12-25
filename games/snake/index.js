@@ -19,15 +19,31 @@ const K = 4;
 class SnakeSoundManager {
   constructor() {
     this.ctx = null;
+    this.isDisposed = false;
   }
 
   init() {
+    if (this.isDisposed) return;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) this.ctx = new AudioCtx();
     }
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume();
+    }
+  }
+
+  // AudioContext를 닫고, 이후의 재생 요청은 조용히 무시
+  dispose() {
+    this.isDisposed = true;
+    if (this.ctx) {
+      try {
+        const closing = this.ctx.close();
+        if (closing) closing.catch(() => {});
+      } catch (e) {
+        // 이미 닫혔거나 닫기를 지원하지 않는 경우는 무시
+      }
+      this.ctx = null;
     }
   }
 
@@ -106,7 +122,12 @@ export class Game {
     this.nextDx = 1;
     this.nextDy = 0;
     this.score = 0;
-    this.highScore = parseInt(localStorage.getItem('snake_high_score') || '0', 10);
+    this.highScore = 0;
+    try {
+      this.highScore = parseInt(localStorage.getItem('snake_high_score') || '0', 10);
+    } catch (e) {
+      // 저장소를 쓸 수 없으면 0점에서 시작
+    }
     this.gameInterval = null;
     this.isGameOver = false;
     this.sound = new SnakeSoundManager();
@@ -134,12 +155,15 @@ export class Game {
   mount(container) {
     this.loadStyle();
     this.container = container;
+    // unmount에서 정리한 뒤 다시 mount하면 새 사운드 매니저를 사용
+    if (this.sound.isDisposed) this.sound = new SnakeSoundManager();
     this.initUI();
     this.resetGame();
   }
 
   unmount() {
     this.stopGame();
+    this.sound.dispose();
     window.removeEventListener('keydown', this.handleKeyDown);
     if (this.container) {
       this.container.removeEventListener('touchstart', this.handleTouchStart);
@@ -155,25 +179,25 @@ export class Game {
         <!-- 상단 스코어 보드 -->
         <div class="snake-header-bar">
           <div class="snake-stat-box">
-            <span class="stat-label">SCORE</span>
-            <span class="stat-value" id="snake-score">0</span>
+            <span class="snake-stat-label">SCORE</span>
+            <span class="snake-stat-value" id="snake-score">0</span>
           </div>
-          <div class="snake-stat-box high">
-            <span class="stat-label">BEST</span>
-            <span class="stat-value" id="snake-best">${this.highScore}</span>
+          <div class="snake-stat-box snake-high">
+            <span class="snake-stat-label">BEST</span>
+            <span class="snake-stat-value" id="snake-best">${this.highScore}</span>
           </div>
         </div>
 
         <!-- 게임 캔버스 영역 -->
         <div class="snake-canvas-wrapper">
           <canvas id="snake-canvas" class="snake-canvas" style="width: 300px; max-width: 100%;"></canvas>
-          
+
           <!-- 게임오버 오버레이 -->
           <div class="snake-overlay" id="snake-overlay">
-            <div class="overlay-card">
-              <div class="overlay-icon">💀</div>
-              <h2 class="overlay-title">GAME OVER</h2>
-              <p class="overlay-score">최종 점수: <span id="snake-final-score">0</span></p>
+            <div class="snake-overlay-card">
+              <div class="snake-overlay-icon">💀</div>
+              <h2 class="snake-overlay-title">GAME OVER</h2>
+              <p class="snake-overlay-score">최종 점수: <span id="snake-final-score">0</span></p>
               <button class="snake-action-btn" id="snake-retry-btn">다시 도전 🔄</button>
             </div>
           </div>
@@ -181,16 +205,16 @@ export class Game {
 
         <!-- 모바일 가상 D-Pad 컨트롤러 -->
         <div class="snake-dpad-container">
-          <div class="dpad-row">
-            <button class="dpad-btn up" id="dpad-up" aria-label="Up">▲</button>
+          <div class="snake-dpad-row">
+            <button class="snake-dpad-btn up" id="snake-dpad-up" aria-label="Up">▲</button>
           </div>
-          <div class="dpad-row middle">
-            <button class="dpad-btn left" id="dpad-left" aria-label="Left">◀</button>
-            <div class="dpad-center">🎮</div>
-            <button class="dpad-btn right" id="dpad-right" aria-label="Right">▶</button>
+          <div class="snake-dpad-row middle">
+            <button class="snake-dpad-btn left" id="snake-dpad-left" aria-label="Left">◀</button>
+            <div class="snake-dpad-center">🎮</div>
+            <button class="snake-dpad-btn right" id="snake-dpad-right" aria-label="Right">▶</button>
           </div>
-          <div class="dpad-row">
-            <button class="dpad-btn down" id="dpad-down" aria-label="Down">▼</button>
+          <div class="snake-dpad-row">
+            <button class="snake-dpad-btn down" id="snake-dpad-down" aria-label="Down">▼</button>
           </div>
         </div>
 
@@ -217,7 +241,7 @@ export class Game {
 
     // 이벤트 바인딩: 가상 D-Pad 버튼
     const bindDpad = (id, direction) => {
-      const btn = this.container.querySelector(`#dpad-${id}`);
+      const btn = this.container.querySelector(`#snake-dpad-${id}`);
       if (!btn) return;
       const trigger = (e) => {
         if (e.cancelable) e.preventDefault();
@@ -242,7 +266,7 @@ export class Game {
 
   handleTouchStart(e) {
     // 버튼 클릭이 아닌 경우에만 스와이프 시작점 기록
-    if (e.target.closest('.dpad-btn') || e.target.closest('#snake-retry-btn')) return;
+    if (e.target.closest('.snake-dpad-btn') || e.target.closest('#snake-retry-btn')) return;
     if (e.cancelable) e.preventDefault();
     const touch = e.touches[0];
     this.touchStartX = touch.clientX;
@@ -254,7 +278,7 @@ export class Game {
   }
 
   handleTouchEnd(e) {
-    if (e.target.closest('.dpad-btn') || e.target.closest('#snake-retry-btn')) return;
+    if (e.target.closest('.snake-dpad-btn') || e.target.closest('#snake-retry-btn')) return;
     if (e.cancelable) e.preventDefault();
     if (!e.changedTouches || e.changedTouches.length === 0) return;
 
@@ -378,7 +402,11 @@ export class Game {
       this.score += 10;
       if (this.score > this.highScore) {
         this.highScore = this.score;
-        localStorage.setItem('snake_high_score', this.highScore.toString());
+        try {
+          localStorage.setItem('snake_high_score', this.highScore.toString());
+        } catch (e) {
+          // 저장에 실패해도 게임은 계속 진행
+        }
       }
       this.updateScoreUI();
       this.sound.playEat();

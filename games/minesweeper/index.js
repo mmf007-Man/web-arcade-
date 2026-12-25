@@ -68,7 +68,7 @@ export class Game {
             <span>🚩</span>
             <span id="ms-mine-count">15</span>
           </div>
-          
+
           <button class="ms-reset-btn" id="ms-reset-btn">🙂</button>
 
           <div class="ms-status-box">
