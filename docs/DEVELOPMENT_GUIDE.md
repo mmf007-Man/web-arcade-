@@ -97,3 +97,8 @@ npm run dev
 ### 💡 태블릿 확대 시 좌표 주의
 - 태블릿에서는 게임이 390px 무대에 올라가 `transform: scale`로 확대됩니다. 그래서 canvas 안의 좌표를 마우스/터치 위치로 계산할 때는 `canvas.width`/`canvas.height`를 그대로 쓰지 말고, `getBoundingClientRect()`로 구한 실제 표시 크기와의 비율로 환산해야 합니다.
 - 예: `const rect = canvas.getBoundingClientRect(); const x = (e.clientX - rect.left) * (canvas.width / rect.width);`
+
+### 💡 크기 어긋남 방지
+- `style.css`는 `index.js`보다 늦게 로드될 수 있습니다. 그래서 `mount` 직후 `clientWidth` 등으로 크기를 재서 px 값으로 굳히면, 실제 레이아웃과 어긋날 수 있습니다.
+- 배경과 요소는 같은 CSS 그리드나 `%` 단위로 배치하거나, `ResizeObserver`로 크기 변화에 맞춰 다시 계산하세요.
+- 그림의 윤곽과 충돌 판정은 같은 기준(같은 좌표계와 같은 크기)으로 맞춰야 합니다.

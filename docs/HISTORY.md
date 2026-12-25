@@ -109,6 +109,32 @@
   - `README.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT_GUIDE.md`에 태블릿 지원 및 확대 시 좌표 환산 안내 추가.
 - **관련 파일**: [`css/style.css`](../css/style.css), [`js/main.js`](../js/main.js), [`games/match-3/index.js`](../games/match-3/index.js), [`docs/DEVELOPMENT_GUIDE.md`](DEVELOPMENT_GUIDE.md)
 
+---
+
+### 13. 🔍 전체 게임 화면 크기·판정 점검
+- **배경**: 2048의 배경 칸과 숫자 타일 크기가 맞지 않는다는 지적을 받아, 전체 게임의 화면 크기와 판정을 조사하고 수정 요청.
+- **조치 사항**:
+  - **2048**: 숫자 타일을 배경과 같은 CSS 그리드로 배치해 칸과 타일 크기가 어긋나지 않도록 수정.
+  - **지뢰찾기**: 칸 크기를 CSS로 계산해 휴대폰 화면에서 넘치지 않게 수정. 길게 누르기 깃발이 중복으로 생기지 않도록 수정.
+  - **스네이크**: 판이 4px 잘리던 문제 수정. 캔버스 해상도를 높여 선명하게 표시.
+  - **테트리스**: 재시작 직후 화면이 갱신되지 않던 문제 수정. 캔버스 해상도를 높여 선명하게 표시.
+  - **똥 피하기**: 화면 비율을 3:4로 맞추고 머리·우산 판정 수정. 캔버스 해상도를 높여 선명하게 표시.
+  - **사다리 탈출**: 머리·점프 판정과 도착 발판 위치 수정. 캔버스 해상도를 높여 선명하게 표시.
+  - **핀볼**: 플리퍼 관통 문제, 공이 사라져 게임이 끝나지 않던 문제, 발사 때 순간이동 문제 수정. 발사 통로에 눈에 보이는 한 방향 문 추가. 캔버스 해상도를 높여 선명하게 표시.
+  - 창보다 높은 게임의 위쪽이 잘리지 않도록 수정.
+- **관련 파일**: [`games/merge-2048/index.js`](../games/merge-2048/index.js), [`games/merge-2048/style.css`](../games/merge-2048/style.css), [`games/minesweeper/index.js`](../games/minesweeper/index.js), [`games/minesweeper/style.css`](../games/minesweeper/style.css), [`games/snake/index.js`](../games/snake/index.js), [`games/snake/style.css`](../games/snake/style.css), [`games/tetris/index.js`](../games/tetris/index.js), [`games/tetris/style.css`](../games/tetris/style.css), [`games/dodge-poop/index.js`](../games/dodge-poop/index.js), [`games/dodge-poop/style.css`](../games/dodge-poop/style.css), [`games/ladder-climb/index.js`](../games/ladder-climb/index.js), [`games/ladder-climb/style.css`](../games/ladder-climb/style.css), [`games/pinball/index.js`](../games/pinball/index.js)
+
+---
+
+### 14. 🍉 과일 합치기(Fruit Merge) 게임 추가
+- **배경**: 기존 8개 게임과 겹치지 않는 새 게임 요청. 네온 우주 분위기의 무한 도전 방식으로 만들기로 함.
+- **조치 사항**:
+  - `games/fruit-merge/` 신규 개발. 같은 과일끼리 닿으면 한 단계 커지는 11단계(체리~수박) 물리 퍼즐.
+  - 시간제한 없는 무한 점수 도전. 과일이 위쪽 선을 넘은 채 2초 머물면 게임 종료.
+  - 콤보 배수, 흔들기 아이템(시작 1개, 1000점마다 1개, 최대 3개). 중간 저장과 이어하기 지원.
+  - `js/registry.js` 기본 목록에 추가 (총 9개).
+- **관련 파일**: [`games/fruit-merge/index.js`](../games/fruit-merge/index.js), [`games/fruit-merge/style.css`](../games/fruit-merge/style.css), [`games/fruit-merge/logic/world.js`](../games/fruit-merge/logic/world.js), [`games/fruit-merge/utils/sound.js`](../games/fruit-merge/utils/sound.js), [`js/registry.js`](../js/registry.js)
+
 
 
 

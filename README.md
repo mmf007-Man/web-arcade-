@@ -20,7 +20,7 @@
 - **⚡ 빌드 없는 실시간 개발 (`npm run dev`)**: 파이썬 내장 `http.server` 기반 서버(`scripts/server.py`)로 외부 패키지 설치 0개! `games/` 폴더의 코드를 수정하고 브라우저 새로고침(F5)만 누르면 즉시 반영됩니다.
 - **🔌 간편한 확장 구조**: `games/` 하위 폴더에 새 게임 코드(`index.js`, `style.css`)를 만들기만 하면 개발 서버가 자동으로 감지해 로드합니다. `manifest.json`을 직접 수정할 필요는 없습니다.
 - **📱 9:16 모바일 비율 최적화**: 스마트폰 세로 해상도 및 모바일 터치/제스처 조작(드래그, 스와이프, 탭)을 완벽 지원합니다. 태블릿(아이패드 등)에서는 휴대폰 틀 없이 화면 전체를 쓰며, 카탈로그는 여러 열로 표시됩니다.
-- **💣 다채로운 미니 게임**: 지뢰찾기(`minesweeper`), 스네이크(`snake`), 테트리스(`tetris`), 똥피하기(`dodge-poop`), 사다리 탈출(`ladder-climb`), 핀볼(`pinball`), 2048 머지(`merge-2048`), 매치 3(`match-3`) 포함.
+- **💣 다채로운 미니 게임**: 지뢰찾기(`minesweeper`), 스네이크(`snake`), 테트리스(`tetris`), 똥피하기(`dodge-poop`), 사다리 탈출(`ladder-climb`), 핀볼(`pinball`), 2048 머지(`merge-2048`), 매치 3(`match-3`), 과일 합치기(`fruit-merge`) 포함.
 
 ---
 
@@ -75,6 +75,7 @@ web-arcade/
 ├── games/                    # ⭐️ 모든 게임 소스 (Single Source of Truth)
 │   ├── manifest.json         # 등록된 게임 리스트
 │   ├── dodge-poop/           # 똥피하기
+│   ├── fruit-merge/          # 과일 합치기
 │   ├── ladder-climb/         # 사다리 탈출
 │   ├── match-3/              # 매치 3
 │   ├── merge-2048/           # 2048 머지
