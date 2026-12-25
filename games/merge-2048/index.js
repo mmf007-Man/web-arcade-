@@ -1,14 +1,14 @@
 /**
  * 🎮 merge-2048/index.js
  * 
- * 2048 머지 퍼즐 (모바일 터치 스와이프 & 마우스 드래그 최적화)
+ * 2048 머지 퍼즐 (모바일 터치 스와이프 & 마우스 드래그 최적화, 키보드 방향키 지원)
  * 에너지 게이지 충전 및 랜덤 아이템 지급(망치, 되돌리기, 셔플) 시스템 탑재
  */
 
 export const meta = {
   id: 'merge-2048',
   title: '2048 머지 (Merge 2048)',
-  description: '같은 숫자를 합쳐 2048을 완성하세요! 스와이프 조작과 에너지 게이지 랜덤 아이템 지원',
+  description: '같은 숫자를 합쳐 2048을 완성하세요! 스와이프·방향키 조작과 에너지 게이지 랜덤 아이템 지원',
   author: 'Arcade Contributor',
   category: '퍼즐 / 아케이드',
   icon: '🔢',
@@ -53,6 +53,7 @@ export class Game {
     this.handlePointerDown = this.handlePointerDown.bind(this);
     this.handlePointerMove = this.handlePointerMove.bind(this);
     this.handlePointerUp = this.handlePointerUp.bind(this);
+    this.handleKeyDown = this.handleKeyDown.bind(this);
   }
 
   loadStyle() {
@@ -172,6 +173,9 @@ export class Game {
     window.addEventListener('pointerup', this.handlePointerUp);
     window.addEventListener('pointercancel', this.handlePointerUp);
 
+    // 키보드 방향키
+    window.addEventListener('keydown', this.handleKeyDown);
+
     // 아이템 버튼 클릭 이벤트
     if (this.undoBtn) this.undoBtn.addEventListener('click', () => this.useUndo());
     if (this.hammerBtn) this.hammerBtn.addEventListener('click', () => this.toggleHammerMode());
@@ -185,6 +189,7 @@ export class Game {
     window.removeEventListener('pointermove', this.handlePointerMove);
     window.removeEventListener('pointerup', this.handlePointerUp);
     window.removeEventListener('pointercancel', this.handlePointerUp);
+    window.removeEventListener('keydown', this.handleKeyDown);
   }
 
   startNewGame() {
@@ -193,7 +198,7 @@ export class Game {
     this.gauge = 0;
     this.items = { undo: 1, hammer: 1, shuffle: 1 };
     this.history = null;
-    this.isHammerMode = false;
+    this.setHammerMode(false);
     this.isGameOver = false;
 
     // 오버레이 제거
@@ -254,6 +259,23 @@ export class Game {
         this.move('up');
       }
     }
+  }
+
+  handleKeyDown(e) {
+    // 브라우저 단축키 보호
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+
+    const directions = {
+      ArrowLeft: 'left',
+      ArrowRight: 'right',
+      ArrowUp: 'up',
+      ArrowDown: 'down'
+    };
+    const direction = directions[e.key];
+    if (!direction) return;
+
+    e.preventDefault(); // 페이지 스크롤 방지
+    this.move(direction);
   }
 
   saveHistory() {
@@ -496,20 +518,27 @@ export class Game {
     this.updateItemBadges();
     this.renderTiles();
     this.showToast('↩️ 1턴 전 상태로 되돌렸습니다!');
+
+    // 되돌린 보드도 막혀 있고 탈출 아이템이 없으면 게임오버
+    if (this.checkGameOver()) {
+      this.handleGameOver();
+    }
   }
 
   toggleHammerMode() {
     if (this.items.hammer <= 0 || this.isGameOver) return;
 
-    this.isHammerMode = !this.isHammerMode;
+    this.setHammerMode(!this.isHammerMode);
     if (this.isHammerMode) {
-      this.hammerBtn.classList.add('active');
-      this.boardEl.classList.add('targeting-hammer');
       this.showToast('🔨 파괴할 타일을 탭하세요!');
-    } else {
-      this.hammerBtn.classList.remove('active');
-      this.boardEl.classList.remove('targeting-hammer');
     }
+  }
+
+  // 망치 모드 상태와 화면 표시(버튼, 타일 강조)를 함께 갱신
+  setHammerMode(active) {
+    this.isHammerMode = active;
+    this.hammerBtn.classList.toggle('active', active);
+    this.tileContainerEl.classList.toggle('targeting-hammer', active);
   }
 
   applyHammer(r, c) {
@@ -517,9 +546,7 @@ export class Game {
 
     this.saveHistory();
     this.items.hammer--;
-    this.isHammerMode = false;
-    this.hammerBtn.classList.remove('active');
-    this.boardEl.classList.remove('targeting-hammer');
+    this.setHammerMode(false);
 
     const destroyedVal = this.grid[r][c];
     this.grid[r][c] = 0;
@@ -567,6 +594,11 @@ export class Game {
     this.renderTiles();
     this.updateItemBadges();
     this.showToast('🔀 타일 위치를 무작위로 섞었습니다!');
+
+    // 마지막 셔플 후에도 막혀 있으면 게임오버 (되돌리기가 남아있으면 보류)
+    if (this.items.undo <= 0 && this.checkGameOver()) {
+      this.handleGameOver();
+    }
   }
 
   checkGameOver() {

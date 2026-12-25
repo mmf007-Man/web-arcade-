@@ -218,7 +218,7 @@
 }
 
 /* 망치 타겟팅 모드 */
-.m2048-board.targeting-hammer .m2048-tile {
+.m2048-tile-container.targeting-hammer .m2048-tile {
   cursor: pointer;
   animation: m2048HammerTarget 0.6s infinite alternate;
 }

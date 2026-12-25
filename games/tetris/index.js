@@ -220,7 +220,6 @@ export class Game {
     if (this.checkCollision(this.currentPiece.x, this.currentPiece.y, this.currentPiece.shape)) {
       this.isGameOver = true;
       this.stopGame();
-      this._showGameOver();
     }
 
     this.drawNextPiece();
@@ -415,6 +414,11 @@ export class Game {
           }
         }
       }
+    }
+
+    // 보드를 다시 그려도 안내가 덮이지 않도록 항상 마지막에 표시
+    if (this.isGameOver) {
+      this._showGameOver();
     }
   }
 
