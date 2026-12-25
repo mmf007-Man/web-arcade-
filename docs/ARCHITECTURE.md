@@ -2,7 +2,7 @@
 
 ## 1. 개요 (Overview)
 
-본 플랫폼은 번들러나 빌드 과정에 대한 복잡성을 제거하고, 브라우저 표준 **Native ES Module (`import()`)**과 초경량 로컬 개발 서버(`scripts/server.js`)를 통해 실시간으로 동작하도록 설계되었습니다.
+본 플랫폼은 번들러나 빌드 과정에 대한 복잡성을 제거하고, 브라우저 표준 **Native ES Module (`import()`)**과 초경량 로컬 개발 서버(`scripts/server.py`)를 통해 실시간으로 동작하도록 설계되었습니다.
 
 ---
 
@@ -46,9 +46,11 @@
   1. `fetch('./games/manifest.json')`을 통해 게재된 게임 ID 목록을 불러옵니다.
   2. 브라우저 내장 동적 임포트 `import('./games/' + id + '/index.js')`를 호출하여 각 게임 모듈의 `meta` 정보와 `Game` 클래스를 메모리에 등록합니다.
 
-### (3) Local Dev Server (`scripts/server.js`)
+### (3) Local Dev Server (`scripts/server.py`)
 - **실행**: `npm run dev` 또는 `npm start`
-- **역할**: Node.js 내장 `http` 모듈로 외부 패키지 설치 0개로 `index.html`과 `games/` 디렉터리를 브라우저에 다이렉트 서빙합니다.
+- **역할**: 파이썬 내장 `http.server` 모듈로 외부 패키지 설치 0개로 `index.html`과 `games/` 디렉터리를 브라우저에 다이렉트 서빙합니다.
+- **매니페스트 자동 갱신**: 서버가 시작되거나 목록을 요청받을 때 `games/` 아래에서 `index.js`가 있는 폴더를 찾아 `games/manifest.json`을 갱신합니다. GitHub에서는 `.github/workflows/sync-manifest.yml`이 `scripts/sync-manifest.js`로 같은 작업을 합니다.
+- **포트**: 기본 3000번 포트를 사용하며, 사용 중이면 다음 번호로 넘어갑니다.
 - **장점**: 빌드 과정 없이 `games/` 소스를 수정하고 브라우저 새로고침(F5)만으로 실시간 반영됩니다.
 
 ### (4) Game Module Specification
