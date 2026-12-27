@@ -2,6 +2,7 @@
 
 const BPM = 118;
 const DURATION_SEC = 52;
+const KEY_INSTRUMENT = 'bell';
 
 // 코드 진행별 구성음 정의 (C 메이저 / F 메이저 계열)
 const CHORDS = {
@@ -418,7 +419,7 @@ function attachKeySounds(rawNotes, melodyEvents) {
       consumedCountByBeat.set(note.beat, usedCount + 1);
       sound = {
         note: ev.note,
-        instrument: ev.instrument,
+        instrument: KEY_INSTRUMENT,
         durationBeat: isHold ? note.length : ev.duration,
         gain: Math.min(0.42, (ev.gain || 0.28) * 1.35),
       };
@@ -428,14 +429,14 @@ function attachKeySounds(rawNotes, melodyEvents) {
       consumedCountByBeat.set(note.beat, usedCount + 1);
       sound = {
         note: getHarmonyNote(note.beat, primaryEv.note),
-        instrument: primaryEv.instrument,
+        instrument: KEY_INSTRUMENT,
         durationBeat: isHold ? note.length : primaryEv.duration,
         gain: Math.min(0.42, (primaryEv.gain || 0.28) * 1.2),
       };
     } else {
       sound = {
         note: getHarmonyNote(note.beat, null),
-        instrument: 'epiano',
+        instrument: KEY_INSTRUMENT,
         durationBeat: isHold ? note.length : 0.6,
         gain: 0.34,
       };

@@ -15,14 +15,17 @@
 
 ## 🛠️ 새 곡 제작·추가 표준 작업 방식
 
-새 곡을 추가할 때는 일관된 음질과 연주감을 유지하기 위해 아래 규칙과 5단계 작업 순서를 따릅니다.
+새 곡을 추가할 때는 일관된 음질과 연주감을 유지하기 위해 아래 규칙과 작업 순서를 따릅니다.
 
 ### 1. 제작 원칙 (고정 규칙)
 - 외부 MP3/WAV 음원 없이 **Web Audio 내장 신스 반주 + 노트 키음(메인 멜로디 직접 연주)** 방식으로만 제작합니다.
 - 1곡당 파일 1개(`songs/{곡id}.js`)로 완결하며, 등록은 `songs/index.js`의 `SONGS` 배열에만 추가합니다.
+- 한 곡 안의 모든 노트 키음은 그 곡을 대표하는 주 멜로디 악기 1종(`KEY_INSTRUMENT`)으로 통일합니다. (배경 반주 `synthData.events`는 여러 악기 조합 가능)
+- **교차 홀드 금지**: 롱노트가 유지되는 동안 다른 레인에 새 노트를 배치하지 않습니다. (같은 박자에 동시 시작·동시 종료하는 양손 롱노트만 허용)
 
-### 2. 작업 순서 (5단계 워크플로우)
-1. **① 곡 기획**: 제목, 분위기/장르, BPM, 길이(권장 45~65초), 난이도(`쉬움`/`보통`/`어려움`, Lv.1~8), 메인 키음 악기(`bell`/`epiano`), 카드 색상(`accentColor`)을 결정합니다.
+### 2. 작업 순서 (5단계 워크플로우 + 선택 확장)
+- **(선택) 오디오 엔진 악기 확장**: 장르 특색이나 웅장함을 살리기 위해 기존 12종에 없는 악기(예: 브라스, 일렉기타, 칩튠 등)가 필요하면, 곡을 만들기 전에 `utils/sound.js`에 새 신스 악기를 먼저 추가할 수 있습니다. (자세한 방법은 아래 [`오디오 엔진(utils/sound.js)에 새 악기 추가하기`](#-오디오-엔진utilssoundjs에-새-악기-추가하기) 참고)
+1. **① 곡 기획**: 제목, 분위기/장르, BPM, 길이(권장 45~65초), 난이도(`쉬움`/`보통`/`어려움`, Lv.1~8), 메인 키음 악기(`epiano`/`bell`/`pluck`/`lead`/`strings`/`violin`/`flute` 등), 카드 색상(`accentColor`)을 결정합니다.
 2. **② 코드 진행 & 메인 멜로디 작성**: 마디별 코드 진행(`PROGRESSION`)과 메인 멜로디(`MELODY_EVENTS`)를 박(`beat`) 단위로 구성합니다. (초반 2~4박은 인트로 워밍업, 마지막 1~2마디는 여운 확보)
 3. **③ 4키 채보 설계 & 키음 분리**: `NOTES`를 멜로디 음높이 흐름(낮은 음→왼쪽 레인 `0/1`, 높은 음→오른쪽 레인 `2/3`)에 맞춰 배치하고, `attachKeySounds()`로 멜로디를 각 노트의 `sound`에 자동 연결한 뒤, `buildSynthEvents()`에서 해당 멜로디를 빼고 반주(코드 패드·베이스·드럼)만 남깁니다.
 4. **④ 곡 등록**: `songs/index.js`에 새 곡을 `import`하고 `SONGS` 배열에 추가합니다.
@@ -31,12 +34,13 @@
      ```bash
      node --check games/pastel-rhythm/songs/{곡id}.js && node --check games/pastel-rhythm/songs/index.js
      ```
-   - **데이터 체크**: 모든 노트 키음 누락 0건, 동일 레인 롱노트 겹침 0건, 반주 내 메인 멜로디 중복 0건을 확인합니다.
+   - **데이터 체크**: 모든 노트 키음 누락 0건, 동일 레인 롱노트 겹침 0건, 교차 홀드 0건, 반주 내 메인 멜로디 중복 0건을 확인합니다.
    - **실플레이**: 일반 브라우저(Chrome/Safari)에서 `http://localhost:3000/` 새로고침 후 반주·키음 밸런스와 손맛을 확인합니다.
 
 ### 3. 빠른 요청 템플릿 (AI에게 새 곡 추가 요청 시)
 ```text
 파스텔 리듬에 새 곡 추가해줘 — 분위기: 경쾌한 시티팝, BPM: 124, 난이도: 보통 Lv.4, 악기: 일렉피아노 위주
+(새 악기 추가 포함) 파스텔 리듬에 새 곡 추가해줘 — 분위기: 웅장한 판타지 행진곡, BPM: 118, 난이도: 보통 Lv.5, 필요 시 utils/sound.js에 brass(금관) 악기 추가
 ```
 
 ---
@@ -124,7 +128,7 @@ export const pastelDrop = {
 | `beat` | 소리가 시작되는 박자 (`0`부터 시작, 소수점 가능: `0.5`는 8분음표, `0.25`는 16분음표) |
 | `duration` | 소리가 유지되는 길이(박 단위). 생략 시 기본 `0.5`박입니다. |
 | `note` | 음이름 문자열 (`'C4'`, `'F#5'`, `'Bb3'` 등 `#`/`b`와 옥타브 조합). 드럼 악기는 `null`로 둡니다. |
-| `instrument` | 사용할 내장 악기 이름 (아래 지원 악기 6종 중 선택) |
+| `instrument` | 사용할 내장 악기 이름 (아래 지원 악기 12종 중 선택) |
 | `gain` | 음량 (`0.0` ~ `1.0`, 생략 시 기본 `0.25`). 코드 패드 화음은 `0.08`~`0.15` 정도가 적당합니다. |
 
 ### `notes` 채보 및 키음(`sound`) 속성
@@ -143,20 +147,75 @@ export const pastelDrop = {
 | 필드 | 설명 |
 | :--- | :--- |
 | `note` | 연주할 음이름 (예: `'E5'`, `'C6'`). 올바른 음이름이면 해당 음정으로 직접 연주됩니다. |
-| `instrument` | `'bell'`(오르골/벨) 또는 `'epiano'`(일렉트릭 피아노). 다른 값이나 생략 시 `'epiano'`로 재생됩니다. |
+| `instrument` | 키음 지원 7종: `'epiano'`(일렉트릭 피아노), `'bell'`(오르골/벨), `'pluck'`(가야금/하프 플럭), `'lead'`(신스 리드), `'strings'`(스트링 패드), `'violin'`(솔로 바이올린), `'flute'`(플루트/피리). 다른 값이나 생략 시 `'epiano'`로 재생됩니다. |
 | `durationBeat` | 키음이 울리는 길이(박 단위). 생략 시 기본 `0.6`박(내부 최소 `0.28`초 보장)으로 재생됩니다. |
 | `gain` | 키음 음량 (생략 시 기본 `0.34`). 판정(`PERFECT` 1.0배 / `GREAT` 0.88배 / `GOOD` 0.72배)에 따라 세기가 조절됩니다. |
 
-### 지원 악기 6종
+### 지원 악기 12종 (키음 지원 7종)
 
 | 악기 이름 (`instrument`) | 음색 특징 | `note` 필요 여부 | 사용 가능 위치 |
 | :--- | :--- | :--- | :--- |
 | `epiano` | 부드럽고 따뜻한 일렉트릭 피아노 | 필요 | 반주(`synthData.events`), 키음(`notes[].sound`) |
 | `bell` | 맑고 영롱한 오르골/벨 | 필요 | 반주(`synthData.events`), 키음(`notes[].sound`) |
+| `pluck` | 가야금·하프·어쿠스틱 현을 튕기는 맑고 탄력 있는 플럭 | 필요 | 반주(`synthData.events`), 키음(`notes[].sound`) |
+| `lead` | K-POP 및 게임 BGM용 세련되고 맑은 신스 리드 | 필요 | 반주(`synthData.events`), 키음(`notes[].sound`) |
+| `strings` | 웅장한 오케스트라 스트링 패드 | 필요 | 반주(`synthData.events`), 키음(`notes[].sound`) |
+| `violin` | 비브라토와 바디 공명이 살아있는 선명하고 서정적인 솔로 바이올린 | 필요 | 반주(`synthData.events`), 키음(`notes[].sound`) |
+| `flute` | 은은한 숨결과 부드러운 비브라토가 느껴지는 맑은 플루트/피리 | 필요 | 반주(`synthData.events`), 키음(`notes[].sound`) |
 | `bass` | 묵직하고 둥근 로우패스 베이스 | 필요 | 반주(`synthData.events`) |
+| `drum` | 오케스트라 팀파니 및 국악 북 울림 타격음 | 선택 (`null` 시 기본 북, 음정 지정 시 팀파니) | 반주(`synthData.events`) |
 | `kick` | 단단한 저음 킥 드럼 | 불필요 (`null`) | 반주(`synthData.events`) |
 | `snare` | 경쾌한 스네어 드럼 | 불필요 (`null`) | 반주(`synthData.events`) |
 | `hat` | 가볍고 짧은 하이햇 심벌 | 불필요 (`null`) | 반주(`synthData.events`) |
+
+### 🎹 오디오 엔진(`utils/sound.js`)에 새 악기 추가하기
+
+기존 12종 외에 브라스(`brass`), 일렉기타(`guitar`), 칩튠(`chiptune`) 등 장르에 맞는 신스 음색이 필요하면 `games/pastel-rhythm/utils/sound.js`의 `RhythmAudio` 클래스에 아래 **4곳**을 순서대로 반영합니다.
+
+1. **합성 메서드 구현 (`RhythmAudio._play{악기명}`)**
+   - 주파수·필터·디튠·엔벨로프 등 조절 상수는 `utils/sound.js` 상단에 `UPPER_SNAKE_CASE`로 모읍니다.
+   - `RhythmAudio` 클래스 안에 `_play{악기명}(freq, startTime, durationSec, level, targetGain = this.musicGain)` 메서드를 작성합니다. (음정 없는 타악기는 `freq` 생략 가능, 노이즈 어택이 필요하면 `this.noiseBuffer` 활용)
+   - 생성한 오실레이터·필터·게인 노드는 최종적으로 `targetGain`에 연결하고, `stop()` 시점을 엔벨로프 종료 이후로 잡아 클릭 노이즈를 방지합니다.
+
+   ```javascript
+   // 예: utils/sound.js 상단 상수 + RhythmAudio 메서드
+   const BRASS_FILTER_START_FREQ = 650;
+   const BRASS_FILTER_PEAK_FREQ = 2600;
+
+   _playBrass(freq, startTime, durationSec, level, targetGain = this.musicGain) {
+     const osc = this.ctx.createOscillator();
+     const filter = this.ctx.createBiquadFilter();
+     const env = this.ctx.createGain();
+     // ... 오실레이터·필터·엔벨로프 설정 후 env.connect(targetGain)
+   }
+   ```
+
+2. **반주 스케줄러 연결 (`_triggerInstrument`)**
+   - `_triggerInstrument(event, startTime)`의 `if / else if` 분기에 `instrument === '{악기명}'` 조건을 추가해 반주(`synthData.events`)에서 재생되도록 연결합니다.
+   - 음정이 필수인 악기는 `instrument === '{악기명}' && freq`로 검사합니다.
+
+   ```javascript
+   } else if (instrument === 'brass' && freq) {
+     this._playBrass(freq, startTime, durationSec, gain);
+   }
+   ```
+
+3. **키음 연주 연결 (`playHit`, 멜로디용 악기인 경우)**
+   - 플레이어가 노트를 직접 칠 때(`notes[].sound`)도 사용할 악기라면, `playHit(judgementType, lane, keySound)` 내부의 `if (keyFreq)` 블록에 `keySound.instrument` 분기를 추가하고 마지막 인자로 `this.sfxGain`을 넘깁니다.
+
+   ```javascript
+   } else if (keySound.instrument === 'brass') {
+     this._playBrass(keyFreq, now, durationSec, level, this.sfxGain);
+   }
+   ```
+
+4. **문서 갱신 및 구문 검증**
+   - 위 `지원 악기 12종` 표(및 `sound.instrument` 설명)에 새 악기 이름·음색 특징·`note` 필요 여부·사용 가능 위치를 추가합니다.
+   - 아래 명령으로 문법 오류 여부를 확인한 뒤, 실제 곡에 적용해 반주·키음 음량 밸런스를 청음합니다.
+
+   ```bash
+   node --check games/pastel-rhythm/utils/sound.js
+   ```
 
 ---
 
@@ -209,6 +268,7 @@ export function getSongById(id) {
 
 ### 3. 채보 안정성 및 시작 여유
 - **같은 레인 롱노트 겹침 금지**: 롱노트가 유지되는 동안(`beat` ~ `beat + length`) 같은 `lane`에 다른 노트를 두면 입력이 불가능합니다. 다음 노트와의 사이에 최소 `0.5`박 이상 간격을 두세요.
+- **교차 홀드 금지**: 롱노트가 유지되는 동안(`beat` ~ `beat + length`) 다른 레인에 새 노트를 배치하지 않습니다. (같은 박자에 동시 시작·동시 종료하는 양손 롱노트만 허용)
 - **초반 리드인 여유**: 게임 시작 시 `1.8초`의 카운트다운이 있지만, 첫 노트를 `beat: 0` 대신 `beat: 2` 또는 `beat: 4` 이후에 두면 반주 박자를 들은 뒤 안정적으로 진입할 수 있습니다.
 - **여운 시간 확보**: `durationSec`는 마지막 멜로디/반주 여운이 끝나는 시점에 맞춰 넉넉히 설정해야 결과 화면으로 넘어가기 전에 소리가 끊기지 않습니다.
 
@@ -217,5 +277,5 @@ export function getSongById(id) {
 | `difficulty` | 권장 `level` | 추천 채보 구성 |
 | :--- | :--- | :--- |
 | `'쉬움'` | `1` ~ `2` | 4분음표 위주 단타, 롱노트 소량, 동시타 최소화 |
-| `'보통'` | `3` ~ `5` | 8분음표 연결, 롱노트 + 반대편 단타, 2키 동시타 |
-| `'어려움'` | `6` ~ `8` | 빠른 8분/16분음표 패턴, 잦은 동시타 및 교차 롱노트 |
+| `'보통'` | `3` ~ `5` | 8분음표 연결, 롱노트, 2키 동시타 |
+| `'어려움'` | `6` ~ `8` | 빠른 8분/16분음표 패턴, 잦은 동시타 및 양손 동시 롱노트 |

@@ -756,6 +756,8 @@ export class Game {
     this.dom.lobbyScreen.classList.toggle('hidden', name !== 'lobby');
     this.dom.playScreen.classList.toggle('hidden', name !== 'playing');
     this.dom.resultScreen.classList.toggle('hidden', name !== 'result');
+    this.root.scrollTop = 0;
+    if (this.container) this.container.scrollTop = 0;
 
     if (name === 'playing') {
       this.syncCanvasSize();
