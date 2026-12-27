@@ -613,13 +613,13 @@ export class Game {
       recWrap.className = 'pr-song-record';
 
       const gradeEl = document.createElement('span');
-      gradeEl.className = `pr-record-grade${record && record.bestGrade ? ` grade-${record.bestGrade}` : ''}`;
-      gradeEl.textContent = record && record.bestGrade ? record.bestGrade : '-';
+      gradeEl.className = `pr-record-grade${record && record.grade ? ` grade-${record.grade}` : ''}`;
+      gradeEl.textContent = record && record.grade ? record.grade : '-';
 
       const scoreEl = document.createElement('span');
       scoreEl.className = 'pr-record-score';
-      scoreEl.textContent = record && record.bestScore > 0
-        ? `${formatNumber(record.bestScore)}점`
+      scoreEl.textContent = record && record.score > 0
+        ? `${formatNumber(record.score)}점`
         : '기록 없음';
 
       recWrap.appendChild(gradeEl);
@@ -713,7 +713,8 @@ export class Game {
       pad.addEventListener('pointerleave', this.handlePadPointerUp);
     });
 
-    window.addEventListener('keydown', this.handleKeyDown);
+    // 오락실의 ESC 닫기 리스너보다 먼저 받도록 캡처 단계로 등록한다
+    window.addEventListener('keydown', this.handleKeyDown, true);
     window.addEventListener('keyup', this.handleKeyUp);
     window.addEventListener('blur', this.handleWindowBlur);
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
@@ -736,7 +737,7 @@ export class Game {
       });
     }
 
-    window.removeEventListener('keydown', this.handleKeyDown);
+    window.removeEventListener('keydown', this.handleKeyDown, true);
     window.removeEventListener('keyup', this.handleKeyUp);
     window.removeEventListener('blur', this.handleWindowBlur);
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
@@ -884,7 +885,7 @@ export class Game {
     }
 
     const summary = this.engine.getSummary();
-    const saved = saveSongRecord(this.currentSong.id, summary) || { isNewRecord: false };
+    const saved = saveSongRecord(this.currentSong.id, summary) || { isNewBest: false };
     this.records = loadAllScores() || {};
 
     if (this.audio) {
@@ -894,7 +895,7 @@ export class Game {
     // 결과 화면 채우기
     this.dom.resultSong.textContent = this.currentSong.title;
     this.dom.badgeFc.classList.toggle('hidden', !summary.isFullCombo);
-    this.dom.badgeRecord.classList.toggle('hidden', !saved.isNewRecord);
+    this.dom.badgeRecord.classList.toggle('hidden', !saved.isNewBest);
 
     const grade = summary.grade || 'D';
     this.dom.resultGrade.textContent = grade;
@@ -917,8 +918,13 @@ export class Game {
 
   handleKeyDown(e) {
     if (e.code === 'Escape') {
+      // 플레이 중에만 ESC를 가로챈다. 그 외 화면에서는 오락실이 게임 창을 닫는다
       if (this.screen === 'playing') {
         e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        // 키를 누르고 있을 때의 반복 입력은 전달만 막고 토글하지 않는다
+        if (e.repeat) return;
         if (this.paused) this.resumeGame();
         else this.pauseGame();
       }
