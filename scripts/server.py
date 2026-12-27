@@ -10,7 +10,8 @@ import os
 import re
 import sys
 import json
-from http.server import HTTPServer, BaseHTTPRequestHandler
+import socket
+from http.server import HTTPServer, ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, unquote
 
 # Windows 콘솔 유니코드/이모지 출력 인코딩 오류 방지
@@ -146,7 +147,7 @@ class ArcadeHTTPRequestHandler(BaseHTTPRequestHandler):
 
 def start_server(port):
     try:
-        server = HTTPServer(('localhost', port), ArcadeHTTPRequestHandler)
+        server = ThreadingHTTPServer(('localhost', port), ArcadeHTTPRequestHandler)
         detected = get_discovered_games()
         print(f"""
 ==========================================================
