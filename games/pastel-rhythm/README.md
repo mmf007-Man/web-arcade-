@@ -279,3 +279,16 @@ export function getSongById(id) {
 | `'쉬움'` | `1` ~ `2` | 4분음표 위주 단타, 롱노트 소량, 동시타 최소화 |
 | `'보통'` | `3` ~ `5` | 8분음표 연결, 롱노트, 2키 동시타 |
 | `'어려움'` | `6` ~ `8` | 빠른 8분/16분음표 패턴, 잦은 동시타 및 양손 동시 롱노트 |
+
+---
+
+## 📜 오디오 샘플 라이선스 및 출처
+
+파스텔 리듬의 오디오 엔진(`utils/sound.js`)은 더욱 풍부하고 자연스러운 연주음을 제공하기 위해 실제 악기 사운드폰트 샘플을 사용하며, 오프라인 환경에서도 끊김 없이 플레이할 수 있도록 내장 신스 자동 폴백 구조를 지원합니다.
+
+- **원본 사운드폰트**: [FluidR3_GM](https://member.keymusician.com/Member/FluidR3_GM/index.html) (Frank Wen, **MIT License**)
+- **웹 배포 패키지**: [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) (Benjamin Gleitzman, **MIT / CC-BY 3.0**)
+- **동작 및 오프라인 폴백**:
+  - 곡 시작 전(`prepare(song)`) 해당 곡에서 실제로 사용하는 악기와 음정만 CDN(jsDelivr 기본, GitHub Pages 폴백)에서 선택적으로 불러와 디코딩하며, 한 번 불러온 샘플은 곡 전환·재실행 시 캐시에서 즉시 재사용합니다.
+  - 펀치감과 즉각적인 응답이 중요한 드럼 3종(`kick`, `snare`, `hat`)은 Web Audio API 합성을 유지합니다.
+  - 오프라인 상태이거나 네트워크 지연(최대 5초 타임아웃)·로드 실패가 발생해도 게임 진입이 막히지 않으며, 기존 Web Audio API 내장 신스로 자동 폴백되어 정상 연주할 수 있습니다.

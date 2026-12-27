@@ -1,8 +1,61 @@
-// Web Audio API 기반 내장 신스 및 키음 리듬 오디오 엔진
+// Web Audio API 기반 FluidR3_GM 실제 악기 샘플 + 내장 신스 폴백 리듬 오디오 엔진
+// 실제 악기 샘플 출처: FluidR3_GM (Frank Wen, MIT License) / midi-js-soundfonts (Benjamin Gleitzman, MIT / CC-BY 3.0)
 
 const SCHEDULER_INTERVAL_MS = 25;
 const LOOKAHEAD_SEC = 0.15;
 const DEFAULT_LEAD_IN_SEC = 1.8;
+const DEFAULT_PREVIEW_DURATION_SEC = 18;
+const PREVIEW_START_DELAY_SEC = 0.15;
+const PREVIEW_TAIL_SEC = 0.8;
+
+// FluidR3_GM 실제 악기 샘플 CDN 경로 및 타임아웃 상수
+const SOUNDFONT_CDN_PRIMARY = 'https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/FluidR3_GM';
+const SOUNDFONT_CDN_FALLBACK = 'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM';
+const SOUNDFONT_PREPARE_TIMEOUT_MS = 5000;
+const DRUM_DEFAULT_NOTE = 'G2';
+const SOUNDFONT_ENTRY_REGEX = /["']([A-G]b?\d)["']\s*:\s*["']data:audio\/[^;]+;base64,([^"']+)["']/g;
+
+// 게임 악기명 -> FluidR3_GM 사운드폰트 매핑 (kick/snare/hat은 0ms 펀치감을 위해 Web Audio 합성 유지)
+const SOUNDFONT_MAP = {
+  epiano: 'acoustic_grand_piano',
+  bell: 'celesta',
+  strings: 'string_ensemble_1',
+  violin: 'violin',
+  flute: 'flute',
+  pluck: 'orchestral_harp',
+  lead: 'lead_2_sawtooth',
+  bass: 'electric_bass_finger',
+  drum: 'timpani',
+};
+
+// 실제 샘플 악기별 볼륨 보정 계수 (파형 대비 넓은 다이나믹 레인지 보정)
+const SAMPLE_GAIN_SCALE = {
+  epiano: 1.85,
+  bell: 1.9,
+  strings: 1.55,
+  violin: 1.75,
+  flute: 1.8,
+  pluck: 1.85,
+  lead: 1.45,
+  bass: 1.75,
+  drum: 2.1,
+};
+
+// 키음 연주 시 반주 위로 멜로디가 또렷하게 들리도록 추가 보정
+const SAMPLE_KEY_GAIN_BOOST = 1.25;
+
+// 샘플 악기별 자연스러운 릴리즈 페이드아웃 시간(초)
+const SAMPLE_RELEASE_SEC = {
+  epiano: 0.34,
+  bell: 0.45,
+  strings: 0.42,
+  violin: 0.28,
+  flute: 0.26,
+  pluck: 0.4,
+  lead: 0.22,
+  bass: 0.24,
+  drum: 0.45,
+};
 
 const DEFAULT_MASTER_GAIN = 0.95;
 const DEFAULT_MUSIC_GAIN = 0.95;
@@ -35,6 +88,19 @@ const REVERB_SEND_BASS = 0.04;
 const REVERB_SEND_DRUM = 0.36;
 const REVERB_SEND_SNARE = 0.16;
 const REVERB_SEND_CLEAR = 0.32;
+
+// 샘플 악기별 리버브 센드 비율 매핑
+const SAMPLE_REVERB_SEND = {
+  epiano: REVERB_SEND_EPIANO,
+  bell: REVERB_SEND_BELL,
+  strings: REVERB_SEND_STRINGS,
+  violin: REVERB_SEND_VIOLIN,
+  flute: REVERB_SEND_FLUTE,
+  pluck: REVERB_SEND_PLUCK,
+  lead: REVERB_SEND_LEAD,
+  bass: REVERB_SEND_BASS,
+  drum: REVERB_SEND_DRUM,
+};
 
 // 악기별 음색 및 엔벨로프 조절 상수
 const STRINGS_DETUNE_RATIO = 1.0035;
@@ -104,12 +170,22 @@ const SEMITONE_OFFSETS = {
   B: 11,
 };
 
+const FLAT_NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+// 모듈 전역 캐시 (게임 재실행·곡 전환 시 0ms 재사용)
+// RAW_DATA_CACHE: sfName -> Map<noteKey, base64String>
+const RAW_DATA_CACHE = new Map();
+// RAW_FETCH_PROMISES: sfName -> Promise<Map<noteKey, base64String> | null>
+const RAW_FETCH_PROMISES = new Map();
+// DECODED_CACHE: AudioContext -> Map<`${sfName}:${noteKey}`, AudioBuffer> (컨텍스트 종료 시 자동 GC)
+const DECODED_CACHE = new WeakMap();
+
 // 4개 레인별 미세 음정 (C6, D6, E6, G6)
 const LANE_HIT_FREQS = [1046.5, 1174.66, 1318.51, 1567.98];
 // 노트가 없는 타이밍의 부드러운 키 터치음 (C5, D5, E5, G5)
 const LANE_TAP_FREQS = [523.25, 587.33, 659.25, 783.99];
 
-function noteNameToFreq(noteName) {
+function noteNameToMidi(noteName) {
   if (!noteName || typeof noteName !== 'string') {
     return null;
   }
@@ -128,8 +204,130 @@ function noteNameToFreq(noteName) {
     semitone -= 1;
   }
 
-  const midi = (octave + 1) * 12 + semitone;
+  return (octave + 1) * 12 + semitone;
+}
+
+function noteNameToFreq(noteName) {
+  const midi = noteNameToMidi(noteName);
+  if (midi === null) {
+    return null;
+  }
   return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+// midi-js-soundfonts 키 형식(플랫 기준: C, Db, D, Eb, E, F, Gb, G, Ab, A, Bb, B)으로 변환
+export function toSoundfontKey(noteName) {
+  const midi = noteNameToMidi(noteName);
+  if (midi === null) {
+    return null;
+  }
+  const pitchClass = ((midi % 12) + 12) % 12;
+  const octave = Math.floor(midi / 12) - 1;
+  return `${FLAT_NOTE_NAMES[pitchClass]}${octave}`;
+}
+
+function parseSoundfontText(scriptText) {
+  const noteMap = new Map();
+  SOUNDFONT_ENTRY_REGEX.lastIndex = 0;
+  let match = SOUNDFONT_ENTRY_REGEX.exec(scriptText);
+  while (match !== null) {
+    noteMap.set(match[1], match[2]);
+    match = SOUNDFONT_ENTRY_REGEX.exec(scriptText);
+  }
+  return noteMap;
+}
+
+function base64ToArrayBuffer(base64) {
+  const binary = atob(base64);
+  const length = binary.length;
+  const bytes = new Uint8Array(length);
+  for (let i = 0; i < length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+function decodeAudioBuffer(ctx, arrayBuffer) {
+  return new Promise((resolve, reject) => {
+    const promise = ctx.decodeAudioData(
+      arrayBuffer,
+      (decoded) => resolve(decoded),
+      (err) => reject(err)
+    );
+    if (promise && typeof promise.then === 'function') {
+      promise.then(resolve, reject);
+    }
+  });
+}
+
+async function fetchSoundfontFromBase(baseUrl, sfName) {
+  if (typeof fetch !== 'function') {
+    return null;
+  }
+  const url = `${baseUrl}/${sfName}-mp3.js`;
+  const response = await fetch(url);
+  if (!response.ok) {
+    return null;
+  }
+  const text = await response.text();
+  const parsed = parseSoundfontText(text);
+  return parsed.size > 0 ? parsed : null;
+}
+
+function fetchSoundfontRaw(sfName) {
+  if (RAW_DATA_CACHE.has(sfName)) {
+    return Promise.resolve(RAW_DATA_CACHE.get(sfName));
+  }
+  if (RAW_FETCH_PROMISES.has(sfName)) {
+    return RAW_FETCH_PROMISES.get(sfName);
+  }
+
+  const task = (async () => {
+    try {
+      const primary = await fetchSoundfontFromBase(SOUNDFONT_CDN_PRIMARY, sfName);
+      if (primary) {
+        RAW_DATA_CACHE.set(sfName, primary);
+        return primary;
+      }
+    } catch (_) {
+      // 기본 CDN 실패 시 폴백 CDN 시도
+    }
+
+    try {
+      const fallback = await fetchSoundfontFromBase(SOUNDFONT_CDN_FALLBACK, sfName);
+      if (fallback) {
+        RAW_DATA_CACHE.set(sfName, fallback);
+        return fallback;
+      }
+    } catch (_) {
+      // 오프라인 또는 CDN 접근 불가 시 내장 신스로 자동 폴백
+    }
+
+    RAW_FETCH_PROMISES.delete(sfName);
+    return null;
+  })();
+
+  RAW_FETCH_PROMISES.set(sfName, task);
+  return task;
+}
+
+function findClosestNoteKey(noteKeys, targetMidi) {
+  let closestKey = null;
+  let minDistance = Infinity;
+
+  for (const key of noteKeys) {
+    const midi = noteNameToMidi(key);
+    if (midi === null) {
+      continue;
+    }
+    const distance = Math.abs(targetMidi - midi);
+    if (distance < minDistance) {
+      minDistance = distance;
+      closestKey = key;
+    }
+  }
+
+  return closestKey;
 }
 
 function clampPan(pan) {
@@ -153,6 +351,7 @@ export class RhythmAudio {
 
     this.muted = false;
     this.schedulerTimer = null;
+    this.previewEndTimer = null;
 
     this.currentSong = null;
     this.songStartCtxTime = 0;
@@ -186,7 +385,7 @@ export class RhythmAudio {
     }
   }
 
-  async prepare() {
+  async prepare(song = null) {
     this._ensureContext();
 
     if (this.ctx && this.ctx.state === 'suspended') {
@@ -194,6 +393,119 @@ export class RhythmAudio {
         await this.ctx.resume();
       } catch (_) {
         // 자동 재생 정책으로 보류될 수 있음
+      }
+    }
+
+    if (!song || !this.ctx) {
+      return;
+    }
+
+    const ctx = this.ctx;
+    const neededBySf = new Map();
+
+    const collectNote = (instrument, noteName) => {
+      const sfName = SOUNDFONT_MAP[instrument];
+      if (!sfName) {
+        return;
+      }
+      const resolvedNote = noteName || (instrument === 'drum' ? DRUM_DEFAULT_NOTE : null);
+      const noteKey = toSoundfontKey(resolvedNote);
+      if (!noteKey) {
+        return;
+      }
+      if (!neededBySf.has(sfName)) {
+        neededBySf.set(sfName, new Set());
+      }
+      neededBySf.get(sfName).add(noteKey);
+    };
+
+    // 반주 이벤트에서 실제 사용하는 (악기, 음정) 쌍 수집
+    if (song.synthData && Array.isArray(song.synthData.events)) {
+      for (const event of song.synthData.events) {
+        if (event) {
+          collectNote(event.instrument, event.note);
+        }
+      }
+    }
+
+    // 채보 노트 키음에서 실제 사용하는 (악기, 음정) 쌍 수집
+    if (Array.isArray(song.notes)) {
+      for (const note of song.notes) {
+        if (note && note.sound && note.sound.note) {
+          const keyInstrument = SOUNDFONT_MAP[note.sound.instrument]
+            ? note.sound.instrument
+            : 'epiano';
+          collectNote(keyInstrument, note.sound.note);
+        }
+      }
+    }
+
+    if (neededBySf.size === 0) {
+      return;
+    }
+
+    const decodedMap = this._getDecodedMap(ctx);
+    const sfEntries = Array.from(neededBySf.entries());
+
+    // 필요한 사운드폰트를 병렬로 받아 곡에 쓰이는 음정만 선택적으로 디코딩
+    const loadPromise = Promise.allSettled(
+      sfEntries.map(async ([sfName, noteKeys]) => {
+        const rawMap = await fetchSoundfontRaw(sfName);
+        if (!rawMap || ctx.state === 'closed') {
+          return;
+        }
+
+        const keysToDecode = new Set();
+        for (const noteKey of noteKeys) {
+          if (rawMap.has(noteKey)) {
+            keysToDecode.add(noteKey);
+          } else {
+            const targetMidi = noteNameToMidi(noteKey);
+            if (targetMidi !== null) {
+              const closest = findClosestNoteKey(rawMap.keys(), targetMidi);
+              if (closest) {
+                keysToDecode.add(closest);
+              }
+            }
+          }
+        }
+
+        await Promise.allSettled(
+          Array.from(keysToDecode).map(async (noteKey) => {
+            const cacheKey = `${sfName}:${noteKey}`;
+            if (decodedMap.has(cacheKey) || ctx.state === 'closed') {
+              return;
+            }
+            const base64 = rawMap.get(noteKey);
+            if (!base64) {
+              return;
+            }
+            try {
+              const arrayBuffer = base64ToArrayBuffer(base64);
+              const audioBuffer = await decodeAudioBuffer(ctx, arrayBuffer);
+              if (audioBuffer && ctx.state !== 'closed') {
+                decodedMap.set(cacheKey, audioBuffer);
+              }
+            } catch (_) {
+              // 개별 음정 디코딩 실패 시 인접 음정 피치 시프트 또는 내장 신스로 폴백
+            }
+          })
+        );
+      })
+    );
+
+    // 네트워크가 느려도 게임 진입이 막히지 않도록 최대 5초 타임아웃 보호
+    // 타임아웃 후에도 백그라운드에서 디코딩이 완료되면 즉시 샘플 재생으로 전환된다
+    let timeoutId = null;
+    const timeoutPromise = new Promise((resolve) => {
+      timeoutId = setTimeout(resolve, SOUNDFONT_PREPARE_TIMEOUT_MS);
+    });
+
+    try {
+      await Promise.race([loadPromise, timeoutPromise]);
+    } finally {
+      if (timeoutId !== null) {
+        clearTimeout(timeoutId);
       }
     }
   }
@@ -234,6 +546,96 @@ export class RhythmAudio {
       () => this._scheduleSynthEvents(),
       SCHEDULER_INTERVAL_MS
     );
+  }
+
+  // 로비 곡 미리 듣기: 반주와 메인 멜로디 키음을 합쳐 완성곡 형태로 일정 시간 재생한다
+  startPreview(song, { durationSec = DEFAULT_PREVIEW_DURATION_SEC, onEnded = null } = {}) {
+    this.stop();
+    this._ensureContext();
+
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+
+    if (!song) {
+      return;
+    }
+
+    this.currentSong = song;
+    this.paused = false;
+    this.isPlaying = true;
+    this.songStartCtxTime = this.ctx ? this.ctx.currentTime + PREVIEW_START_DELAY_SEC : 0;
+
+    const bpm = song.bpm ? song.bpm : 120;
+    const secPerBeat = 60 / bpm;
+    const maxDurationSec = Math.max(0.5, Number(durationSec) || DEFAULT_PREVIEW_DURATION_SEC);
+    const mergedEvents = [];
+
+    // 1. 배경 반주 이벤트 수집
+    const rawSynthEvents = song.synthData && Array.isArray(song.synthData.events)
+      ? song.synthData.events
+      : [];
+    for (const event of rawSynthEvents) {
+      if (!event || typeof event.beat !== 'number') {
+        continue;
+      }
+      const timeSec = event.beat * secPerBeat;
+      if (timeSec < 0 || timeSec >= maxDurationSec) {
+        continue;
+      }
+      mergedEvents.push({
+        beat: event.beat,
+        timeSec,
+        durationSec: Math.max(0.05, (event.duration || 0.5) * secPerBeat),
+        note: event.note || null,
+        instrument: event.instrument,
+        gain: typeof event.gain === 'number' ? event.gain : 0.25,
+        isKeySound: false,
+      });
+    }
+
+    // 2. 채보 노트의 메인 멜로디 키음 이벤트 수집
+    const rawNotes = Array.isArray(song.notes) ? song.notes : [];
+    for (const note of rawNotes) {
+      if (!note || typeof note.beat !== 'number' || !note.sound || !note.sound.note) {
+        continue;
+      }
+      const timeSec = note.beat * secPerBeat;
+      if (timeSec < 0 || timeSec >= maxDurationSec) {
+        continue;
+      }
+      const keyDurationSec = Math.max(
+        0.28,
+        note.sound.durationSec || (note.sound.durationBeat ? note.sound.durationBeat * secPerBeat : 0.45)
+      );
+      mergedEvents.push({
+        beat: note.beat,
+        timeSec,
+        durationSec: keyDurationSec,
+        note: note.sound.note,
+        instrument: note.sound.instrument || 'epiano',
+        gain: typeof note.sound.gain === 'number' ? note.sound.gain : 0.34,
+        isKeySound: true,
+      });
+    }
+
+    // beat 순으로 정렬하여 하나의 완성곡 타임라인 구성
+    this._scheduledEvents = mergedEvents.sort((a, b) => a.beat - b.beat);
+    this._nextEventIndex = 0;
+    this._scheduleSynthEvents();
+    this.schedulerTimer = setInterval(
+      () => this._scheduleSynthEvents(),
+      SCHEDULER_INTERVAL_MS
+    );
+
+    const stopDelayMs = Math.round((PREVIEW_START_DELAY_SEC + maxDurationSec + PREVIEW_TAIL_SEC) * 1000);
+    this.previewEndTimer = setTimeout(() => {
+      this.previewEndTimer = null;
+      this.stop();
+      if (typeof onEnded === 'function') {
+        onEnded();
+      }
+    }, stopDelayMs);
   }
 
   getSongTime() {
@@ -369,21 +771,36 @@ export class RhythmAudio {
         keySound.durationSec || (keySound.durationBeat ? keySound.durationBeat * (60 / bpm) : 0.45)
       );
       const level = (typeof keySound.gain === 'number' ? keySound.gain : 0.34) * judgeScale;
+      const keyInstrument = SOUNDFONT_MAP[keySound.instrument] ? keySound.instrument : 'epiano';
 
-      if (keySound.instrument === 'bell') {
-        this._playBell(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
-      } else if (keySound.instrument === 'pluck') {
-        this._playPluck(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
-      } else if (keySound.instrument === 'lead') {
-        this._playLead(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
-      } else if (keySound.instrument === 'strings') {
-        this._playStrings(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
-      } else if (keySound.instrument === 'violin') {
-        this._playViolin(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
-      } else if (keySound.instrument === 'flute') {
-        this._playFlute(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
-      } else {
-        this._playEpiano(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
+      // FluidR3_GM 실제 악기 샘플 우선 재생, 미준비·실패 시 내장 신스로 자동 폴백
+      const playedSample = this._playSample(
+        keyInstrument,
+        keySound.note,
+        now,
+        durationSec,
+        level,
+        this.sfxGain,
+        lanePan,
+        true
+      );
+
+      if (!playedSample) {
+        if (keySound.instrument === 'bell') {
+          this._playBell(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
+        } else if (keySound.instrument === 'pluck') {
+          this._playPluck(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
+        } else if (keySound.instrument === 'lead') {
+          this._playLead(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
+        } else if (keySound.instrument === 'strings') {
+          this._playStrings(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
+        } else if (keySound.instrument === 'violin') {
+          this._playViolin(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
+        } else if (keySound.instrument === 'flute') {
+          this._playFlute(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
+        } else {
+          this._playEpiano(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
+        }
       }
 
       // 퍼펙트 판정 시 멜로디 음정을 방해하지 않는 은은한 반짝임 어택 추가
@@ -776,38 +1193,176 @@ export class RhythmAudio {
     }
   }
 
+  _getDecodedMap(ctx = this.ctx) {
+    if (!ctx) {
+      return null;
+    }
+    let decodedMap = DECODED_CACHE.get(ctx);
+    if (!decodedMap) {
+      decodedMap = new Map();
+      DECODED_CACHE.set(ctx, decodedMap);
+    }
+    return decodedMap;
+  }
+
+  // FluidR3_GM 실제 악기 샘플 재생 (준비된 버퍼가 없으면 false를 반환해 내장 신스로 폴백)
+  _playSample(
+    instrument,
+    noteName,
+    startTime,
+    durationSec,
+    level,
+    targetGain = this.musicGain,
+    pan = 0,
+    isKeySound = false
+  ) {
+    const sfName = SOUNDFONT_MAP[instrument];
+    if (!sfName || !this.ctx || !targetGain) {
+      return false;
+    }
+
+    const decodedMap = DECODED_CACHE.get(this.ctx);
+    if (!decodedMap || decodedMap.size === 0) {
+      return false;
+    }
+
+    const resolvedNote = noteName || (instrument === 'drum' ? DRUM_DEFAULT_NOTE : null);
+    const noteKey = toSoundfontKey(resolvedNote);
+    if (!noteKey) {
+      return false;
+    }
+
+    let buffer = decodedMap.get(`${sfName}:${noteKey}`) || null;
+    let playbackRate = 1;
+
+    // 정확한 음정 버퍼가 없으면 같은 악기의 가장 가까운 반음 거리 버퍼로 피치 시프트
+    if (!buffer) {
+      const targetMidi = noteNameToMidi(noteKey);
+      if (targetMidi === null) {
+        return false;
+      }
+
+      const prefix = `${sfName}:`;
+      let bestDistance = Infinity;
+      let bestDiff = 0;
+
+      for (const [cacheKey, candidateBuffer] of decodedMap.entries()) {
+        if (!cacheKey.startsWith(prefix)) {
+          continue;
+        }
+        const candMidi = noteNameToMidi(cacheKey.slice(prefix.length));
+        if (candMidi === null) {
+          continue;
+        }
+        const diff = targetMidi - candMidi;
+        const distance = Math.abs(diff);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          bestDiff = diff;
+          buffer = candidateBuffer;
+        }
+      }
+
+      if (!buffer) {
+        return false;
+      }
+      playbackRate = Math.pow(2, bestDiff / 12);
+    }
+
+    const source = this.ctx.createBufferSource();
+    const env = this.ctx.createGain();
+
+    source.buffer = buffer;
+    if (playbackRate !== 1) {
+      source.playbackRate.setValueAtTime(playbackRate, startTime);
+    }
+
+    const gainScale = SAMPLE_GAIN_SCALE[instrument] || 1.6;
+    const keyBoost = isKeySound ? SAMPLE_KEY_GAIN_BOOST : 1.0;
+    const peakGain = Math.max(0.0001, level * gainScale * keyBoost);
+    const releaseSec = SAMPLE_RELEASE_SEC[instrument] || 0.3;
+    const sustainEnd = startTime + Math.max(0.05, durationSec);
+    const releaseEnd = sustainEnd + releaseSec;
+
+    env.gain.setValueAtTime(peakGain, startTime);
+    env.gain.setValueAtTime(peakGain, sustainEnd);
+    env.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+    let resolvedPan = 0;
+    if (typeof pan === 'number') {
+      resolvedPan = pan;
+    } else if (instrument === 'epiano') {
+      const midi = noteNameToMidi(noteKey);
+      if (midi !== null) {
+        resolvedPan = clampPan(((midi - 69) / 36) * 0.22);
+      }
+    }
+
+    const reverbAmount = typeof SAMPLE_REVERB_SEND[instrument] === 'number'
+      ? SAMPLE_REVERB_SEND[instrument]
+      : 0.25;
+
+    source.connect(env);
+    this._connectOutput(env, targetGain, reverbAmount, resolvedPan);
+
+    source.start(startTime);
+    source.stop(releaseEnd + 0.02);
+    return true;
+  }
+
   _triggerInstrument(event, startTime) {
     if (!this.ctx || !this.musicGain) {
       return;
     }
 
-    const { instrument, note, durationSec, gain } = event;
+    const { instrument, note, durationSec, gain, isKeySound = false } = event;
     const freq = noteNameToFreq(note);
+    const targetGain = isKeySound && this.sfxGain ? this.sfxGain : this.musicGain;
+    const synthGain = isKeySound ? gain * SAMPLE_KEY_GAIN_BOOST : gain;
+
+    // FluidR3_GM 실제 악기 샘플 우선 재생 (미준비·오프라인 시 아래 Web Audio 신스로 자동 폴백)
+    if (SOUNDFONT_MAP[instrument] && (freq || instrument === 'drum')) {
+      const samplePan = instrument === 'epiano' ? null : 0;
+      if (
+        this._playSample(
+          instrument,
+          note,
+          startTime,
+          durationSec,
+          gain,
+          targetGain,
+          samplePan,
+          Boolean(isKeySound)
+        )
+      ) {
+        return;
+      }
+    }
 
     if (instrument === 'epiano' && freq) {
-      this._playEpiano(freq, startTime, durationSec, gain);
+      this._playEpiano(freq, startTime, durationSec, synthGain, targetGain);
     } else if (instrument === 'bell' && freq) {
-      this._playBell(freq, startTime, durationSec, gain);
+      this._playBell(freq, startTime, durationSec, synthGain, targetGain);
     } else if (instrument === 'bass' && freq) {
-      this._playBass(freq, startTime, durationSec, gain);
+      this._playBass(freq, startTime, durationSec, synthGain);
     } else if (instrument === 'strings' && freq) {
-      this._playStrings(freq, startTime, durationSec, gain);
+      this._playStrings(freq, startTime, durationSec, synthGain, targetGain);
     } else if (instrument === 'pluck' && freq) {
-      this._playPluck(freq, startTime, durationSec, gain);
+      this._playPluck(freq, startTime, durationSec, synthGain, targetGain);
     } else if (instrument === 'lead' && freq) {
-      this._playLead(freq, startTime, durationSec, gain);
+      this._playLead(freq, startTime, durationSec, synthGain, targetGain);
     } else if (instrument === 'violin' && freq) {
-      this._playViolin(freq, startTime, durationSec, gain);
+      this._playViolin(freq, startTime, durationSec, synthGain, targetGain);
     } else if (instrument === 'flute' && freq) {
-      this._playFlute(freq, startTime, durationSec, gain);
+      this._playFlute(freq, startTime, durationSec, synthGain, targetGain);
     } else if (instrument === 'drum') {
-      this._playDrum(freq, startTime, durationSec, gain);
+      this._playDrum(freq, startTime, durationSec, synthGain);
     } else if (instrument === 'kick') {
-      this._playKick(startTime, gain);
+      this._playKick(startTime, synthGain);
     } else if (instrument === 'snare') {
-      this._playSnare(startTime, gain);
+      this._playSnare(startTime, synthGain);
     } else if (instrument === 'hat') {
-      this._playHat(startTime, gain);
+      this._playHat(startTime, synthGain);
     }
   }
 
@@ -1476,6 +2031,10 @@ export class RhythmAudio {
     if (this.schedulerTimer !== null) {
       clearInterval(this.schedulerTimer);
       this.schedulerTimer = null;
+    }
+    if (this.previewEndTimer !== null) {
+      clearTimeout(this.previewEndTimer);
+      this.previewEndTimer = null;
     }
   }
 }

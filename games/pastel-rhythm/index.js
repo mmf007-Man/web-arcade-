@@ -41,6 +41,7 @@ const MAX_DPR = 2.5;
 
 const FINISH_DELAY_MS = 720;       // 마지막 노트 종료 후 결과 화면 전환 대기 시간(ms)
 const JUDGE_DISPLAY_MS = 650;      // 중앙 판정 텍스트 표시 유지 시간(ms)
+const PREVIEW_DURATION_SEC = 18;   // 로비 곡 미리 듣기 재생 시간(초)
 const PARTICLE_MAX = 110;
 const RING_MAX = 24;
 
@@ -173,6 +174,11 @@ export class Game {
     this.speed = loadSavedSpeed();
     this.records = loadAllScores() || {};
 
+    // 로비 미리 듣기 상태
+    this.previewSongId = null;
+    this.previewLoadingId = null;
+    this.previewSession = 0;
+
     this.currentSong = null;
     this.engine = null;
     this.audio = null;
@@ -265,6 +271,7 @@ export class Game {
   unmount() {
     if (!this.alive) return;
     this.alive = false;
+    this.stopPreview();
     this.session += 1;
     this.paused = false;
     this.isStarting = false;
@@ -557,12 +564,14 @@ export class Game {
     this.songs.forEach((song) => {
       const record = this.records[song.id];
       const isSelected = song.id === this.selectedSongId;
+      const isPreviewLoading = this.previewLoadingId === song.id;
+      const isPreviewPlaying = this.previewSongId === song.id;
 
-      const card = document.createElement('button');
-      card.type = 'button';
+      const card = document.createElement('div');
       card.className = `pr-song-card${isSelected ? ' selected' : ''}`;
       card.setAttribute('role', 'option');
       card.setAttribute('aria-selected', String(isSelected));
+      card.tabIndex = 0;
       card.dataset.songId = song.id;
 
       if (song.accentColor) {
@@ -571,6 +580,17 @@ export class Game {
 
       const accent = document.createElement('div');
       accent.className = 'pr-song-accent';
+
+      const previewBtn = document.createElement('button');
+      previewBtn.type = 'button';
+      previewBtn.className = `pr-preview-btn${isPreviewLoading ? ' loading' : ''}${isPreviewPlaying ? ' playing' : ''}`;
+      previewBtn.setAttribute('aria-label', `${song.title} 미리 듣기`);
+      previewBtn.setAttribute('aria-pressed', String(isPreviewPlaying || isPreviewLoading));
+      previewBtn.textContent = isPreviewLoading ? '⏳' : (isPreviewPlaying ? '■' : '▶');
+      previewBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.togglePreview(song);
+      });
 
       const main = document.createElement('div');
       main.className = 'pr-song-main';
@@ -626,6 +646,7 @@ export class Game {
       recWrap.appendChild(scoreEl);
 
       card.appendChild(accent);
+      card.appendChild(previewBtn);
       card.appendChild(main);
       card.appendChild(recWrap);
 
@@ -634,8 +655,81 @@ export class Game {
         this.renderSongList();
       });
 
+      card.addEventListener('keydown', (e) => {
+        if (e.target === card && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          this.selectedSongId = song.id;
+          this.renderSongList();
+        }
+      });
+
       listEl.appendChild(card);
     });
+  }
+
+  async togglePreview(song) {
+    if (!this.alive || !song || this.screen !== 'lobby') return;
+
+    // 이미 같은 곡이 미리 듣기 중이거나 로딩 중이면 정지한다
+    if (this.previewSongId === song.id || this.previewLoadingId === song.id) {
+      this.stopPreview();
+      return;
+    }
+
+    this.stopPreview();
+    const myPreviewSession = ++this.previewSession;
+    this.selectedSongId = song.id;
+    this.previewLoadingId = song.id;
+    this.renderSongList();
+
+    // 사용자 제스처 컨텍스트 안에서 동기적으로 오디오 잠금을 해제한다
+    if (this.audio) {
+      this.audio.unlock();
+    }
+
+    try {
+      if (this.audio) {
+        await this.audio.prepare(song);
+      }
+    } catch (e) {
+      console.error('미리 듣기 오디오를 준비하지 못했습니다.', e);
+    }
+
+    if (!this.alive || myPreviewSession !== this.previewSession || this.screen !== 'lobby') {
+      return;
+    }
+
+    this.previewLoadingId = null;
+    this.previewSongId = song.id;
+    this.renderSongList();
+
+    if (this.audio) {
+      this.audio.startPreview(song, {
+        durationSec: PREVIEW_DURATION_SEC,
+        onEnded: () => {
+          if (!this.alive || myPreviewSession !== this.previewSession) return;
+          this.previewSongId = null;
+          if (this.screen === 'lobby') {
+            this.renderSongList();
+          }
+        }
+      });
+    }
+  }
+
+  stopPreview() {
+    this.previewSession += 1;
+    const hadPreview = this.previewSongId !== null || this.previewLoadingId !== null;
+    this.previewSongId = null;
+    this.previewLoadingId = null;
+
+    if (this.audio && this.screen === 'lobby') {
+      this.audio.stop();
+    }
+
+    if (hadPreview && this.alive && this.screen === 'lobby') {
+      this.renderSongList();
+    }
   }
 
   renderSpeedChips() {
@@ -773,6 +867,7 @@ export class Game {
 
   async startSong(song) {
     if (!this.alive || this.isStarting) return;
+    this.stopPreview();
     this.isStarting = true;
     const mySession = ++this.session;
     this.clearTimers();
@@ -780,13 +875,13 @@ export class Game {
 
     if (this.dom.startBtn) {
       this.dom.startBtn.disabled = true;
-      this.dom.startBtn.textContent = '준비 중...';
+      this.dom.startBtn.textContent = '악기 준비 중...';
     }
 
     try {
       if (this.audio) {
         this.audio.stop();
-        await this.audio.prepare();
+        await this.audio.prepare(song);
       }
     } catch (e) {
       console.error('곡 오디오를 준비하지 못했습니다.', e);
@@ -994,8 +1089,12 @@ export class Game {
   }
 
   handleVisibilityChange() {
-    if (document.hidden && this.screen === 'playing' && !this.paused) {
-      this.pauseGame();
+    if (document.hidden) {
+      if (this.screen === 'playing' && !this.paused) {
+        this.pauseGame();
+      } else if (this.screen === 'lobby') {
+        this.stopPreview();
+      }
     }
   }
 
