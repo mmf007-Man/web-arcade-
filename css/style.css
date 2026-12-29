@@ -90,6 +90,15 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  position: relative; /* 전체화면 버튼의 기준 */
+}
+
+/* 흐름에서 빼서 버튼 유무와 상관없이 헤더 높이를 유지 */
+.arcade-header .fullscreen-btn {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
 }
 
 .arcade-logo {
@@ -317,7 +326,8 @@ body {
   gap: 2px;
 }
 
-.modal-fullscreen-btn {
+/* 전체화면 버튼 (라운지 헤더·게임 창 공통) */
+.fullscreen-btn {
   background: transparent;
   border: none;
   color: var(--text-secondary);
@@ -329,11 +339,11 @@ body {
 }
 
 /* display 지정이 hidden 속성을 덮어쓰지 않도록 따로 숨김 */
-.modal-fullscreen-btn[hidden] {
+.fullscreen-btn[hidden] {
   display: none;
 }
 
-.modal-fullscreen-btn svg {
+.fullscreen-btn svg {
   width: 0.75em;
   height: 0.75em;
   fill: none;
@@ -343,12 +353,12 @@ body {
   stroke-linejoin: round;
 }
 
-.modal-fullscreen-btn .modal-fs-icon-exit,
-html.is-fullscreen .modal-fullscreen-btn .modal-fs-icon-enter {
+.fullscreen-btn .fs-icon-exit,
+html.is-fullscreen .fullscreen-btn .fs-icon-enter {
   display: none;
 }
 
-html.is-fullscreen .modal-fullscreen-btn .modal-fs-icon-exit {
+html.is-fullscreen .fullscreen-btn .fs-icon-exit {
   display: block;
 }
 
@@ -497,8 +507,93 @@ html.is-fullscreen .modal-fullscreen-btn .modal-fs-icon-exit {
     font-size: 1.15rem;
   }
 
-  .modal-fullscreen-btn,
+  .fullscreen-btn,
   .modal-close-btn {
+    font-size: 1.8rem;
+    padding: 2px 10px;
+  }
+
+  .arcade-header .fullscreen-btn {
+    right: 14px;
+  }
+}
+
+/*
+ * PC 등 큰 화면의 전체화면: 라운지를 태블릿처럼 표시 (여러 열 카탈로그)
+ * 값은 위 태블릿 미디어 쿼리의 헤더·배너·카탈로그·카드 규칙과 같으므로 함께 수정합니다.
+ * 클래스 조건과 미디어 쿼리는 한 선택자로 합칠 수 없어 따로 둡니다.
+ */
+@media (min-width: 600px) and (min-height: 600px) {
+  html.is-fullscreen .arcade-header {
+    padding: 16px 24px;
+  }
+
+  html.is-fullscreen .arcade-logo {
+    font-size: 1.5rem;
+  }
+
+  html.is-fullscreen .arcade-tagline {
+    font-size: 0.85rem;
+  }
+
+  html.is-fullscreen .hero-banner {
+    margin: 16px 20px 2px 20px;
+    padding: 18px 20px;
+  }
+
+  html.is-fullscreen .hero-title {
+    font-size: 1.4rem;
+  }
+
+  html.is-fullscreen .hero-subtitle {
+    font-size: 0.92rem;
+  }
+
+  html.is-fullscreen .arcade-container {
+    padding: 14px 20px 28px 20px;
+  }
+
+  html.is-fullscreen .section-title {
+    font-size: 1.2rem;
+  }
+
+  html.is-fullscreen .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  html.is-fullscreen .game-card {
+    height: 136px;
+  }
+
+  html.is-fullscreen .card-thumbnail {
+    width: 116px;
+    font-size: 3.1rem;
+  }
+
+  html.is-fullscreen .card-body {
+    padding: 12px 14px;
+  }
+
+  html.is-fullscreen .card-category {
+    font-size: 0.74rem;
+  }
+
+  html.is-fullscreen .card-title {
+    font-size: 1.12rem;
+  }
+
+  html.is-fullscreen .card-desc {
+    font-size: 0.85rem;
+  }
+
+  html.is-fullscreen .card-footer {
+    font-size: 0.8rem;
+  }
+
+  html.is-fullscreen .arcade-header .fullscreen-btn {
+    right: 14px;
     font-size: 1.8rem;
     padding: 2px 10px;
   }

@@ -154,3 +154,13 @@
   - 게임 창을 닫으면 전체화면도 해제. 전체화면 중 ESC는 전체화면만 해제.
   - KBO 야구는 스스로 화면을 채우므로 `responsive: true` 지정.
 - **관련 파일**: [`index.html`](../index.html), [`js/main.js`](../js/main.js), [`css/style.css`](../css/style.css), [`games/baseball/index.js`](../games/baseball/index.js)
+
+---
+
+### 17. 🖥️ 라운지부터 전체화면 지원
+- **배경**: 게임을 열기 전 라운지에서부터 전체화면을 쓸 수 있게 해 달라는 요청.
+- **조치 사항**:
+  - 라운지 헤더 오른쪽에 전체화면 버튼 추가. 두 버튼의 스타일과 동작을 공통으로 정리.
+  - 게임 창을 닫아도 전체화면을 해제하지 않도록 변경 (16번의 해제 동작을 대체). 버튼이나 ESC로 해제.
+  - 큰 화면의 전체화면에서는 카탈로그를 태블릿처럼 여러 열로 표시.
+- **관련 파일**: [`index.html`](../index.html), [`js/main.js`](../js/main.js), [`css/style.css`](../css/style.css)

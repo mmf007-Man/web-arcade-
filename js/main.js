@@ -47,7 +47,8 @@ class ArcadeLoungeApp {
     this.modalGameContainer = document.getElementById('modal-game-container');
     this.modalGameName = document.getElementById('modal-game-name');
     this.modalCloseBtn = document.getElementById('modal-close-btn');
-    this.fullscreenBtn = document.getElementById('modal-fullscreen-btn');
+    // 라운지 헤더와 게임 창의 전체화면 버튼 (동작은 동일)
+    this.fullscreenButtons = ['lounge-fullscreen-btn', 'modal-fullscreen-btn'].map((id) => document.getElementById(id));
 
     this.currentGameInstance = null;
     this.stageEl = null;
@@ -93,12 +94,14 @@ class ArcadeLoungeApp {
   setupFullscreen() {
     if (!isFullscreenSupported()) return; // 아이폰 등 미지원 브라우저는 버튼을 숨긴 채 둠
 
-    this.fullscreenBtn.hidden = false;
-    this.fullscreenBtn.addEventListener('click', () => {
-      // 게임 중 스페이스·엔터가 버튼을 다시 누르지 않도록 포커스 해제
-      this.fullscreenBtn.blur();
-      if (getFullscreenElement()) exitFullscreen();
-      else enterFullscreen();
+    this.fullscreenButtons.forEach((button) => {
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        // 게임 중 스페이스·엔터가 버튼을 다시 누르지 않도록 포커스 해제
+        button.blur();
+        if (getFullscreenElement()) exitFullscreen();
+        else enterFullscreen();
+      });
     });
 
     // ESC 등 버튼 밖에서 풀리는 경우까지 반영하도록 상태는 이벤트에서 갱신
@@ -112,8 +115,10 @@ class ArcadeLoungeApp {
     const label = isFullscreen ? '전체화면 해제' : '전체화면';
 
     document.documentElement.classList.toggle('is-fullscreen', isFullscreen);
-    this.fullscreenBtn.setAttribute('aria-label', label);
-    this.fullscreenBtn.title = label;
+    this.fullscreenButtons.forEach((button) => {
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    });
     this.updateStage();
   }
 
@@ -341,7 +346,6 @@ class ArcadeLoungeApp {
     this.modalEl.classList.remove('active');
     this.destroyStage();
     this.modalGameContainer.innerHTML = '';
-    if (getFullscreenElement()) exitFullscreen();
   }
 }
 
