@@ -1,7 +1,7 @@
 // 별빛 캐롤 - 맑은 종소리와 웅장한 스트링이 어우러진 크리스마스 캐롤 오리지널 곡 및 4키 채보
 
 const BPM = 112;
-const DURATION_SEC = 54;
+const DURATION_SEC = 104;
 // 모든 채보 노트 키음의 대표 주 멜로디 악기
 const KEY_INSTRUMENT = 'bell';
 
@@ -16,40 +16,69 @@ const CHORDS = {
   Gm7: { bass: 'G2', pad: ['G3', 'Bb3', 'D4', 'F4'], arp: ['G4', 'Bb4', 'D5', 'F5'] },
 };
 
-// 마디별 코드 진행 (총 25마디 = 100박, 약 53.6초 + 여운)
+// 마디별 코드 진행 (총 48마디 = 192박, 약 102.9초 + 여운)
 const PROGRESSION = [
   // 인트로: 반짝이는 오르골과 하프 (마디 0~1, 0~8박)
   { bar: 0, chord: 'F', section: 'intro' },
   { bar: 1, chord: 'C7', section: 'intro' },
-  // A 파트: 포근한 캐롤 테마 (마디 2~5, 8~24박)
+  // 1절 A 파트: 포근한 캐롤 테마 (마디 2~5, 8~24박)
   { bar: 2, chord: 'F', section: 'verseA' },
   { bar: 3, chord: 'Dm7', section: 'verseA' },
   { bar: 4, chord: 'Bb', section: 'verseA' },
   { bar: 5, chord: 'C7', section: 'verseA' },
-  // A' 파트: 따뜻한 선율 변주 (마디 6~9, 24~40박)
+  // 1절 A' 파트: 따뜻한 선율 변주 (마디 6~9, 24~40박)
   { bar: 6, chord: 'F', section: 'verseB' },
   { bar: 7, chord: 'Am7', section: 'verseB' },
   { bar: 8, chord: 'Gm7', section: 'verseB' },
   { bar: 9, chord: 'C7', section: 'verseB' },
-  // 프리코러스: 설레는 기대감과 상승 (마디 10~13, 40~56박)
+  // 1절 프리코러스: 설레는 기대감과 상승 (마디 10~13, 40~56박)
   { bar: 10, chord: 'Bb', section: 'pre' },
   { bar: 11, chord: 'C', section: 'pre' },
   { bar: 12, chord: 'Am7', section: 'pre' },
   { bar: 13, chord: 'Dm7', section: 'pre' },
-  // 코러스 1: 웅장한 스트링과 종소리 후크 (마디 14~17, 56~72박)
+  // 1절 코러스 1: 웅장한 스트링과 종소리 후크 (마디 14~17, 56~72박)
   { bar: 14, chord: 'F', section: 'chorus' },
   { bar: 15, chord: 'C', section: 'chorus' },
   { bar: 16, chord: 'Dm7', section: 'chorus' },
   { bar: 17, chord: 'Am7', section: 'chorus' },
-  // 코러스 2: 별빛 클라이맥스 (마디 18~21, 72~88박)
+  // 1절 코러스 2: 별빛 클라이맥스 (마디 18~21, 72~88박)
   { bar: 18, chord: 'Bb', section: 'chorus' },
   { bar: 19, chord: 'F', section: 'chorus' },
   { bar: 20, chord: 'Gm7', section: 'chorus' },
   { bar: 21, chord: 'C7', section: 'chorus' },
-  // 피날레: 눈 내리는 듯한 포근한 마무리 (마디 22~24, 88~100박)
-  { bar: 22, chord: 'Bb', section: 'outro' },
-  { bar: 23, chord: 'C7', section: 'outro' },
-  { bar: 24, chord: 'F', section: 'ending' },
+  // 겨울 간주(브릿지): 포근한 오르골과 하프 (마디 22~25, 88~104박)
+  { bar: 22, chord: 'F', section: 'bridge' },
+  { bar: 23, chord: 'Dm7', section: 'bridge' },
+  { bar: 24, chord: 'Bb', section: 'bridge' },
+  { bar: 25, chord: 'C7', section: 'bridge' },
+  // 2절 A 파트: 밝은 캐롤 선율 변주 (마디 26~29, 104~120박)
+  { bar: 26, chord: 'F', section: 'verse2A' },
+  { bar: 27, chord: 'C', section: 'verse2A' },
+  { bar: 28, chord: 'Dm7', section: 'verse2A' },
+  { bar: 29, chord: 'Bb', section: 'verse2A' },
+  // 2절 B 파트: 경쾌하게 고조되는 선율 (마디 30~33, 120~136박)
+  { bar: 30, chord: 'F', section: 'verse2B' },
+  { bar: 31, chord: 'Am7', section: 'verse2B' },
+  { bar: 32, chord: 'Gm7', section: 'verse2B' },
+  { bar: 33, chord: 'C7', section: 'verse2B' },
+  // 2절 프리코러스: 설레는 팀파니 빌드업 (마디 34~37, 136~152박)
+  { bar: 34, chord: 'Bb', section: 'pre2' },
+  { bar: 35, chord: 'C', section: 'pre2' },
+  { bar: 36, chord: 'Dm7', section: 'pre2' },
+  { bar: 37, chord: 'C7', section: 'pre2' },
+  // 파이널 코러스 1: 웅장한 풀 스트링과 슬레이벨 (마디 38~41, 152~168박)
+  { bar: 38, chord: 'F', section: 'finalChorus' },
+  { bar: 39, chord: 'C', section: 'finalChorus' },
+  { bar: 40, chord: 'Dm7', section: 'finalChorus' },
+  { bar: 41, chord: 'Am7', section: 'finalChorus' },
+  // 파이널 코러스 2: 눈부신 별빛 대절정 (마디 42~45, 168~184박)
+  { bar: 42, chord: 'Bb', section: 'finalChorus' },
+  { bar: 43, chord: 'F', section: 'finalChorus' },
+  { bar: 44, chord: 'Gm7', section: 'finalChorus' },
+  { bar: 45, chord: 'C7', section: 'finalChorus' },
+  // 피날레 엔딩: 눈 내리는 듯한 포근한 마무리 (마디 46~47, 184~192박)
+  { bar: 46, chord: 'Bb', section: 'outro' },
+  { bar: 47, chord: 'F', section: 'ending' },
 ];
 
 // 종소리/일렉피아노 메인 멜로디 이벤트
@@ -143,17 +172,109 @@ const MELODY_EVENTS = [
   { beat: 85, duration: 0.9, note: 'G5', instrument: 'bell', gain: 0.28 },
   { beat: 86, duration: 1.5, note: 'C6', instrument: 'bell', gain: 0.32 },
 
-  // 피날레 (88~100박) - 눈 내리는 듯한 마무리와 여운
-  { beat: 88, duration: 0.9, note: 'Bb5', instrument: 'bell', gain: 0.26 },
-  { beat: 89, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.25 },
-  { beat: 90, duration: 1.5, note: 'F5', instrument: 'bell', gain: 0.26 },
-  { beat: 92, duration: 0.9, note: 'G5', instrument: 'bell', gain: 0.25 },
-  { beat: 93, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.26 },
-  { beat: 94, duration: 1.5, note: 'G5', instrument: 'bell', gain: 0.26 },
-  { beat: 96, duration: 2.0, note: 'F5', instrument: 'epiano', gain: 0.28 },
-  { beat: 96, duration: 2.0, note: 'C6', instrument: 'bell', gain: 0.3 },
-  { beat: 96.5, duration: 2.8, note: 'A5', instrument: 'bell', gain: 0.18 },
-  { beat: 97, duration: 2.5, note: 'F6', instrument: 'bell', gain: 0.16 },
+  // 겨울 간주/브릿지 (88~104박) - 포근한 오르골과 하프
+  { beat: 88, duration: 1.5, note: 'A5', instrument: 'bell', gain: 0.25 },
+  { beat: 89, duration: 0.6, note: 'C6', instrument: 'bell', gain: 0.16 },
+  { beat: 90, duration: 1.5, note: 'F5', instrument: 'bell', gain: 0.25 },
+  { beat: 92, duration: 0.9, note: 'D5', instrument: 'bell', gain: 0.24 },
+  { beat: 93, duration: 0.9, note: 'F5', instrument: 'bell', gain: 0.25 },
+  { beat: 94, duration: 1.5, note: 'A5', instrument: 'bell', gain: 0.26 },
+  { beat: 96, duration: 1.5, note: 'Bb5', instrument: 'bell', gain: 0.26 },
+  { beat: 97, duration: 0.6, note: 'F5', instrument: 'bell', gain: 0.16 },
+  { beat: 98, duration: 1.5, note: 'D6', instrument: 'bell', gain: 0.27 },
+  { beat: 100, duration: 0.9, note: 'C6', instrument: 'bell', gain: 0.26 },
+  { beat: 101, duration: 0.9, note: 'Bb5', instrument: 'bell', gain: 0.25 },
+  { beat: 102, duration: 1.5, note: 'G5', instrument: 'bell', gain: 0.26 },
+
+  // 2절 A 파트 (104~120박) - 밝은 캐롤 변주
+  { beat: 104, duration: 0.9, note: 'A5', instrument: 'epiano', gain: 0.29 },
+  { beat: 105, duration: 0.9, note: 'C6', instrument: 'epiano', gain: 0.3 },
+  { beat: 106, duration: 1.5, note: 'A5', instrument: 'epiano', gain: 0.29 },
+  { beat: 108, duration: 0.9, note: 'G5', instrument: 'epiano', gain: 0.28 },
+  { beat: 109, duration: 0.9, note: 'A5', instrument: 'epiano', gain: 0.29 },
+  { beat: 110, duration: 0.9, note: 'G5', instrument: 'epiano', gain: 0.28 },
+  { beat: 111, duration: 0.9, note: 'E5', instrument: 'epiano', gain: 0.27 },
+  { beat: 112, duration: 0.9, note: 'F5', instrument: 'epiano', gain: 0.28 },
+  { beat: 113, duration: 0.9, note: 'A5', instrument: 'epiano', gain: 0.29 },
+  { beat: 114, duration: 1.5, note: 'F5', instrument: 'epiano', gain: 0.28 },
+  { beat: 116, duration: 0.9, note: 'D5', instrument: 'epiano', gain: 0.27 },
+  { beat: 117, duration: 0.9, note: 'F5', instrument: 'epiano', gain: 0.28 },
+  { beat: 118, duration: 1.5, note: 'Bb5', instrument: 'epiano', gain: 0.3 },
+
+  // 2절 B 파트 (120~136박) - 경쾌하게 고조되는 선율
+  { beat: 120, duration: 0.9, note: 'A5', instrument: 'epiano', gain: 0.29 },
+  { beat: 121, duration: 0.9, note: 'Bb5', instrument: 'epiano', gain: 0.29 },
+  { beat: 122, duration: 0.9, note: 'C6', instrument: 'epiano', gain: 0.31 },
+  { beat: 123, duration: 0.9, note: 'A5', instrument: 'epiano', gain: 0.29 },
+  { beat: 124, duration: 0.9, note: 'G5', instrument: 'epiano', gain: 0.28 },
+  { beat: 125, duration: 0.9, note: 'E5', instrument: 'epiano', gain: 0.27 },
+  { beat: 126, duration: 1.5, note: 'C6', instrument: 'epiano', gain: 0.3 },
+  { beat: 128, duration: 0.9, note: 'Bb5', instrument: 'epiano', gain: 0.29 },
+  { beat: 129, duration: 0.9, note: 'A5', instrument: 'epiano', gain: 0.29 },
+  { beat: 130, duration: 0.9, note: 'G5', instrument: 'epiano', gain: 0.28 },
+  { beat: 131, duration: 0.9, note: 'F5', instrument: 'epiano', gain: 0.28 },
+  { beat: 132, duration: 0.9, note: 'G5', instrument: 'bell', gain: 0.27 },
+  { beat: 133, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.28 },
+  { beat: 134, duration: 1.5, note: 'C6', instrument: 'bell', gain: 0.3 },
+
+  // 2절 프리코러스 (136~152박) - 설레는 팀파니 빌드업
+  { beat: 136, duration: 0.9, note: 'Bb5', instrument: 'bell', gain: 0.28 },
+  { beat: 137, duration: 0.9, note: 'C6', instrument: 'bell', gain: 0.29 },
+  { beat: 138, duration: 1.5, note: 'D6', instrument: 'bell', gain: 0.31 },
+  { beat: 140, duration: 0.9, note: 'C6', instrument: 'bell', gain: 0.29 },
+  { beat: 141, duration: 0.9, note: 'Bb5', instrument: 'bell', gain: 0.28 },
+  { beat: 142, duration: 1.5, note: 'G5', instrument: 'bell', gain: 0.28 },
+  { beat: 144, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.29 },
+  { beat: 145, duration: 0.9, note: 'Bb5', instrument: 'bell', gain: 0.29 },
+  { beat: 146, duration: 0.9, note: 'C6', instrument: 'bell', gain: 0.31 },
+  { beat: 147, duration: 0.9, note: 'D6', instrument: 'bell', gain: 0.32 },
+  { beat: 148, duration: 0.9, note: 'C6', instrument: 'bell', gain: 0.31 },
+  { beat: 149, duration: 0.9, note: 'Bb5', instrument: 'bell', gain: 0.3 },
+  { beat: 150, duration: 1.5, note: 'C6', instrument: 'bell', gain: 0.32 },
+
+  // 파이널 코러스 1 (152~168박) - 웅장한 풀 스트링과 종소리 후크
+  { beat: 152, duration: 0.9, note: 'A5', instrument: 'epiano', gain: 0.28 },
+  { beat: 152, duration: 0.9, note: 'C6', instrument: 'bell', gain: 0.34 },
+  { beat: 153, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.3 },
+  { beat: 154, duration: 0.9, note: 'F5', instrument: 'bell', gain: 0.29 },
+  { beat: 155, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.3 },
+  { beat: 156, duration: 0.9, note: 'G5', instrument: 'bell', gain: 0.29 },
+  { beat: 157, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.3 },
+  { beat: 158, duration: 1.5, note: 'C6', instrument: 'bell', gain: 0.32 },
+  { beat: 160, duration: 0.9, note: 'F5', instrument: 'bell', gain: 0.29 },
+  { beat: 161, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.3 },
+  { beat: 162, duration: 0.9, note: 'C6', instrument: 'bell', gain: 0.33 },
+  { beat: 163, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.3 },
+  { beat: 164, duration: 0.9, note: 'G5', instrument: 'bell', gain: 0.29 },
+  { beat: 165, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.3 },
+  { beat: 166, duration: 1.5, note: 'E5', instrument: 'bell', gain: 0.29 },
+
+  // 파이널 코러스 2 (168~184박) - 눈부신 별빛 대절정
+  { beat: 168, duration: 0.9, note: 'F5', instrument: 'epiano', gain: 0.28 },
+  { beat: 168, duration: 0.9, note: 'D6', instrument: 'bell', gain: 0.34 },
+  { beat: 169, duration: 0.9, note: 'C6', instrument: 'bell', gain: 0.32 },
+  { beat: 170, duration: 0.9, note: 'Bb5', instrument: 'bell', gain: 0.31 },
+  { beat: 171, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.3 },
+  { beat: 172, duration: 0.9, note: 'C6', instrument: 'bell', gain: 0.33 },
+  { beat: 173, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.3 },
+  { beat: 174, duration: 1.5, note: 'F5', instrument: 'bell', gain: 0.31 },
+  { beat: 176, duration: 0.9, note: 'G5', instrument: 'bell', gain: 0.3 },
+  { beat: 177, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.31 },
+  { beat: 178, duration: 0.9, note: 'Bb5', instrument: 'bell', gain: 0.32 },
+  { beat: 179, duration: 0.9, note: 'D6', instrument: 'bell', gain: 0.33 },
+  { beat: 180, duration: 0.9, note: 'C6', instrument: 'bell', gain: 0.32 },
+  { beat: 181, duration: 0.9, note: 'Bb5', instrument: 'bell', gain: 0.31 },
+  { beat: 182, duration: 1.5, note: 'C6', instrument: 'bell', gain: 0.34 },
+
+  // 피날레 엔딩 (184~192박) - 눈 내리는 듯한 마무리와 여운
+  { beat: 184, duration: 0.9, note: 'Bb5', instrument: 'bell', gain: 0.27 },
+  { beat: 185, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.26 },
+  { beat: 186, duration: 1.5, note: 'G5', instrument: 'bell', gain: 0.26 },
+  { beat: 188, duration: 2.0, note: 'F5', instrument: 'epiano', gain: 0.28 },
+  { beat: 188, duration: 2.0, note: 'C6', instrument: 'bell', gain: 0.32 },
+  { beat: 188.5, duration: 2.8, note: 'A5', instrument: 'bell', gain: 0.18 },
+  { beat: 189, duration: 2.5, note: 'F6', instrument: 'bell', gain: 0.16 },
+  { beat: 190, duration: 2.0, note: 'C6', instrument: 'bell', gain: 0.13 },
 ];
 
 // 반주(스트링, 일렉피아노, 하프, 베이스, 슬레이벨/드럼, 팀파니) 및 미매핑 장식 멜로디 생성
@@ -164,14 +285,30 @@ function buildSynthEvents(usedMelodyIndices) {
     const startBeat = item.bar * 4;
     const chord = CHORDS[item.chord];
     const isIntro = item.section === 'intro';
-    const isPre = item.section === 'pre';
-    const isChorus = item.section === 'chorus';
+    const isBridge = item.section === 'bridge';
+    const isVerse2 = item.section === 'verse2A' || item.section === 'verse2B';
+    const isPre = item.section === 'pre' || item.section === 'pre2';
+    const isPre2 = item.section === 'pre2';
+    const isChorus = item.section === 'chorus' || item.section === 'finalChorus';
+    const isFinalChorus = item.section === 'finalChorus';
     const isOutro = item.section === 'outro';
     const isEnding = item.section === 'ending';
 
     // 포근하고 웅장한 스트링 합주
     if (!isIntro) {
-      const stringGain = isChorus ? 0.12 : isPre ? 0.095 : 0.075;
+      const stringGain = isFinalChorus
+        ? 0.14
+        : isChorus
+          ? 0.12
+          : isPre2
+            ? 0.11
+            : isPre
+              ? 0.095
+              : isBridge
+                ? 0.065
+                : isVerse2
+                  ? 0.085
+                  : 0.075;
       for (const padNote of chord.pad) {
         events.push({
           beat: startBeat,
@@ -187,34 +324,44 @@ function buildSynthEvents(usedMelodyIndices) {
     for (const padNote of chord.pad) {
       events.push({
         beat: startBeat,
-        duration: isEnding ? 3.6 : 1.9,
+        duration: isEnding ? 3.6 : isBridge ? 3.4 : 1.9,
         note: padNote,
         instrument: 'epiano',
-        gain: isChorus ? 0.11 : 0.085,
+        gain: isFinalChorus ? 0.12 : isChorus ? 0.11 : isBridge ? 0.07 : 0.085,
       });
-      if (!isEnding && !isIntro) {
+      if (!isEnding && !isIntro && !isBridge) {
         events.push({
           beat: startBeat + 2,
           duration: 1.7,
           note: padNote,
           instrument: 'epiano',
-          gain: isChorus ? 0.095 : 0.075,
+          gain: isFinalChorus ? 0.105 : isChorus ? 0.095 : 0.075,
         });
       }
     }
 
-    // 하프 아르페지오 (인트로, 프리코러스, 코러스, 아웃트로 및 A' 끝마디)
-    if (isIntro || isPre || isChorus || isOutro || item.bar === 9) {
-      const arpStep = isChorus ? 0.5 : 1;
-      const arpCount = isChorus ? 8 : 4;
+    // 하프 아르페지오 (인트로, 브릿지, 2절, 프리코러스, 코러스, 아웃트로, 엔딩)
+    if (isIntro || isBridge || isVerse2 || isPre || isChorus || isOutro || isEnding || item.bar === 9) {
+      const isEighthArp = isChorus || isBridge || isPre2 || item.bar === 33;
+      const arpStep = isEighthArp ? 0.5 : 1;
+      const arpCount = isEighthArp ? 8 : 4;
+      const arpGain = isFinalChorus
+        ? 0.155
+        : isChorus
+          ? 0.14
+          : isPre2
+            ? 0.13
+            : isBridge
+              ? 0.11
+              : 0.12;
       for (let step = 0; step < arpCount; step += 1) {
         const arpNote = chord.arp[step % chord.arp.length];
         events.push({
           beat: startBeat + step * arpStep,
-          duration: isChorus ? 0.6 : 1.0,
+          duration: isEighthArp ? 0.6 : 1.0,
           note: arpNote,
           instrument: 'pluck',
-          gain: isChorus ? 0.14 : 0.12,
+          gain: arpGain,
         });
       }
     }
@@ -223,34 +370,46 @@ function buildSynthEvents(usedMelodyIndices) {
     if (!isIntro) {
       events.push({
         beat: startBeat,
-        duration: isEnding ? 3.5 : 1.8,
+        duration: isEnding ? 3.5 : isBridge ? 3.2 : 1.8,
         note: chord.bass,
         instrument: 'bass',
-        gain: isChorus ? 0.32 : 0.25,
+        gain: isFinalChorus ? 0.34 : isChorus ? 0.32 : isBridge ? 0.18 : 0.25,
       });
-      if (!isEnding) {
+      if (!isEnding && !isBridge) {
         events.push({
           beat: startBeat + 2,
           duration: 1.7,
           note: chord.bass,
           instrument: 'bass',
-          gain: isChorus ? 0.28 : 0.22,
+          gain: isFinalChorus ? 0.3 : isChorus ? 0.28 : 0.22,
         });
       }
     }
 
-    // 웅장한 팀파니 포인트 (코러스 진입 예고, 코러스 첫 박, 엔딩)
+    // 웅장한 팀파니 포인트 (코러스 진입 예고, 2절 프리코러스 빌드업, 코러스 첫 박, 엔딩)
     if (item.bar === 13) {
       events.push({ beat: startBeat + 3, duration: 0.45, note: chord.bass, instrument: 'drum', gain: 0.3 });
       events.push({ beat: startBeat + 3.5, duration: 0.45, note: chord.bass, instrument: 'drum', gain: 0.36 });
     }
-    if (item.bar === 14 || item.bar === 18 || isEnding) {
+    if (item.bar === 36) {
+      events.push({ beat: startBeat + 3, duration: 0.4, note: chord.bass, instrument: 'drum', gain: 0.24 });
+      events.push({ beat: startBeat + 3.5, duration: 0.4, note: chord.bass, instrument: 'drum', gain: 0.28 });
+    }
+    if (item.bar === 37) {
+      events.push({ beat: startBeat, duration: 0.45, note: chord.bass, instrument: 'drum', gain: 0.28 });
+      events.push({ beat: startBeat + 1, duration: 0.45, note: chord.bass, instrument: 'drum', gain: 0.3 });
+      events.push({ beat: startBeat + 2, duration: 0.4, note: chord.bass, instrument: 'drum', gain: 0.32 });
+      events.push({ beat: startBeat + 2.5, duration: 0.4, note: chord.bass, instrument: 'drum', gain: 0.35 });
+      events.push({ beat: startBeat + 3, duration: 0.4, note: chord.bass, instrument: 'drum', gain: 0.38 });
+      events.push({ beat: startBeat + 3.5, duration: 0.45, note: chord.bass, instrument: 'drum', gain: 0.42 });
+    }
+    if (item.bar === 14 || item.bar === 18 || item.bar === 38 || item.bar === 42 || isEnding) {
       events.push({
         beat: startBeat,
         duration: isEnding ? 1.5 : 0.9,
         note: chord.bass,
         instrument: 'drum',
-        gain: isEnding ? 0.38 : 0.4,
+        gain: isFinalChorus ? 0.44 : isEnding ? 0.38 : 0.4,
       });
     }
 
@@ -260,34 +419,65 @@ function buildSynthEvents(usedMelodyIndices) {
       continue;
     }
 
-    // 경쾌한 슬레이벨 느낌의 8분음표 하이햇 (인트로·아웃트로는 4분음표)
-    const hatStep = isIntro || isOutro ? 1 : 0.5;
+    // 경쾌한 슬레이벨 느낌의 8분음표 하이햇 (인트로·브릿지·아웃트로는 4분음표)
+    const hatStep = isIntro || isBridge || isOutro ? 1 : 0.5;
     for (let offset = 0; offset < 4; offset += hatStep) {
       const isOffbeat = offset % 1 !== 0;
+      const hatGain = isFinalChorus
+        ? (isOffbeat ? 0.12 : 0.18)
+        : isChorus
+          ? (isOffbeat ? 0.1 : 0.16)
+          : isBridge
+            ? 0.08
+            : (isOffbeat ? 0.075 : 0.12);
       events.push({
         beat: startBeat + offset,
         duration: 0.08,
         note: null,
         instrument: 'hat',
-        gain: isChorus ? (isOffbeat ? 0.1 : 0.16) : (isOffbeat ? 0.075 : 0.12),
+        gain: hatGain,
       });
     }
 
-    // 포근하고 경쾌한 캐롤 드럼 패턴
-    if (!isIntro) {
-      events.push({ beat: startBeat, duration: 0.2, note: null, instrument: 'kick', gain: isChorus ? 0.48 : 0.42 });
+    // 포근하고 경쾌한 캐롤 드럼 패턴 (인트로·브릿지는 드럼 휴식)
+    if (!isIntro && !isBridge) {
+      events.push({
+        beat: startBeat,
+        duration: 0.2,
+        note: null,
+        instrument: 'kick',
+        gain: isFinalChorus ? 0.5 : isChorus ? 0.48 : 0.42,
+      });
       events.push({
         beat: startBeat + (isChorus ? 2.5 : 2),
         duration: 0.2,
         note: null,
         instrument: 'kick',
-        gain: isChorus ? 0.42 : 0.36,
+        gain: isFinalChorus ? 0.44 : isChorus ? 0.42 : 0.36,
       });
       if (isChorus) {
-        events.push({ beat: startBeat + 1.5, duration: 0.18, note: null, instrument: 'kick', gain: 0.34 });
+        events.push({
+          beat: startBeat + 1.5,
+          duration: 0.18,
+          note: null,
+          instrument: 'kick',
+          gain: isFinalChorus ? 0.36 : 0.34,
+        });
       }
-      events.push({ beat: startBeat + 1, duration: 0.18, note: null, instrument: 'snare', gain: isChorus ? 0.26 : 0.2 });
-      events.push({ beat: startBeat + 3, duration: 0.18, note: null, instrument: 'snare', gain: isChorus ? 0.28 : 0.22 });
+      events.push({
+        beat: startBeat + 1,
+        duration: 0.18,
+        note: null,
+        instrument: 'snare',
+        gain: isFinalChorus ? 0.28 : isChorus ? 0.26 : 0.2,
+      });
+      events.push({
+        beat: startBeat + 3,
+        duration: 0.18,
+        note: null,
+        instrument: 'snare',
+        gain: isFinalChorus ? 0.3 : isChorus ? 0.28 : 0.22,
+      });
     }
   }
 
@@ -295,14 +485,14 @@ function buildSynthEvents(usedMelodyIndices) {
   return events;
 }
 
-// 4키 쉬운 난이도(Lv.1) 채보 (총 80개 노트, 4분음표·롱노트 위주, 동시타 3회, 동일 레인 겹침 없음)
+// 4키 쉬운 난이도(Lv.1) 풀버전 채보 (총 157개 노트, 4분음표·롱노트 위주, 동시타 5회, 교차 홀드·겹침 없음)
 const NOTES = [
   // 인트로 워밍업 (4~8박)
   { beat: 4, lane: 0 },
   { beat: 5, lane: 1 },
   { beat: 6, lane: 2, length: 1.5 },
 
-  // A 파트 (8~24박)
+  // 1절 A 파트 (8~24박)
   { beat: 8, lane: 1 },
   { beat: 9, lane: 2 },
   { beat: 10, lane: 3, length: 1.5 },
@@ -316,7 +506,7 @@ const NOTES = [
   { beat: 21, lane: 1 },
   { beat: 22, lane: 2, length: 1.5 },
 
-  // A' 파트 (24~40박)
+  // 1절 A' 파트 (24~40박)
   { beat: 24, lane: 0 },
   { beat: 25, lane: 1 },
   { beat: 26, lane: 2 },
@@ -332,7 +522,7 @@ const NOTES = [
   { beat: 37, lane: 2 },
   { beat: 38, lane: 1, length: 1.5 },
 
-  // 프리코러스 (40~56박)
+  // 1절 프리코러스 (40~56박)
   { beat: 40, lane: 0 },
   { beat: 41, lane: 2 },
   { beat: 42, lane: 3, length: 1.5 },
@@ -347,7 +537,7 @@ const NOTES = [
   { beat: 53, lane: 3 },
   { beat: 54, lane: 2, length: 1.5 },
 
-  // 코러스 1 (56~72박) - 하이라이트 동시타 1회
+  // 1절 코러스 1 (56~72박) - 하이라이트 동시타 1회
   { beat: 56, lane: 0 },
   { beat: 56, lane: 3 },
   { beat: 57, lane: 2 },
@@ -364,7 +554,7 @@ const NOTES = [
   { beat: 69, lane: 0 },
   { beat: 70, lane: 1, length: 1.5 },
 
-  // 코러스 2 (72~88박) - 하이라이트 동시타 1회
+  // 1절 코러스 2 (72~88박) - 하이라이트 동시타 1회
   { beat: 72, lane: 0 },
   { beat: 72, lane: 3 },
   { beat: 73, lane: 2 },
@@ -381,15 +571,104 @@ const NOTES = [
   { beat: 85, lane: 1 },
   { beat: 86, lane: 3, length: 1.5 },
 
-  // 피날레 (88~98박) - 엔딩 동시타 롱노트 1회
-  { beat: 88, lane: 2 },
-  { beat: 89, lane: 1 },
-  { beat: 90, lane: 0, length: 1.5 },
-  { beat: 92, lane: 1 },
-  { beat: 93, lane: 2 },
-  { beat: 94, lane: 1, length: 1.5 },
-  { beat: 96, lane: 0, length: 2.0 },
-  { beat: 96, lane: 3, length: 2.0 },
+  // 겨울 간주/브릿지 (88~104박) - 포근한 오르골·하프 구간
+  { beat: 88, lane: 2, length: 1.5 },
+  { beat: 90, lane: 1, length: 1.5 },
+  { beat: 92, lane: 0 },
+  { beat: 93, lane: 1 },
+  { beat: 94, lane: 2, length: 1.5 },
+  { beat: 96, lane: 1, length: 1.5 },
+  { beat: 98, lane: 3, length: 1.5 },
+  { beat: 100, lane: 2 },
+  { beat: 101, lane: 1 },
+  { beat: 102, lane: 0, length: 1.5 },
+
+  // 2절 A 파트 (104~120박) - 밝은 변주
+  { beat: 104, lane: 1 },
+  { beat: 105, lane: 3 },
+  { beat: 106, lane: 2, length: 1.5 },
+  { beat: 108, lane: 1 },
+  { beat: 109, lane: 2 },
+  { beat: 110, lane: 1 },
+  { beat: 111, lane: 0 },
+  { beat: 112, lane: 1 },
+  { beat: 113, lane: 2 },
+  { beat: 114, lane: 1, length: 1.5 },
+  { beat: 116, lane: 0 },
+  { beat: 117, lane: 2 },
+  { beat: 118, lane: 3, length: 1.5 },
+
+  // 2절 B 파트 (120~136박) - 경쾌하게 고조되는 선율
+  { beat: 120, lane: 1 },
+  { beat: 121, lane: 2 },
+  { beat: 122, lane: 3 },
+  { beat: 123, lane: 2 },
+  { beat: 124, lane: 1 },
+  { beat: 125, lane: 0 },
+  { beat: 126, lane: 2, length: 1.5 },
+  { beat: 128, lane: 3 },
+  { beat: 129, lane: 2 },
+  { beat: 130, lane: 1 },
+  { beat: 131, lane: 0 },
+  { beat: 132, lane: 1 },
+  { beat: 133, lane: 2 },
+  { beat: 134, lane: 3, length: 1.5 },
+
+  // 2절 프리코러스 (136~152박) - 설레는 팀파니 빌드업
+  { beat: 136, lane: 1 },
+  { beat: 137, lane: 2 },
+  { beat: 138, lane: 3, length: 1.5 },
+  { beat: 140, lane: 2 },
+  { beat: 141, lane: 1 },
+  { beat: 142, lane: 0, length: 1.5 },
+  { beat: 144, lane: 0 },
+  { beat: 145, lane: 1 },
+  { beat: 146, lane: 2 },
+  { beat: 147, lane: 3 },
+  { beat: 148, lane: 2 },
+  { beat: 149, lane: 1 },
+  { beat: 150, lane: 2, length: 1.5 },
+
+  // 파이널 코러스 1 (152~168박) - 하이라이트 동시타 1회
+  { beat: 152, lane: 0 },
+  { beat: 152, lane: 3 },
+  { beat: 153, lane: 2 },
+  { beat: 154, lane: 1 },
+  { beat: 155, lane: 2 },
+  { beat: 156, lane: 1 },
+  { beat: 157, lane: 2 },
+  { beat: 158, lane: 3, length: 1.5 },
+  { beat: 160, lane: 0 },
+  { beat: 161, lane: 2 },
+  { beat: 162, lane: 3 },
+  { beat: 163, lane: 2 },
+  { beat: 164, lane: 1 },
+  { beat: 165, lane: 2 },
+  { beat: 166, lane: 0, length: 1.5 },
+
+  // 파이널 코러스 2 (168~184박) - 하이라이트 동시타 1회
+  { beat: 168, lane: 0 },
+  { beat: 168, lane: 3 },
+  { beat: 169, lane: 2 },
+  { beat: 170, lane: 1 },
+  { beat: 171, lane: 2 },
+  { beat: 172, lane: 3 },
+  { beat: 173, lane: 2 },
+  { beat: 174, lane: 0, length: 1.5 },
+  { beat: 176, lane: 1 },
+  { beat: 177, lane: 2 },
+  { beat: 178, lane: 3 },
+  { beat: 179, lane: 2 },
+  { beat: 180, lane: 1 },
+  { beat: 181, lane: 2 },
+  { beat: 182, lane: 3, length: 1.5 },
+
+  // 피날레 엔딩 (184~190박) - 엔딩 동시타 롱노트 1회
+  { beat: 184, lane: 2 },
+  { beat: 185, lane: 1 },
+  { beat: 186, lane: 0, length: 1.5 },
+  { beat: 188, lane: 0, length: 2.0 },
+  { beat: 188, lane: 3, length: 2.0 },
 ];
 
 // 동시타 보조 화음 음정을 해당 마디 코드에서 선택

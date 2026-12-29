@@ -1,7 +1,7 @@
 // 달빛 아리랑 - 한국 전통 5음계 기반 현대 퓨전 국악 오리지널 곡 및 4키 쉬움 채보
 
 const BPM = 96;
-const DURATION_SEC = 56;
+const DURATION_SEC = 105;
 // 모든 채보 노트 키음의 대표 주 멜로디 악기
 const KEY_INSTRUMENT = 'pluck';
 
@@ -15,36 +15,60 @@ const CHORDS = {
   Am7: { bass: 'A2', pad: ['A3', 'D4', 'E4', 'G4'], arp: ['A4', 'B4', 'D5', 'E5'] },
 };
 
-// 마디별 코드 진행 (총 22마디 = 88박, 96 BPM 기준 약 55초 + 여운)
+// 마디별 코드 진행 (총 42마디 = 168박, 96 BPM 기준 105초 풀버전)
 const PROGRESSION = [
   // 인트로 (마디 0~1, 0~8박): 고요한 달빛 가야금 독주
   { bar: 0, chord: 'Gadd9', section: 'intro' },
   { bar: 1, chord: 'D6sus4', section: 'intro' },
-  // A 파트 (마디 2~5, 8~24박): 서정적 아리랑 주선율
+  // 1절 A 파트 (마디 2~5, 8~24박): 서정적 아리랑 주선율
   { bar: 2, chord: 'Gadd9', section: 'verseA' },
   { bar: 3, chord: 'Em7', section: 'verseA' },
   { bar: 4, chord: 'Cmaj7', section: 'verseA' },
   { bar: 5, chord: 'D6sus4', section: 'verseA' },
-  // A' 파트 (마디 6~9, 24~40박): 깊어지는 서정성과 반주 확장
+  // 1절 A' 파트 (마디 6~9, 24~40박): 깊어지는 서정성과 반주 확장
   { bar: 6, chord: 'Em7', section: 'verseB' },
   { bar: 7, chord: 'Bm7', section: 'verseB' },
   { bar: 8, chord: 'Am7', section: 'verseB' },
   { bar: 9, chord: 'D6sus4', section: 'verseB' },
-  // B 파트 (마디 10~13, 40~56박): 점층적 고조와 편경 포인트
+  // 1절 B 파트 (마디 10~13, 40~56박): 점층적 고조와 편경 포인트
   { bar: 10, chord: 'Cmaj7', section: 'build' },
   { bar: 11, chord: 'D6sus4', section: 'build' },
   { bar: 12, chord: 'Em7', section: 'build' },
   { bar: 13, chord: 'D6sus4', section: 'build' },
-  // 클라이맥스 (마디 14~19, 56~80박): 웅장한 스트링과 대북의 대서사
+  // 1절 클라이맥스 (마디 14~19, 56~80박): 웅장한 스트링과 대북의 대서사
   { bar: 14, chord: 'Gadd9', section: 'climax' },
   { bar: 15, chord: 'D6sus4', section: 'climax' },
   { bar: 16, chord: 'Em7', section: 'climax' },
   { bar: 17, chord: 'Bm7', section: 'climax' },
   { bar: 18, chord: 'Cmaj7', section: 'climax' },
   { bar: 19, chord: 'D6sus4', section: 'climax' },
-  // 엔딩 (마디 20~21, 80~88박): 달빛 여운이 남는 잔잔한 마무리
-  { bar: 20, chord: 'Cmaj7', section: 'outro' },
-  { bar: 21, chord: 'Gadd9', section: 'ending' },
+  // 간주 / 브릿지 (마디 20~23, 80~96박): 고요한 가야금·대북 간주
+  { bar: 20, chord: 'Cmaj7', section: 'bridge' },
+  { bar: 21, chord: 'Bm7', section: 'bridge' },
+  { bar: 22, chord: 'Am7', section: 'bridge' },
+  { bar: 23, chord: 'D6sus4', section: 'bridge' },
+  // 2절 A 파트 (마디 24~27, 96~112박): 서정 변주와 풍성한 반주
+  { bar: 24, chord: 'Gadd9', section: 'verse2A' },
+  { bar: 25, chord: 'Em7', section: 'verse2A' },
+  { bar: 26, chord: 'Cmaj7', section: 'verse2A' },
+  { bar: 27, chord: 'D6sus4', section: 'verse2A' },
+  // 2절 B 파트 (마디 28~31, 112~128박): 파이널을 향한 확장 고조
+  { bar: 28, chord: 'Em7', section: 'build2' },
+  { bar: 29, chord: 'Bm7', section: 'build2' },
+  { bar: 30, chord: 'Cmaj7', section: 'build2' },
+  { bar: 31, chord: 'D6sus4', section: 'build2' },
+  // 파이널 클라이맥스 (마디 32~39, 128~160박): 스트링+대북+편경 대단원 정점
+  { bar: 32, chord: 'Gadd9', section: 'finalClimax' },
+  { bar: 33, chord: 'D6sus4', section: 'finalClimax' },
+  { bar: 34, chord: 'Em7', section: 'finalClimax' },
+  { bar: 35, chord: 'Bm7', section: 'finalClimax' },
+  { bar: 36, chord: 'Cmaj7', section: 'finalClimax' },
+  { bar: 37, chord: 'Gadd9', section: 'finalClimax' },
+  { bar: 38, chord: 'Am7', section: 'finalClimax' },
+  { bar: 39, chord: 'D6sus4', section: 'finalClimax' },
+  // 대단원 엔딩 (마디 40~41, 160~168박): 달빛 여운이 남는 장엄한 마무리
+  { bar: 40, chord: 'Cmaj7', section: 'outro' },
+  { bar: 41, chord: 'Gadd9', section: 'ending' },
 ];
 
 // 가야금(pluck) 및 편경(bell) 메인 멜로디 이벤트
@@ -131,13 +155,100 @@ const MELODY_EVENTS = [
   { beat: 77.5, duration: 0.5, note: 'E5', instrument: 'pluck', gain: 0.28 },
   { beat: 78, duration: 1.8, note: 'D5', instrument: 'pluck', gain: 0.3 },
 
-  // 엔딩 (80~88박) - 여운 있는 마무리
-  { beat: 80, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.28 },
-  { beat: 81, duration: 1.0, note: 'D5', instrument: 'pluck', gain: 0.26 },
-  { beat: 82, duration: 1.0, note: 'B4', instrument: 'pluck', gain: 0.26 },
-  { beat: 83, duration: 1.0, note: 'A4', instrument: 'pluck', gain: 0.26 },
-  { beat: 84, duration: 3.2, note: 'G4', instrument: 'pluck', gain: 0.28 },
-  { beat: 84, duration: 3.5, note: 'G5', instrument: 'bell', gain: 0.3 },
+  // 간주 / 브릿지 (80~96박) - 고요한 가야금 독주와 여백
+  { beat: 80, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.26 },
+  { beat: 81, duration: 1.0, note: 'D5', instrument: 'pluck', gain: 0.25 },
+  { beat: 82, duration: 1.8, note: 'B4', instrument: 'pluck', gain: 0.26 },
+  { beat: 84, duration: 1.0, note: 'D5', instrument: 'pluck', gain: 0.26 },
+  { beat: 85, duration: 1.0, note: 'B4', instrument: 'pluck', gain: 0.25 },
+  { beat: 86, duration: 1.8, note: 'A4', instrument: 'pluck', gain: 0.26 },
+  { beat: 88, duration: 1.0, note: 'B4', instrument: 'pluck', gain: 0.25 },
+  { beat: 89, duration: 1.0, note: 'A4', instrument: 'pluck', gain: 0.24 },
+  { beat: 90, duration: 1.8, note: 'G4', instrument: 'pluck', gain: 0.26 },
+  { beat: 92, duration: 1.0, note: 'A4', instrument: 'pluck', gain: 0.26 },
+  { beat: 93, duration: 1.0, note: 'B4', instrument: 'pluck', gain: 0.27 },
+  { beat: 94, duration: 1.8, note: 'D5', instrument: 'pluck', gain: 0.28 },
+  { beat: 94, duration: 2.0, note: 'A5', instrument: 'bell', gain: 0.24 },
+
+  // 2절 A 파트 - 서정 변주 (96~112박)
+  { beat: 96, duration: 1.0, note: 'B4', instrument: 'pluck', gain: 0.28 },
+  { beat: 97, duration: 1.0, note: 'D5', instrument: 'pluck', gain: 0.3 },
+  { beat: 98, duration: 1.8, note: 'G5', instrument: 'pluck', gain: 0.32 },
+  { beat: 100, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.3 },
+  { beat: 101, duration: 1.0, note: 'D5', instrument: 'pluck', gain: 0.28 },
+  { beat: 102, duration: 1.8, note: 'B4', instrument: 'pluck', gain: 0.28 },
+  { beat: 104, duration: 1.0, note: 'G4', instrument: 'pluck', gain: 0.28 },
+  { beat: 105, duration: 1.0, note: 'B4', instrument: 'pluck', gain: 0.29 },
+  { beat: 106, duration: 0.5, note: 'D5', instrument: 'pluck', gain: 0.29 },
+  { beat: 106.5, duration: 0.5, note: 'E5', instrument: 'pluck', gain: 0.3 },
+  { beat: 107, duration: 1.0, note: 'G5', instrument: 'pluck', gain: 0.32 },
+  { beat: 108, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.3 },
+  { beat: 109, duration: 1.0, note: 'D5', instrument: 'pluck', gain: 0.28 },
+  { beat: 110, duration: 1.8, note: 'A4', instrument: 'pluck', gain: 0.28 },
+
+  // 2절 B 파트 - 확장 고조 (112~128박)
+  { beat: 112, duration: 1.0, note: 'D5', instrument: 'pluck', gain: 0.3 },
+  { beat: 113, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.31 },
+  { beat: 114, duration: 1.8, note: 'G5', instrument: 'pluck', gain: 0.32 },
+  { beat: 116, duration: 1.0, note: 'A5', instrument: 'pluck', gain: 0.32 },
+  { beat: 117, duration: 1.0, note: 'G5', instrument: 'pluck', gain: 0.31 },
+  { beat: 118, duration: 1.8, note: 'E5', instrument: 'pluck', gain: 0.3 },
+  { beat: 118, duration: 1.8, note: 'B5', instrument: 'bell', gain: 0.28 },
+  { beat: 120, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.31 },
+  { beat: 121, duration: 1.0, note: 'G5', instrument: 'pluck', gain: 0.32 },
+  { beat: 122, duration: 0.5, note: 'A5', instrument: 'pluck', gain: 0.32 },
+  { beat: 122.5, duration: 0.5, note: 'G5', instrument: 'pluck', gain: 0.3 },
+  { beat: 123, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.3 },
+  { beat: 124, duration: 1.0, note: 'D5', instrument: 'pluck', gain: 0.3 },
+  { beat: 125, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.31 },
+  { beat: 126, duration: 1.8, note: 'G5', instrument: 'pluck', gain: 0.32 },
+  { beat: 126, duration: 1.8, note: 'A5', instrument: 'bell', gain: 0.32 },
+
+  // 파이널 클라이맥스 (128~160박) - 스트링+대북+편경 대단원 정점
+  { beat: 128, duration: 1.0, note: 'G5', instrument: 'pluck', gain: 0.32 },
+  { beat: 128, duration: 1.4, note: 'B5', instrument: 'bell', gain: 0.34 },
+  { beat: 129, duration: 1.0, note: 'A5', instrument: 'pluck', gain: 0.32 },
+  { beat: 130, duration: 1.0, note: 'B5', instrument: 'pluck', gain: 0.34 },
+  { beat: 131, duration: 1.0, note: 'A5', instrument: 'pluck', gain: 0.32 },
+  { beat: 132, duration: 1.0, note: 'G5', instrument: 'pluck', gain: 0.32 },
+  { beat: 133, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.3 },
+  { beat: 134, duration: 1.8, note: 'D5', instrument: 'pluck', gain: 0.32 },
+  { beat: 134, duration: 1.8, note: 'A5', instrument: 'bell', gain: 0.32 },
+  { beat: 136, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.32 },
+  { beat: 137, duration: 0.5, note: 'G5', instrument: 'pluck', gain: 0.3 },
+  { beat: 137.5, duration: 0.5, note: 'A5', instrument: 'pluck', gain: 0.32 },
+  { beat: 138, duration: 1.0, note: 'B5', instrument: 'pluck', gain: 0.34 },
+  { beat: 139, duration: 1.0, note: 'A5', instrument: 'pluck', gain: 0.32 },
+  { beat: 140, duration: 1.0, note: 'G5', instrument: 'pluck', gain: 0.32 },
+  { beat: 141, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.3 },
+  { beat: 142, duration: 1.8, note: 'D5', instrument: 'pluck', gain: 0.32 },
+  { beat: 144, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.32 },
+  { beat: 144, duration: 1.4, note: 'G5', instrument: 'bell', gain: 0.34 },
+  { beat: 145, duration: 1.0, note: 'G5', instrument: 'pluck', gain: 0.32 },
+  { beat: 146, duration: 1.8, note: 'A5', instrument: 'pluck', gain: 0.34 },
+  { beat: 146, duration: 1.8, note: 'B5', instrument: 'bell', gain: 0.34 },
+  { beat: 148, duration: 1.0, note: 'B5', instrument: 'pluck', gain: 0.34 },
+  { beat: 149, duration: 0.5, note: 'A5', instrument: 'pluck', gain: 0.32 },
+  { beat: 149.5, duration: 0.5, note: 'G5', instrument: 'pluck', gain: 0.3 },
+  { beat: 150, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.32 },
+  { beat: 151, duration: 1.0, note: 'D5', instrument: 'pluck', gain: 0.3 },
+  { beat: 152, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.32 },
+  { beat: 152, duration: 1.4, note: 'A5', instrument: 'bell', gain: 0.34 },
+  { beat: 153, duration: 1.0, note: 'G5', instrument: 'pluck', gain: 0.32 },
+  { beat: 154, duration: 1.8, note: 'A5', instrument: 'pluck', gain: 0.34 },
+  { beat: 156, duration: 1.0, note: 'G5', instrument: 'pluck', gain: 0.32 },
+  { beat: 157, duration: 0.5, note: 'E5', instrument: 'pluck', gain: 0.3 },
+  { beat: 157.5, duration: 0.5, note: 'D5', instrument: 'pluck', gain: 0.3 },
+  { beat: 158, duration: 1.8, note: 'D5', instrument: 'pluck', gain: 0.32 },
+  { beat: 158, duration: 1.8, note: 'A5', instrument: 'bell', gain: 0.34 },
+
+  // 대단원 엔딩 (160~168박) - 달빛 여운이 남는 장엄한 마무리
+  { beat: 160, duration: 1.0, note: 'E5', instrument: 'pluck', gain: 0.28 },
+  { beat: 161, duration: 1.0, note: 'D5', instrument: 'pluck', gain: 0.27 },
+  { beat: 162, duration: 1.0, note: 'B4', instrument: 'pluck', gain: 0.26 },
+  { beat: 163, duration: 1.0, note: 'A4', instrument: 'pluck', gain: 0.26 },
+  { beat: 164, duration: 3.4, note: 'G4', instrument: 'pluck', gain: 0.29 },
+  { beat: 164, duration: 3.8, note: 'G5', instrument: 'bell', gain: 0.32 },
 ];
 
 // 반주(스트링, 가야금 아르페지오, 일렉피아노, 베이스, 대북/드럼) 및 미매핑 멜로디 생성
@@ -158,17 +269,27 @@ function buildSynthEvents(usedMelodyIndices) {
     const isVerseB = item.section === 'verseB';
     const isBuild = item.section === 'build';
     const isClimax = item.section === 'climax';
+    const isBridge = item.section === 'bridge';
+    const isVerse2A = item.section === 'verse2A';
+    const isBuild2 = item.section === 'build2';
+    const isFinalClimax = item.section === 'finalClimax';
     const isOutro = item.section === 'outro';
     const isEnding = item.section === 'ending';
 
-    // 웅장한 스트링 패드 (인트로부터 엔딩까지 섹션별 다이내믹 조절)
-    const stringGain = isClimax
-      ? 0.16
-      : isBuild
-        ? 0.13
-        : isVerseB || isEnding
-          ? 0.1
-          : 0.08;
+    // 웅장한 스트링 패드 (인트로부터 대단원 엔딩까지 섹션별 다이내믹 조절)
+    const stringGain = isFinalClimax
+      ? 0.18
+      : isClimax
+        ? 0.16
+        : isBuild2
+          ? 0.145
+          : isBuild
+            ? 0.13
+            : isVerseB || isEnding
+              ? 0.1
+              : isVerse2A || isBridge
+                ? 0.09
+                : 0.08;
     if (!isVerseA) {
       for (const padNote of chord.pad) {
         events.push({
@@ -182,28 +303,33 @@ function buildSynthEvents(usedMelodyIndices) {
     }
 
     // 따뜻한 일렉피아노 코드 화음
+    const isSlowPadSection = isIntro || isBridge || isOutro || isEnding;
     for (const padNote of chord.pad) {
       events.push({
         beat: startBeat,
-        duration: isEnding || isOutro || isIntro ? 3.6 : 2.0,
+        duration: isSlowPadSection ? 3.6 : 2.0,
         note: padNote,
         instrument: 'epiano',
-        gain: isClimax ? 0.11 : 0.085,
+        gain: isFinalClimax ? 0.12 : isClimax ? 0.11 : isBridge ? 0.075 : 0.085,
       });
-      if (!isIntro && !isOutro && !isEnding) {
+      if (!isSlowPadSection) {
         events.push({
           beat: startBeat + 2,
           duration: 1.8,
           note: padNote,
           instrument: 'epiano',
-          gain: isClimax ? 0.095 : 0.075,
+          gain: isFinalClimax ? 0.105 : isClimax ? 0.095 : 0.075,
         });
       }
     }
 
     // 가야금 엇박 아르페지오 반주 (메인 멜로디와 겹치지 않도록 0.5박 오프셋 배치)
-    if (isVerseA || isVerseB || isBuild || isClimax) {
-      const arpOffsets = isVerseA ? [0.5, 2.5] : [0.5, 1.5, 2.5, 3.5];
+    if (isVerseA || isVerseB || isBuild || isClimax || isBridge || isVerse2A || isBuild2 || isFinalClimax) {
+      const arpOffsets = isVerseA
+        ? [0.5, 2.5]
+        : isBridge
+          ? [1.5, 3.5]
+          : [0.5, 1.5, 2.5, 3.5];
       arpOffsets.forEach((offset, idx) => {
         const arpBeat = startBeat + offset;
         if (usedMelodyBeats.has(arpBeat)) {
@@ -215,7 +341,7 @@ function buildSynthEvents(usedMelodyIndices) {
           duration: 0.65,
           note: arpNote,
           instrument: 'pluck',
-          gain: isClimax ? 0.13 : 0.1,
+          gain: isFinalClimax ? 0.14 : isClimax ? 0.13 : isBridge ? 0.09 : 0.1,
         });
       });
     }
@@ -224,46 +350,75 @@ function buildSynthEvents(usedMelodyIndices) {
     if (!isIntro) {
       events.push({
         beat: startBeat,
-        duration: isEnding || isOutro ? 3.6 : 1.8,
+        duration: isEnding || isOutro || isBridge ? 3.6 : 1.8,
         note: chord.bass,
         instrument: 'bass',
-        gain: isClimax ? 0.34 : 0.26,
+        gain: isFinalClimax ? 0.36 : isClimax ? 0.34 : isBridge ? 0.22 : 0.26,
       });
-      if (!isOutro && !isEnding && !isVerseA) {
+      if (!isOutro && !isEnding && !isVerseA && !isBridge) {
         events.push({
           beat: startBeat + 2,
           duration: 1.8,
           note: chord.bass,
           instrument: 'bass',
-          gain: isClimax ? 0.3 : 0.22,
+          gain: isFinalClimax ? 0.32 : isClimax ? 0.3 : 0.22,
         });
       }
     }
 
-    // 웅장한 대북/팀파니 (빌드업부터 엔딩까지)
+    // 웅장한 대북/팀파니 (빌드업, 클라이맥스, 간주, 대단원 엔딩)
     if (isBuild) {
       events.push({ beat: startBeat, duration: 0.65, note: chord.bass, instrument: 'drum', gain: 0.4 });
       events.push({ beat: startBeat + 3, duration: 0.5, note: chord.bass, instrument: 'drum', gain: 0.3 });
-    } else if (isClimax) {
-      events.push({ beat: startBeat, duration: 0.7, note: chord.bass, instrument: 'drum', gain: 0.5 });
-      events.push({ beat: startBeat + 1.5, duration: 0.5, note: chord.bass, instrument: 'drum', gain: 0.34 });
-      events.push({ beat: startBeat + 3, duration: 0.6, note: chord.bass, instrument: 'drum', gain: 0.42 });
+    } else if (isBuild2) {
+      events.push({ beat: startBeat, duration: 0.7, note: chord.bass, instrument: 'drum', gain: 0.44 });
+      events.push({ beat: startBeat + 2, duration: 0.5, note: chord.bass, instrument: 'drum', gain: 0.32 });
+      events.push({ beat: startBeat + 3, duration: 0.55, note: chord.bass, instrument: 'drum', gain: 0.36 });
+    } else if (isClimax || isFinalClimax) {
+      const peakBoost = isFinalClimax ? 0.04 : 0;
+      events.push({
+        beat: startBeat,
+        duration: 0.75,
+        note: chord.bass,
+        instrument: 'drum',
+        gain: 0.5 + peakBoost,
+      });
+      events.push({
+        beat: startBeat + 1.5,
+        duration: 0.5,
+        note: chord.bass,
+        instrument: 'drum',
+        gain: 0.34 + peakBoost,
+      });
+      events.push({
+        beat: startBeat + 3,
+        duration: 0.65,
+        note: chord.bass,
+        instrument: 'drum',
+        gain: 0.42 + peakBoost,
+      });
+    } else if (isBridge) {
+      events.push({ beat: startBeat, duration: 0.9, note: chord.bass, instrument: 'drum', gain: 0.34 });
+      if (item.bar === 23) {
+        events.push({ beat: startBeat + 3, duration: 0.55, note: chord.bass, instrument: 'drum', gain: 0.28 });
+      }
     } else if (isOutro || isEnding) {
       events.push({
         beat: startBeat,
-        duration: isEnding ? 1.2 : 0.7,
+        duration: isEnding ? 1.4 : 0.75,
         note: chord.bass,
         instrument: 'drum',
-        gain: isEnding ? 0.38 : 0.3,
+        gain: isEnding ? 0.42 : 0.32,
       });
     }
 
     // 현대 퓨전 리듬 섹션 (킥, 스네어, 하이햇)
-    if (isIntro || isOutro || isEnding) {
+    if (isIntro || isBridge || isOutro || isEnding) {
       continue;
     }
 
-    const hatStep = isBuild || isClimax ? 0.5 : 1;
+    const isHighEnergy = isBuild || isBuild2 || isClimax || isFinalClimax;
+    const hatStep = isHighEnergy ? 0.5 : 1;
     for (let offset = 0; offset < 4; offset += hatStep) {
       const isOffbeat = offset % 1 !== 0;
       events.push({
@@ -271,24 +426,38 @@ function buildSynthEvents(usedMelodyIndices) {
         duration: 0.08,
         note: null,
         instrument: 'hat',
-        gain: isVerseA ? 0.06 : isOffbeat ? 0.08 : 0.12,
+        gain: isVerseA ? 0.06 : isVerse2A ? 0.08 : isOffbeat ? 0.08 : 0.12,
       });
     }
 
-    if (isVerseB || isBuild || isClimax) {
-      events.push({ beat: startBeat, duration: 0.2, note: null, instrument: 'kick', gain: isClimax ? 0.46 : 0.36 });
+    if (isVerseB || isVerse2A || isHighEnergy) {
       events.push({
-        beat: startBeat + 2.5,
+        beat: startBeat,
         duration: 0.2,
         note: null,
         instrument: 'kick',
-        gain: isClimax ? 0.4 : 0.3,
+        gain: isFinalClimax ? 0.48 : isClimax ? 0.46 : isVerse2A ? 0.3 : 0.36,
       });
-      if (isBuild || isClimax) {
+      if (!isVerse2A) {
+        events.push({
+          beat: startBeat + 2.5,
+          duration: 0.2,
+          note: null,
+          instrument: 'kick',
+          gain: isFinalClimax ? 0.42 : isClimax ? 0.4 : 0.3,
+        });
+      }
+      if (isHighEnergy) {
         events.push({ beat: startBeat + 1, duration: 0.18, note: null, instrument: 'snare', gain: 0.24 });
         events.push({ beat: startBeat + 3, duration: 0.18, note: null, instrument: 'snare', gain: 0.26 });
       } else {
-        events.push({ beat: startBeat + 2, duration: 0.18, note: null, instrument: 'snare', gain: 0.18 });
+        events.push({
+          beat: startBeat + 2,
+          duration: 0.18,
+          note: null,
+          instrument: 'snare',
+          gain: isVerse2A ? 0.15 : 0.18,
+        });
       }
     }
   }
@@ -297,7 +466,7 @@ function buildSynthEvents(usedMelodyIndices) {
   return events;
 }
 
-// 4키 쉬움(Lv.1) 채보 (총 74개 노트, 롱노트 위주, 동시타 3회, 동일 레인 겹침 없음)
+// 4키 쉬움(Lv.1) 풀버전 채보 (총 148개 노트, 4분음표·롱노트 위주, 교차 홀드 및 겹침 없음)
 const NOTES = [
   // 인트로 워밍업 (4~8박)
   { beat: 4, lane: 2 },
@@ -377,13 +546,95 @@ const NOTES = [
   { beat: 77.5, lane: 0 },
   { beat: 78, lane: 1, length: 1.5 },
 
-  // 엔딩 (80~87박)
+  // 간주 / 브릿지 (80~96박)
   { beat: 80, lane: 2 },
   { beat: 81, lane: 1 },
-  { beat: 82, lane: 0 },
-  { beat: 83, lane: 1 },
-  { beat: 84, lane: 0, length: 2.0 },
-  { beat: 84, lane: 3, length: 2.0 },
+  { beat: 82, lane: 0, length: 1.5 },
+  { beat: 84, lane: 2 },
+  { beat: 85, lane: 1 },
+  { beat: 86, lane: 0, length: 1.5 },
+  { beat: 88, lane: 2 },
+  { beat: 89, lane: 1 },
+  { beat: 90, lane: 0, length: 1.5 },
+  { beat: 92, lane: 1 },
+  { beat: 93, lane: 2 },
+  { beat: 94, lane: 3, length: 1.5 },
+
+  // 2절 A 파트 - 서정 변주 (96~112박)
+  { beat: 96, lane: 1 },
+  { beat: 97, lane: 2 },
+  { beat: 98, lane: 3, length: 1.5 },
+  { beat: 100, lane: 2 },
+  { beat: 101, lane: 1 },
+  { beat: 102, lane: 0, length: 1.5 },
+  { beat: 104, lane: 0 },
+  { beat: 105, lane: 1 },
+  { beat: 106, lane: 2 },
+  { beat: 106.5, lane: 3 },
+  { beat: 107, lane: 2 },
+  { beat: 108, lane: 1 },
+  { beat: 109, lane: 0 },
+  { beat: 110, lane: 0, length: 1.5 },
+
+  // 2절 B 파트 - 확장 고조 (112~128박)
+  { beat: 112, lane: 1 },
+  { beat: 113, lane: 2 },
+  { beat: 114, lane: 3, length: 1.5 },
+  { beat: 116, lane: 2 },
+  { beat: 117, lane: 1 },
+  { beat: 118, lane: 0, length: 1.5 },
+  { beat: 120, lane: 1 },
+  { beat: 121, lane: 2 },
+  { beat: 122, lane: 3 },
+  { beat: 122.5, lane: 2 },
+  { beat: 123, lane: 1 },
+  { beat: 124, lane: 0 },
+  { beat: 125, lane: 1 },
+  { beat: 126, lane: 2, length: 1.5 },
+
+  // 파이널 클라이맥스 (128~160박)
+  { beat: 128, lane: 0 },
+  { beat: 128, lane: 3 },
+  { beat: 129, lane: 2 },
+  { beat: 130, lane: 3 },
+  { beat: 131, lane: 2 },
+  { beat: 132, lane: 1 },
+  { beat: 133, lane: 0 },
+  { beat: 134, lane: 1, length: 1.5 },
+  { beat: 136, lane: 2 },
+  { beat: 137, lane: 1 },
+  { beat: 137.5, lane: 2 },
+  { beat: 138, lane: 3 },
+  { beat: 139, lane: 2 },
+  { beat: 140, lane: 1 },
+  { beat: 141, lane: 0 },
+  { beat: 142, lane: 1, length: 1.5 },
+  { beat: 144, lane: 0 },
+  { beat: 144, lane: 3 },
+  { beat: 145, lane: 1 },
+  { beat: 146, lane: 2, length: 1.5 },
+  { beat: 148, lane: 3 },
+  { beat: 149, lane: 2 },
+  { beat: 149.5, lane: 1 },
+  { beat: 150, lane: 0 },
+  { beat: 151, lane: 1 },
+  { beat: 152, lane: 0 },
+  { beat: 152, lane: 3 },
+  { beat: 153, lane: 2 },
+  { beat: 154, lane: 3, length: 1.5 },
+  { beat: 156, lane: 2 },
+  { beat: 157, lane: 1 },
+  { beat: 157.5, lane: 2 },
+  { beat: 158, lane: 0, length: 1.5 },
+  { beat: 158, lane: 3, length: 1.5 },
+
+  // 대단원 엔딩 (160~167박)
+  { beat: 160, lane: 2 },
+  { beat: 161, lane: 1 },
+  { beat: 162, lane: 0 },
+  { beat: 163, lane: 1 },
+  { beat: 164, lane: 0, length: 2.5 },
+  { beat: 164, lane: 3, length: 2.5 },
 ];
 
 // 동시타 보조 화음 음정을 해당 마디 코드에서 선택

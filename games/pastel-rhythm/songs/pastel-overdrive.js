@@ -1,7 +1,7 @@
-// 파스텔 오버드라이브 - 퓨처 베이스 & 하이퍼 EDM 오리지널 곡 및 4키 어려움 채보
+// 파스텔 오버드라이브 - 퓨처 베이스 & 하이퍼 EDM 풀버전 오리지널 곡 및 4키 어려움 채보
 
 const BPM = 148;
-const DURATION_SEC = 54;
+const DURATION_SEC = 104;
 const KEY_INSTRUMENT = 'lead';
 
 // 코드 진행별 구성음 정의 (E 메이저 / C# 마이너 계열)
@@ -50,7 +50,7 @@ const CHORDS = {
   },
 };
 
-// 마디별 코드 진행 (총 33마디 = 132박, 약 53.5초 + 여운)
+// 마디별 코드 진행 (총 63마디 = 252박, 약 102.2초 + 여운 = 104초)
 const PROGRESSION = [
   // 인트로 (마디 0~3, 0~16박)
   { bar: 0, chord: 'Amaj7', section: 'intro' },
@@ -70,7 +70,7 @@ const PROGRESSION = [
   { bar: 10, chord: 'Emaj7', section: 'verse' },
   { bar: 11, chord: 'C#m7', section: 'verse' },
 
-  // 빌드업 (마디 12~15, 48~64박)
+  // 1차 빌드업 (마디 12~15, 48~64박)
   { bar: 12, chord: 'Amaj7', section: 'buildup' },
   { bar: 13, chord: 'B6', section: 'buildup' },
   { bar: 14, chord: 'C#m7', section: 'buildup' },
@@ -94,10 +94,50 @@ const PROGRESSION = [
   { bar: 28, chord: 'F#m7', section: 'drop2' },
   { bar: 29, chord: 'B7', section: 'drop2' },
 
-  // 피날레 및 엔딩 (마디 30~32, 120~132박)
-  { bar: 30, chord: 'Amaj7', section: 'finale' },
-  { bar: 31, chord: 'B6', section: 'finale' },
-  { bar: 32, chord: 'Emaj7', section: 'ending' },
+  // 몽환적인 퓨처 베이스 브레이크다운 간주 (마디 30~37, 120~152박)
+  { bar: 30, chord: 'Amaj7', section: 'breakdown' },
+  { bar: 31, chord: 'B6', section: 'breakdown' },
+  { bar: 32, chord: 'G#m7', section: 'breakdown' },
+  { bar: 33, chord: 'C#m7', section: 'breakdown' },
+  { bar: 34, chord: 'F#m7', section: 'breakdown' },
+  { bar: 35, chord: 'B7', section: 'breakdown' },
+  { bar: 36, chord: 'Emaj7', section: 'breakdown' },
+  { bar: 37, chord: 'B6', section: 'breakdown' },
+
+  // 2절 에너지 변주 (마디 38~43, 152~176박)
+  { bar: 38, chord: 'Amaj7', section: 'verse2' },
+  { bar: 39, chord: 'B6', section: 'verse2' },
+  { bar: 40, chord: 'C#m7', section: 'verse2' },
+  { bar: 41, chord: 'G#m7', section: 'verse2' },
+  { bar: 42, chord: 'F#m7', section: 'verse2' },
+  { bar: 43, chord: 'B7', section: 'verse2' },
+
+  // 2차 빌드업 - 16분 스네어 폭풍 (마디 44~47, 176~192박)
+  { bar: 44, chord: 'Amaj7', section: 'buildup2' },
+  { bar: 45, chord: 'B6', section: 'buildup2' },
+  { bar: 46, chord: 'C#m7', section: 'buildup2' },
+  { bar: 47, chord: 'B7', section: 'buildup2' },
+
+  // 파이널 오버드라이브 드롭 1 (마디 48~53, 192~216박)
+  { bar: 48, chord: 'Amaj7', section: 'finalDrop1' },
+  { bar: 49, chord: 'B6', section: 'finalDrop1' },
+  { bar: 50, chord: 'G#m7', section: 'finalDrop1' },
+  { bar: 51, chord: 'C#m7', section: 'finalDrop1' },
+  { bar: 52, chord: 'F#m7', section: 'finalDrop1' },
+  { bar: 53, chord: 'B7', section: 'finalDrop1' },
+
+  // 파이널 오버드라이브 드롭 2 (마디 54~59, 216~240박)
+  { bar: 54, chord: 'Amaj7', section: 'finalDrop2' },
+  { bar: 55, chord: 'B6', section: 'finalDrop2' },
+  { bar: 56, chord: 'G#m7', section: 'finalDrop2' },
+  { bar: 57, chord: 'C#m7', section: 'finalDrop2' },
+  { bar: 58, chord: 'F#m7', section: 'finalDrop2' },
+  { bar: 59, chord: 'B7', section: 'finalDrop2' },
+
+  // 화려한 피날레 및 엔딩 (마디 60~62, 240~252박)
+  { bar: 60, chord: 'Amaj7', section: 'finale' },
+  { bar: 61, chord: 'B6', section: 'finale' },
+  { bar: 62, chord: 'Emaj7', section: 'ending' },
 ];
 
 // 메인 신스 리드 / 하이 아르페지오 / 플럭 멜로디 이벤트
@@ -182,7 +222,7 @@ const MELODY_EVENTS = [
   { beat: 45.5, duration: 0.45, note: 'E5', instrument: 'lead', gain: 0.28 },
   { beat: 46, duration: 1.5, note: 'G#5', instrument: 'lead', gain: 0.3 },
 
-  // 빌드업 (48~64박) - 점진적 가속 + 16분음표 포인트 계단
+  // 1차 빌드업 (48~64박) - 점진적 가속 + 16분음표 포인트 계단
   { beat: 48, duration: 0.45, note: 'A5', instrument: 'bell', gain: 0.28 },
   { beat: 48.5, duration: 0.45, note: 'E5', instrument: 'bell', gain: 0.26 },
   { beat: 49, duration: 0.45, note: 'A5', instrument: 'bell', gain: 0.28 },
@@ -338,24 +378,265 @@ const MELODY_EVENTS = [
   { beat: 118.75, duration: 0.24, note: 'B5', instrument: 'bell', gain: 0.34 },
   { beat: 119, duration: 0.9, note: 'D#6', instrument: 'lead', gain: 0.36 },
 
-  // 피날레 및 엔딩 (120~131박)
-  { beat: 120, duration: 0.65, note: 'E6', instrument: 'lead', gain: 0.36 },
-  { beat: 120, duration: 0.65, note: 'A5', instrument: 'bell', gain: 0.3 },
-  { beat: 121, duration: 0.45, note: 'C#6', instrument: 'lead', gain: 0.34 },
-  { beat: 121.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.34 },
-  { beat: 122, duration: 1.5, note: 'G#6', instrument: 'lead', gain: 0.36 },
-  { beat: 124, duration: 0.45, note: 'F#6', instrument: 'bell', gain: 0.34 },
-  { beat: 124.5, duration: 0.45, note: 'D#6', instrument: 'bell', gain: 0.34 },
-  { beat: 125, duration: 0.45, note: 'B5', instrument: 'bell', gain: 0.34 },
-  { beat: 125.5, duration: 0.45, note: 'D#6', instrument: 'bell', gain: 0.34 },
-  { beat: 126, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.36 },
-  { beat: 126.5, duration: 0.45, note: 'G#6', instrument: 'lead', gain: 0.36 },
-  { beat: 127, duration: 0.9, note: 'B6', instrument: 'bell', gain: 0.36 },
-  { beat: 128, duration: 3.5, note: 'E6', instrument: 'lead', gain: 0.38 },
-  { beat: 128, duration: 3.5, note: 'G#5', instrument: 'bell', gain: 0.32 },
+  // 몽환적인 퓨처 베이스 브레이크다운 간주 (120~152박) - 영롱한 벨 & 일렉 피아노 서정적 멜로디
+  { beat: 120, duration: 1.5, note: 'E6', instrument: 'bell', gain: 0.3 },
+  { beat: 120.5, duration: 0.45, note: 'A5', instrument: 'bell', gain: 0.2 },
+  { beat: 121.5, duration: 0.45, note: 'C#6', instrument: 'bell', gain: 0.22 },
+  { beat: 122, duration: 0.9, note: 'G#5', instrument: 'bell', gain: 0.28 },
+  { beat: 123, duration: 0.9, note: 'A5', instrument: 'bell', gain: 0.28 },
+  { beat: 124, duration: 1.5, note: 'F#5', instrument: 'bell', gain: 0.3 },
+  { beat: 124.5, duration: 0.45, note: 'B4', instrument: 'bell', gain: 0.2 },
+  { beat: 125.5, duration: 0.45, note: 'D#5', instrument: 'bell', gain: 0.22 },
+  { beat: 126, duration: 0.45, note: 'G#5', instrument: 'bell', gain: 0.28 },
+  { beat: 126.5, duration: 0.45, note: 'B5', instrument: 'bell', gain: 0.28 },
+  { beat: 127, duration: 0.9, note: 'D#6', instrument: 'bell', gain: 0.3 },
+
+  { beat: 128, duration: 1.5, note: 'B5', instrument: 'bell', gain: 0.3 },
+  { beat: 128.5, duration: 0.45, note: 'G#5', instrument: 'bell', gain: 0.2 },
+  { beat: 129.5, duration: 0.45, note: 'D#5', instrument: 'bell', gain: 0.22 },
+  { beat: 130, duration: 0.9, note: 'G#5', instrument: 'bell', gain: 0.28 },
+  { beat: 131, duration: 0.9, note: 'F#5', instrument: 'bell', gain: 0.28 },
+  { beat: 132, duration: 1.5, note: 'E5', instrument: 'bell', gain: 0.3 },
+  { beat: 133, duration: 0.45, note: 'G#5', instrument: 'bell', gain: 0.22 },
+  { beat: 134, duration: 0.45, note: 'B5', instrument: 'bell', gain: 0.28 },
+  { beat: 134.5, duration: 0.45, note: 'C#6', instrument: 'bell', gain: 0.28 },
+  { beat: 135, duration: 0.9, note: 'E6', instrument: 'bell', gain: 0.3 },
+
+  // 브레이크다운 후반 (136~152박) - 리듬이 서서히 깨어나는 몽환적 상승
+  { beat: 136, duration: 0.45, note: 'A5', instrument: 'bell', gain: 0.28 },
+  { beat: 136.5, duration: 0.45, note: 'C#6', instrument: 'bell', gain: 0.28 },
+  { beat: 137, duration: 0.9, note: 'E6', instrument: 'bell', gain: 0.3 },
+  { beat: 138, duration: 0.45, note: 'C#6', instrument: 'bell', gain: 0.28 },
+  { beat: 138.5, duration: 0.45, note: 'A5', instrument: 'bell', gain: 0.28 },
+  { beat: 139, duration: 0.9, note: 'F#5', instrument: 'bell', gain: 0.28 },
+  { beat: 140, duration: 0.45, note: 'B5', instrument: 'bell', gain: 0.3 },
+  { beat: 140.5, duration: 0.45, note: 'A5', instrument: 'bell', gain: 0.28 },
+  { beat: 141, duration: 0.9, note: 'F#5', instrument: 'bell', gain: 0.28 },
+  { beat: 142, duration: 1.5, note: 'D#5', instrument: 'bell', gain: 0.3 },
+  { beat: 144, duration: 0.45, note: 'E5', instrument: 'pluck', gain: 0.28 },
+  { beat: 144.5, duration: 0.45, note: 'G#5', instrument: 'pluck', gain: 0.28 },
+  { beat: 145, duration: 0.45, note: 'B5', instrument: 'pluck', gain: 0.3 },
+  { beat: 145.5, duration: 0.45, note: 'D#6', instrument: 'bell', gain: 0.3 },
+  { beat: 146, duration: 1.5, note: 'E6', instrument: 'lead', gain: 0.32 },
+  { beat: 148, duration: 0.45, note: 'D#6', instrument: 'bell', gain: 0.3 },
+  { beat: 148.5, duration: 0.45, note: 'B5', instrument: 'bell', gain: 0.3 },
+  { beat: 149, duration: 0.45, note: 'G#5', instrument: 'bell', gain: 0.3 },
+  { beat: 149.5, duration: 0.45, note: 'F#5', instrument: 'bell', gain: 0.3 },
+  { beat: 150, duration: 1.5, note: 'B5', instrument: 'lead', gain: 0.32 },
+
+  // 2절 에너지 변주 (152~176박) - 날카로운 리드 변주 + 16분 포인트
+  { beat: 152, duration: 0.65, note: 'E6', instrument: 'lead', gain: 0.34 },
+  { beat: 152, duration: 0.65, note: 'A5', instrument: 'pluck', gain: 0.28 },
+  { beat: 153, duration: 0.45, note: 'C#6', instrument: 'lead', gain: 0.32 },
+  { beat: 153.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.32 },
+  { beat: 154, duration: 0.45, note: 'G#6', instrument: 'lead', gain: 0.34 },
+  { beat: 154.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.32 },
+  { beat: 155, duration: 0.9, note: 'C#6', instrument: 'lead', gain: 0.32 },
+  { beat: 156, duration: 0.45, note: 'D#6', instrument: 'lead', gain: 0.32 },
+  { beat: 156.5, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.34 },
+  { beat: 157, duration: 0.45, note: 'D#6', instrument: 'lead', gain: 0.32 },
+  { beat: 157.5, duration: 0.45, note: 'B5', instrument: 'lead', gain: 0.32 },
+  { beat: 158, duration: 1.5, note: 'G#5', instrument: 'lead', gain: 0.32 },
+
+  { beat: 160, duration: 0.65, note: 'C#6', instrument: 'lead', gain: 0.34 },
+  { beat: 160, duration: 0.65, note: 'G#5', instrument: 'pluck', gain: 0.28 },
+  { beat: 161, duration: 0.24, note: 'B5', instrument: 'lead', gain: 0.32 },
+  { beat: 161.25, duration: 0.24, note: 'C#6', instrument: 'lead', gain: 0.32 },
+  { beat: 161.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.34 },
+  { beat: 162, duration: 0.45, note: 'C#6', instrument: 'lead', gain: 0.32 },
+  { beat: 162.5, duration: 0.45, note: 'B5', instrument: 'lead', gain: 0.32 },
+  { beat: 163, duration: 0.9, note: 'G#5', instrument: 'lead', gain: 0.32 },
+  { beat: 164, duration: 0.45, note: 'B5', instrument: 'lead', gain: 0.32 },
+  { beat: 164.5, duration: 0.45, note: 'D#6', instrument: 'lead', gain: 0.34 },
+  { beat: 165, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.34 },
+  { beat: 165.5, duration: 0.45, note: 'D#6', instrument: 'lead', gain: 0.32 },
+  { beat: 166, duration: 0.24, note: 'B5', instrument: 'bell', gain: 0.32 },
+  { beat: 166.25, duration: 0.24, note: 'C#6', instrument: 'bell', gain: 0.32 },
+  { beat: 166.5, duration: 0.24, note: 'D#6', instrument: 'bell', gain: 0.34 },
+  { beat: 166.75, duration: 0.24, note: 'F#6', instrument: 'bell', gain: 0.34 },
+  { beat: 167, duration: 0.9, note: 'D#6', instrument: 'lead', gain: 0.34 },
+
+  { beat: 168, duration: 0.65, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 168, duration: 0.65, note: 'F#5', instrument: 'pluck', gain: 0.28 },
+  { beat: 169, duration: 0.45, note: 'C#6', instrument: 'lead', gain: 0.32 },
+  { beat: 169.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.34 },
+  { beat: 170, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.34 },
+  { beat: 170.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.32 },
+  { beat: 171, duration: 0.9, note: 'C#6', instrument: 'lead', gain: 0.32 },
+  { beat: 172, duration: 0.45, note: 'B5', instrument: 'lead', gain: 0.34 },
+  { beat: 172.5, duration: 0.45, note: 'D#6', instrument: 'lead', gain: 0.34 },
+  { beat: 173, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 173.5, duration: 0.45, note: 'A6', instrument: 'bell', gain: 0.34 },
+  { beat: 174, duration: 1.5, note: 'F#6', instrument: 'lead', gain: 0.36 },
+
+  // 2차 빌드업 - 16분 스네어 폭풍 (176~192박)
+  { beat: 176, duration: 0.45, note: 'A5', instrument: 'bell', gain: 0.3 },
+  { beat: 176.5, duration: 0.45, note: 'C#6', instrument: 'bell', gain: 0.3 },
+  { beat: 177, duration: 0.45, note: 'E6', instrument: 'bell', gain: 0.32 },
+  { beat: 177.5, duration: 0.45, note: 'G#6', instrument: 'bell', gain: 0.32 },
+  { beat: 178, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.32 },
+  { beat: 178.5, duration: 0.45, note: 'C#6', instrument: 'lead', gain: 0.32 },
+  { beat: 179, duration: 0.9, note: 'E6', instrument: 'lead', gain: 0.34 },
+
+  { beat: 180, duration: 0.24, note: 'B5', instrument: 'lead', gain: 0.32 },
+  { beat: 180.25, duration: 0.24, note: 'D#6', instrument: 'lead', gain: 0.32 },
+  { beat: 180.5, duration: 0.24, note: 'F#6', instrument: 'lead', gain: 0.34 },
+  { beat: 180.75, duration: 0.24, note: 'G#6', instrument: 'lead', gain: 0.34 },
+  { beat: 181, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.34 },
+  { beat: 182, duration: 0.45, note: 'D#6', instrument: 'lead', gain: 0.34 },
+  { beat: 182.5, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.34 },
+  { beat: 183, duration: 0.9, note: 'G#6', instrument: 'lead', gain: 0.36 },
+
+  { beat: 184, duration: 0.24, note: 'C#6', instrument: 'lead', gain: 0.34 },
+  { beat: 184.25, duration: 0.24, note: 'E6', instrument: 'lead', gain: 0.34 },
+  { beat: 184.5, duration: 0.24, note: 'G#6', instrument: 'lead', gain: 0.36 },
+  { beat: 184.75, duration: 0.24, note: 'B6', instrument: 'lead', gain: 0.36 },
+  { beat: 185, duration: 0.45, note: 'G#6', instrument: 'lead', gain: 0.34 },
+  { beat: 186, duration: 0.24, note: 'E6', instrument: 'bell', gain: 0.34 },
+  { beat: 186.25, duration: 0.24, note: 'F#6', instrument: 'bell', gain: 0.34 },
+  { beat: 186.5, duration: 0.24, note: 'G#6', instrument: 'bell', gain: 0.36 },
+  { beat: 186.75, duration: 0.24, note: 'A6', instrument: 'bell', gain: 0.36 },
+  { beat: 187, duration: 0.9, note: 'G#6', instrument: 'lead', gain: 0.36 },
+
+  { beat: 188, duration: 0.24, note: 'B5', instrument: 'lead', gain: 0.34 },
+  { beat: 188.25, duration: 0.24, note: 'D#6', instrument: 'lead', gain: 0.34 },
+  { beat: 188.5, duration: 0.24, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 188.75, duration: 0.24, note: 'A6', instrument: 'lead', gain: 0.36 },
+  { beat: 189, duration: 0.45, note: 'B6', instrument: 'lead', gain: 0.38 },
+  { beat: 189.5, duration: 0.45, note: 'A6', instrument: 'lead', gain: 0.36 },
+  { beat: 190, duration: 1.0, note: 'F#6', instrument: 'lead', gain: 0.38 },
+  { beat: 190, duration: 1.0, note: 'B5', instrument: 'bell', gain: 0.32 },
+
+  // 파이널 오버드라이브 드롭 1 (192~216박) - 초대형 슈퍼소우 후크 + 고속 스트림
+  { beat: 192, duration: 0.65, note: 'E6', instrument: 'lead', gain: 0.38 },
+  { beat: 192, duration: 0.65, note: 'A5', instrument: 'bell', gain: 0.32 },
+  { beat: 192.75, duration: 0.24, note: 'D#6', instrument: 'lead', gain: 0.34 },
+  { beat: 193, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.36 },
+  { beat: 193.5, duration: 0.45, note: 'G#6', instrument: 'lead', gain: 0.36 },
+  { beat: 194, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.34 },
+  { beat: 194.5, duration: 0.45, note: 'C#6', instrument: 'lead', gain: 0.34 },
+  { beat: 195, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.36 },
+  { beat: 195.5, duration: 0.45, note: 'G#6', instrument: 'lead', gain: 0.36 },
+  { beat: 196, duration: 0.65, note: 'F#6', instrument: 'lead', gain: 0.38 },
+  { beat: 196, duration: 0.65, note: 'B5', instrument: 'bell', gain: 0.32 },
+  { beat: 197, duration: 0.24, note: 'D#6', instrument: 'lead', gain: 0.34 },
+  { beat: 197.25, duration: 0.24, note: 'E6', instrument: 'lead', gain: 0.34 },
+  { beat: 197.5, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 198, duration: 0.45, note: 'D#6', instrument: 'lead', gain: 0.34 },
+  { beat: 198.5, duration: 0.45, note: 'B5', instrument: 'lead', gain: 0.34 },
+  { beat: 199, duration: 0.9, note: 'D#6', instrument: 'lead', gain: 0.36 },
+
+  { beat: 200, duration: 0.65, note: 'D#6', instrument: 'lead', gain: 0.38 },
+  { beat: 200, duration: 0.65, note: 'G#5', instrument: 'bell', gain: 0.32 },
+  { beat: 200.75, duration: 0.24, note: 'E6', instrument: 'lead', gain: 0.34 },
+  { beat: 201, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 201.5, duration: 0.45, note: 'D#6', instrument: 'lead', gain: 0.34 },
+  { beat: 202, duration: 0.45, note: 'B5', instrument: 'lead', gain: 0.34 },
+  { beat: 202.5, duration: 0.45, note: 'D#6', instrument: 'lead', gain: 0.34 },
+  { beat: 203, duration: 0.9, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 204, duration: 0.65, note: 'E6', instrument: 'lead', gain: 0.38 },
+  { beat: 204, duration: 0.65, note: 'C#6', instrument: 'bell', gain: 0.32 },
+  { beat: 205, duration: 0.45, note: 'G#6', instrument: 'lead', gain: 0.36 },
+  { beat: 205.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.34 },
+  { beat: 206, duration: 0.24, note: 'C#6', instrument: 'bell', gain: 0.34 },
+  { beat: 206.25, duration: 0.24, note: 'E6', instrument: 'bell', gain: 0.34 },
+  { beat: 206.5, duration: 0.24, note: 'G#6', instrument: 'bell', gain: 0.36 },
+  { beat: 206.75, duration: 0.24, note: 'B6', instrument: 'bell', gain: 0.36 },
+  { beat: 207, duration: 0.9, note: 'G#6', instrument: 'lead', gain: 0.36 },
+
+  { beat: 208, duration: 0.65, note: 'A6', instrument: 'lead', gain: 0.38 },
+  { beat: 208, duration: 0.65, note: 'C#6', instrument: 'bell', gain: 0.32 },
+  { beat: 209, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 209.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.34 },
+  { beat: 210, duration: 0.45, note: 'C#6', instrument: 'lead', gain: 0.34 },
+  { beat: 210.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.34 },
+  { beat: 211, duration: 0.9, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 212, duration: 0.65, note: 'F#6', instrument: 'lead', gain: 0.38 },
+  { beat: 212, duration: 0.65, note: 'B5', instrument: 'bell', gain: 0.32 },
+  { beat: 213, duration: 0.24, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 213.25, duration: 0.24, note: 'B5', instrument: 'lead', gain: 0.34 },
+  { beat: 213.5, duration: 0.24, note: 'D#6', instrument: 'lead', gain: 0.36 },
+  { beat: 213.75, duration: 0.24, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 214, duration: 1.2, note: 'A6', instrument: 'lead', gain: 0.38 },
+  { beat: 214, duration: 1.2, note: 'D#6', instrument: 'bell', gain: 0.32 },
+
+  // 파이널 오버드라이브 드롭 2 (216~240박) - 최고조 오버드라이브 클라이맥스
+  { beat: 216, duration: 0.65, note: 'G#6', instrument: 'lead', gain: 0.38 },
+  { beat: 216, duration: 0.65, note: 'E6', instrument: 'bell', gain: 0.32 },
+  { beat: 217, duration: 0.24, note: 'A6', instrument: 'lead', gain: 0.36 },
+  { beat: 217.25, duration: 0.24, note: 'G#6', instrument: 'lead', gain: 0.36 },
+  { beat: 217.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.36 },
+  { beat: 218, duration: 0.45, note: 'C#6', instrument: 'lead', gain: 0.34 },
+  { beat: 218.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.36 },
+  { beat: 219, duration: 0.45, note: 'G#6', instrument: 'lead', gain: 0.36 },
+  { beat: 219.5, duration: 0.45, note: 'A6', instrument: 'lead', gain: 0.38 },
+  { beat: 220, duration: 0.65, note: 'F#6', instrument: 'lead', gain: 0.38 },
+  { beat: 220, duration: 0.65, note: 'D#6', instrument: 'bell', gain: 0.32 },
+  { beat: 221, duration: 0.45, note: 'D#6', instrument: 'lead', gain: 0.34 },
+  { beat: 221.5, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 222, duration: 0.24, note: 'B5', instrument: 'bell', gain: 0.34 },
+  { beat: 222.25, duration: 0.24, note: 'D#6', instrument: 'bell', gain: 0.36 },
+  { beat: 222.5, duration: 0.24, note: 'F#6', instrument: 'bell', gain: 0.36 },
+  { beat: 222.75, duration: 0.24, note: 'G#6', instrument: 'bell', gain: 0.38 },
+  { beat: 223, duration: 0.9, note: 'F#6', instrument: 'lead', gain: 0.38 },
+
+  { beat: 224, duration: 0.65, note: 'D#6', instrument: 'lead', gain: 0.38 },
+  { beat: 224, duration: 0.65, note: 'B5', instrument: 'bell', gain: 0.32 },
+  { beat: 225, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.36 },
+  { beat: 225.5, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 226, duration: 0.45, note: 'G#6', instrument: 'lead', gain: 0.38 },
+  { beat: 226.5, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 227, duration: 0.9, note: 'D#6', instrument: 'lead', gain: 0.36 },
+  { beat: 228, duration: 0.65, note: 'E6', instrument: 'lead', gain: 0.38 },
+  { beat: 228, duration: 0.65, note: 'G#5', instrument: 'bell', gain: 0.32 },
+  { beat: 229, duration: 0.45, note: 'C#6', instrument: 'lead', gain: 0.34 },
+  { beat: 229.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.36 },
+  { beat: 230, duration: 0.24, note: 'G#6', instrument: 'lead', gain: 0.36 },
+  { beat: 230.25, duration: 0.24, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 230.5, duration: 0.24, note: 'E6', instrument: 'lead', gain: 0.36 },
+  { beat: 230.75, duration: 0.24, note: 'C#6', instrument: 'lead', gain: 0.36 },
+  { beat: 231, duration: 0.9, note: 'G#6', instrument: 'lead', gain: 0.38 },
+
+  { beat: 232, duration: 0.65, note: 'A6', instrument: 'lead', gain: 0.38 },
+  { beat: 232, duration: 0.65, note: 'C#6', instrument: 'bell', gain: 0.32 },
+  { beat: 233, duration: 0.24, note: 'G#6', instrument: 'lead', gain: 0.36 },
+  { beat: 233.25, duration: 0.24, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 233.5, duration: 0.24, note: 'E6', instrument: 'lead', gain: 0.36 },
+  { beat: 233.75, duration: 0.24, note: 'C#6', instrument: 'lead', gain: 0.36 },
+  { beat: 234, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 234.5, duration: 0.45, note: 'C#6', instrument: 'lead', gain: 0.36 },
+  { beat: 235, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.36 },
+  { beat: 235.5, duration: 0.45, note: 'F#6', instrument: 'lead', gain: 0.38 },
+  { beat: 236, duration: 0.65, note: 'F#6', instrument: 'lead', gain: 0.38 },
+  { beat: 236, duration: 0.65, note: 'B5', instrument: 'bell', gain: 0.32 },
+  { beat: 237, duration: 0.45, note: 'D#6', instrument: 'lead', gain: 0.36 },
+  { beat: 237.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.36 },
+  { beat: 238, duration: 0.24, note: 'F#6', instrument: 'bell', gain: 0.36 },
+  { beat: 238.25, duration: 0.24, note: 'G#6', instrument: 'bell', gain: 0.36 },
+  { beat: 238.5, duration: 0.24, note: 'A6', instrument: 'bell', gain: 0.38 },
+  { beat: 238.75, duration: 0.24, note: 'B6', instrument: 'bell', gain: 0.38 },
+  { beat: 239, duration: 0.9, note: 'A6', instrument: 'lead', gain: 0.38 },
+
+  // 화려한 피날레 및 엔딩 (240~251박)
+  { beat: 240, duration: 0.65, note: 'E6', instrument: 'lead', gain: 0.38 },
+  { beat: 240, duration: 0.65, note: 'A5', instrument: 'bell', gain: 0.32 },
+  { beat: 241, duration: 0.45, note: 'C#6', instrument: 'lead', gain: 0.36 },
+  { beat: 241.5, duration: 0.45, note: 'E6', instrument: 'lead', gain: 0.36 },
+  { beat: 242, duration: 1.5, note: 'G#6', instrument: 'lead', gain: 0.38 },
+  { beat: 244, duration: 0.45, note: 'F#6', instrument: 'bell', gain: 0.36 },
+  { beat: 244.5, duration: 0.45, note: 'D#6', instrument: 'bell', gain: 0.36 },
+  { beat: 245, duration: 0.45, note: 'B5', instrument: 'bell', gain: 0.36 },
+  { beat: 245.5, duration: 0.45, note: 'D#6', instrument: 'bell', gain: 0.36 },
+  { beat: 246, duration: 0.24, note: 'F#6', instrument: 'lead', gain: 0.36 },
+  { beat: 246.25, duration: 0.24, note: 'G#6', instrument: 'lead', gain: 0.38 },
+  { beat: 246.5, duration: 0.45, note: 'B6', instrument: 'lead', gain: 0.38 },
+  { beat: 247, duration: 0.9, note: 'G#6', instrument: 'bell', gain: 0.38 },
+  { beat: 248, duration: 3.5, note: 'E6', instrument: 'lead', gain: 0.4 },
+  { beat: 248, duration: 3.5, note: 'G#5', instrument: 'bell', gain: 0.34 },
   // 엔딩 여운 장식음 (반주용)
-  { beat: 129, duration: 2.5, note: 'B5', instrument: 'bell', gain: 0.22 },
-  { beat: 129.5, duration: 2.0, note: 'E5', instrument: 'bell', gain: 0.2 },
+  { beat: 249, duration: 2.5, note: 'B5', instrument: 'bell', gain: 0.22 },
+  { beat: 249.5, duration: 2.0, note: 'E5', instrument: 'bell', gain: 0.2 },
+  { beat: 250.5, duration: 1.5, note: 'G#6', instrument: 'bell', gain: 0.18 },
 ];
 
 // 반주(포온더플로어 킥, EDM 서브/옥타브 베이스, 슈퍼소우 코드, 스네어 롤, 하이햇, 임팩트) 자동 생성
@@ -367,27 +648,86 @@ function buildSynthEvents(usedMelodyIndices) {
     const chord = CHORDS[item.chord];
     const section = item.section;
     const isIntro = section === 'intro';
-    const isVerse = section === 'verse';
-    const isBuildup = section === 'buildup';
-    const isDrop1 = section === 'drop1';
-    const isDrop2 = section === 'drop2';
+    const isVerse = section === 'verse' || section === 'verse2';
+    const isVerse2 = section === 'verse2';
+    const isBuildup1 = section === 'buildup';
+    const isBuildup2 = section === 'buildup2';
+    const isBuildup = isBuildup1 || isBuildup2;
+    const isBreakdown = section === 'breakdown';
+    const isDrop1 = section === 'drop1' || section === 'finalDrop1';
+    const isDrop2 = section === 'drop2' || section === 'finalDrop2';
+    const isFinalDrop = section === 'finalDrop1' || section === 'finalDrop2';
     const isDrop = isDrop1 || isDrop2;
     const isFinale = section === 'finale';
     const isEnding = section === 'ending';
 
     // 엔딩 마디: 웅장한 코드 여운 + 임팩트
     if (isEnding) {
-      events.push({ beat: startBeat, duration: 0.5, note: null, instrument: 'drum', gain: 0.55 });
-      events.push({ beat: startBeat, duration: 0.25, note: null, instrument: 'kick', gain: 0.55 });
+      events.push({ beat: startBeat, duration: 0.5, note: null, instrument: 'drum', gain: 0.56 });
+      events.push({ beat: startBeat, duration: 0.25, note: null, instrument: 'kick', gain: 0.56 });
       events.push({ beat: startBeat, duration: 3.8, note: chord.bass, instrument: 'bass', gain: 0.38 });
       for (const padNote of chord.pad) {
-        events.push({ beat: startBeat, duration: 3.8, note: padNote, instrument: 'strings', gain: 0.14 });
-        events.push({ beat: startBeat, duration: 3.5, note: padNote, instrument: 'epiano', gain: 0.1 });
+        events.push({ beat: startBeat, duration: 3.8, note: padNote, instrument: 'strings', gain: 0.15 });
+        events.push({ beat: startBeat, duration: 3.5, note: padNote, instrument: 'epiano', gain: 0.11 });
       }
       continue;
     }
 
-    // 1. 코드 패드 (인트로/벌스는 epiano, 드롭/빌드업/피날레는 strings 슈퍼소우 펌핑)
+    // 브레이크다운 간주 (마디 30~37): 몽환적인 일렉 피아노 + 따뜻한 스트링 + 부드러운 서브 베이스
+    if (isBreakdown) {
+      if (item.bar === 30) {
+        events.push({ beat: startBeat, duration: 0.5, note: null, instrument: 'drum', gain: 0.44 });
+      }
+      // 일렉 피아노 몽환 패드 & 스트링 스웰
+      for (const padNote of chord.pad) {
+        events.push({
+          beat: startBeat,
+          duration: 3.8,
+          note: padNote,
+          instrument: 'epiano',
+          gain: 0.11,
+        });
+        events.push({
+          beat: startBeat,
+          duration: 3.8,
+          note: padNote,
+          instrument: 'strings',
+          gain: item.bar >= 34 ? 0.11 : 0.08,
+        });
+      }
+      // 부드러운 롱 서브 베이스
+      events.push({
+        beat: startBeat,
+        duration: 3.6,
+        note: chord.bass,
+        instrument: 'bass',
+        gain: item.bar >= 34 ? 0.28 : 0.22,
+      });
+      // 후반부(마디 34~37)는 서서히 리듬이 살아나는 소프트 킥 & 여린 하이햇
+      if (item.bar >= 34) {
+        for (let beatOffset = 0; beatOffset < 4; beatOffset += 1) {
+          events.push({
+            beat: startBeat + beatOffset,
+            duration: 0.18,
+            note: null,
+            instrument: 'kick',
+            gain: 0.36 + (item.bar - 34) * 0.03,
+          });
+        }
+        for (let offset = 0.5; offset < 4; offset += 1) {
+          events.push({
+            beat: startBeat + offset,
+            duration: 0.06,
+            note: null,
+            instrument: 'hat',
+            gain: 0.1,
+          });
+        }
+      }
+      continue;
+    }
+
+    // 1. 코드 패드 (인트로/벌스는 epiano, 2절은 epiano+strings 레이어, 드롭/빌드업/피날레는 strings 슈퍼소우 펌핑)
     if (isIntro || isVerse) {
       for (const padNote of chord.pad) {
         events.push({
@@ -406,15 +746,32 @@ function buildSynthEvents(usedMelodyIndices) {
             gain: 0.1,
           });
         }
+        if (isVerse2) {
+          events.push({
+            beat: startBeat + 0.5,
+            duration: 1.4,
+            note: padNote,
+            instrument: 'strings',
+            gain: 0.09,
+          });
+          events.push({
+            beat: startBeat + 2.5,
+            duration: 1.4,
+            note: padNote,
+            instrument: 'strings',
+            gain: 0.09,
+          });
+        }
       }
     } else if (isBuildup) {
-      // 빌드업: 점점 커지는 스트링 코드 + 8분 리듬 플럭
-      const buildupLevel = item.bar - 12;
-      const padGain = 0.09 + buildupLevel * 0.02;
+      // 빌드업: 점점 커지는 스트링 코드
+      const buildupLevel = isBuildup2 ? (item.bar - 44) : (item.bar - 12);
+      const isLastBuildupBar = item.bar === 15 || item.bar === 47;
+      const padGain = (isBuildup2 ? 0.11 : 0.09) + buildupLevel * 0.022;
       for (const padNote of chord.pad) {
         events.push({
           beat: startBeat,
-          duration: item.bar === 15 ? 2.5 : 3.8,
+          duration: isLastBuildupBar ? 2.5 : 3.8,
           note: padNote,
           instrument: 'strings',
           gain: padGain,
@@ -423,6 +780,7 @@ function buildSynthEvents(usedMelodyIndices) {
     } else if (isDrop || isFinale) {
       // 드롭 & 피날레: 퓨처 베이스 사이드체인 감각의 펌핑 슈퍼소우 코드
       const stabOffsets = isDrop2 ? [0.5, 1.5, 2.5, 3.5] : [0.5, 2.0, 3.0];
+      const baseGain = isDrop2 ? (isFinalDrop ? 0.15 : 0.14) : (isFinalDrop ? 0.13 : 0.12);
       for (const offset of stabOffsets) {
         for (const padNote of chord.pad) {
           events.push({
@@ -430,7 +788,7 @@ function buildSynthEvents(usedMelodyIndices) {
             duration: isDrop2 ? 0.85 : 1.1,
             note: padNote,
             instrument: 'strings',
-            gain: isDrop2 ? 0.14 : 0.12,
+            gain: baseGain,
           });
         }
       }
@@ -448,18 +806,18 @@ function buildSynthEvents(usedMelodyIndices) {
           duration: 0.4,
           note: isHigh ? chord.bassHigh : chord.bass,
           instrument: 'bass',
-          gain: isHigh ? 0.24 : 0.32,
+          gain: isHigh ? (isVerse2 ? 0.27 : 0.24) : (isVerse2 ? 0.35 : 0.32),
         });
       }
     } else if (isBuildup) {
-      const limit = item.bar === 15 ? 2.5 : 4;
+      const limit = (item.bar === 15 || item.bar === 47) ? 2.5 : 4;
       for (let offset = 0; offset < limit; offset += 0.5) {
         events.push({
           beat: startBeat + offset,
           duration: 0.35,
           note: chord.bass,
           instrument: 'bass',
-          gain: 0.3,
+          gain: isBuildup2 ? 0.33 : 0.3,
         });
       }
     } else if (isDrop || isFinale) {
@@ -471,15 +829,18 @@ function buildSynthEvents(usedMelodyIndices) {
           duration: 0.42,
           note: isOffbeat ? chord.bassHigh : chord.bass,
           instrument: 'bass',
-          gain: isOffbeat ? 0.3 : 0.38,
+          gain: isOffbeat ? (isFinalDrop ? 0.32 : 0.3) : (isFinalDrop ? 0.4 : 0.38),
         });
       }
     }
 
     // 3. 드럼 & 퍼커션
-    // 드롭/피날레 진입 임팩트
-    if (item.bar === 16 || item.bar === 24 || item.bar === 30) {
-      events.push({ beat: startBeat, duration: 0.45, note: null, instrument: 'drum', gain: 0.52 });
+    // 드롭/2절/피날레 진입 임팩트
+    if (
+      item.bar === 16 || item.bar === 24 || item.bar === 38
+      || item.bar === 48 || item.bar === 54 || item.bar === 60
+    ) {
+      events.push({ beat: startBeat, duration: 0.45, note: null, instrument: 'drum', gain: 0.54 });
     }
 
     if (isIntro) {
@@ -501,8 +862,8 @@ function buildSynthEvents(usedMelodyIndices) {
       continue;
     }
 
-    if (isBuildup) {
-      // 심장 뛰는 EDM 스네어 빌드업 롤
+    if (isBuildup1) {
+      // 1차 빌드업: 심장 뛰는 EDM 스네어 빌드업 롤
       if (item.bar === 12) {
         for (let beatOffset = 0; beatOffset < 4; beatOffset += 1) {
           events.push({ beat: startBeat + beatOffset, duration: 0.18, note: null, instrument: 'kick', gain: 0.48 });
@@ -544,6 +905,60 @@ function buildSynthEvents(usedMelodyIndices) {
       continue;
     }
 
+    if (isBuildup2) {
+      // 2차 빌드업: 16분 스네어 폭풍!
+      if (item.bar === 44) {
+        for (let beatOffset = 0; beatOffset < 4; beatOffset += 1) {
+          events.push({ beat: startBeat + beatOffset, duration: 0.18, note: null, instrument: 'kick', gain: 0.52 });
+        }
+        for (let offset = 0; offset < 4; offset += 0.5) {
+          events.push({
+            beat: startBeat + offset,
+            duration: 0.14,
+            note: null,
+            instrument: 'snare',
+            gain: 0.24 + offset * 0.02,
+          });
+        }
+      } else if (item.bar === 45) {
+        for (let beatOffset = 0; beatOffset < 4; beatOffset += 1) {
+          events.push({ beat: startBeat + beatOffset, duration: 0.18, note: null, instrument: 'kick', gain: 0.54 });
+        }
+        for (let offset = 0; offset < 4; offset += 0.25) {
+          events.push({
+            beat: startBeat + offset,
+            duration: 0.1,
+            note: null,
+            instrument: 'snare',
+            gain: 0.22 + offset * 0.025,
+          });
+        }
+      } else if (item.bar === 46) {
+        for (let offset = 0; offset < 4; offset += 0.25) {
+          events.push({
+            beat: startBeat + offset,
+            duration: 0.1,
+            note: null,
+            instrument: 'snare',
+            gain: 0.28 + offset * 0.03,
+          });
+        }
+      } else if (item.bar === 47) {
+        // 47마디 전반 16분 스네어 폭풍 + 190박 강렬한 브레이크 임팩트
+        for (let offset = 0; offset < 2; offset += 0.25) {
+          events.push({
+            beat: startBeat + offset,
+            duration: 0.1,
+            note: null,
+            instrument: 'snare',
+            gain: 0.34 + offset * 0.04,
+          });
+        }
+        events.push({ beat: startBeat + 2, duration: 0.45, note: null, instrument: 'drum', gain: 0.54 });
+      }
+      continue;
+    }
+
     // 벌스 / 드롭 / 피날레 공통 포온더플로어 4비트 킥
     for (let beatOffset = 0; beatOffset < 4; beatOffset += 1) {
       events.push({
@@ -551,21 +966,36 @@ function buildSynthEvents(usedMelodyIndices) {
         duration: 0.2,
         note: null,
         instrument: 'kick',
-        gain: isDrop ? 0.58 : 0.5,
+        gain: isFinalDrop ? 0.6 : (isDrop ? 0.58 : (isVerse2 ? 0.54 : 0.5)),
       });
     }
 
     // 펀치 스네어 (2박, 4박)
-    events.push({ beat: startBeat + 1, duration: 0.18, note: null, instrument: 'snare', gain: isDrop ? 0.36 : 0.28 });
-    events.push({ beat: startBeat + 3, duration: 0.18, note: null, instrument: 'snare', gain: isDrop ? 0.38 : 0.3 });
+    events.push({
+      beat: startBeat + 1,
+      duration: 0.18,
+      note: null,
+      instrument: 'snare',
+      gain: isDrop ? 0.38 : (isVerse2 ? 0.32 : 0.28),
+    });
+    events.push({
+      beat: startBeat + 3,
+      duration: 0.18,
+      note: null,
+      instrument: 'snare',
+      gain: isDrop ? 0.4 : (isVerse2 ? 0.34 : 0.3),
+    });
 
-    // 드롭 마디 끝 필인 스네어
-    if (isDrop && (item.bar === 19 || item.bar === 23 || item.bar === 27 || item.bar === 29)) {
-      events.push({ beat: startBeat + 3.5, duration: 0.14, note: null, instrument: 'snare', gain: 0.32 });
-      events.push({ beat: startBeat + 3.75, duration: 0.12, note: null, instrument: 'snare', gain: 0.34 });
+    // 드롭/2절 마디 끝 필인 스네어
+    if (
+      item.bar === 19 || item.bar === 23 || item.bar === 27 || item.bar === 29
+      || item.bar === 43 || item.bar === 51 || item.bar === 53 || item.bar === 57 || item.bar === 59
+    ) {
+      events.push({ beat: startBeat + 3.5, duration: 0.14, note: null, instrument: 'snare', gain: 0.34 });
+      events.push({ beat: startBeat + 3.75, duration: 0.12, note: null, instrument: 'snare', gain: 0.36 });
     }
 
-    // 빠른 하이햇 (드롭2는 16분음표, 그 외는 8분음표)
+    // 빠른 하이햇 (드롭2·파이널드롭2는 16분음표, 그 외는 8분음표)
     const hatStep = isDrop2 ? 0.25 : 0.5;
     for (let offset = 0; offset < 4; offset += hatStep) {
       const isOffbeat = Math.abs((offset % 1) - 0.5) < 0.01;
@@ -583,7 +1013,7 @@ function buildSynthEvents(usedMelodyIndices) {
   return events;
 }
 
-// 4키 어려움 Lv.6 채보 (총 191개 노트, 16회 동시타, 고속 8분 스트림, 16분 포인트 트릴/계단, 롱노트+연타 조합)
+// 4키 어려움 Lv.6 풀버전 채보 (고속 8분 스트림, 16분 포인트 트릴/계단, 시원한 동시타 드롭, 브레이크다운 롱노트)
 const NOTES = [
   // 인트로 워밍업 (4~16박)
   { beat: 4, lane: 0 },
@@ -643,7 +1073,7 @@ const NOTES = [
   { beat: 45, lane: 0 },
   { beat: 46, lane: 2, length: 1.5 },
 
-  // 빌드업 (48~64박) - 4분·8분 교차 → 16분 상승 계단 → 브레이크 동시타
+  // 1차 빌드업 (48~64박) - 4분·8분 교차 → 16분 상승 계단 → 브레이크 동시타
   { beat: 48, lane: 1 },
   { beat: 49, lane: 2 },
   { beat: 49.5, lane: 3 },
@@ -670,7 +1100,7 @@ const NOTES = [
   { beat: 62, lane: 0, length: 1.0 },
   { beat: 62, lane: 3, length: 1.0 },
 
-  // 드롭 1 (64~96박) - 동시타 드롭 + 고속 8분 스트림 + 16분 포인트 트릴 + 롱노트 조합
+  // 드롭 1 (64~96박) - 동시타 드롭 + 고속 8분 스트림 + 16분 포인트 트릴
   { beat: 64, lane: 0 },
   { beat: 64, lane: 3 },
   { beat: 64.75, lane: 2 },
@@ -731,7 +1161,7 @@ const NOTES = [
   { beat: 94, lane: 0, length: 1.2 },
   { beat: 94, lane: 3, length: 1.2 },
 
-  // 드롭 2 하이퍼 클라이맥스 (96~120박) - 16분 계단/트릴 + 시원한 동시타 + 롱노트 연타
+  // 드롭 2 하이퍼 클라이맥스 (96~120박) - 16분 계단/트릴 + 시원한 동시타
   { beat: 96, lane: 0 },
   { beat: 96, lane: 3 },
   { beat: 97, lane: 2 },
@@ -780,19 +1210,224 @@ const NOTES = [
   { beat: 118.75, lane: 0 },
   { beat: 119, lane: 2 },
 
-  // 피날레 및 엔딩 (120~130.5박)
-  { beat: 120, lane: 0 },
-  { beat: 120, lane: 3 },
-  { beat: 121, lane: 1 },
-  { beat: 122, lane: 3, length: 1.5 },
-  { beat: 124, lane: 2 },
-  { beat: 124.5, lane: 1 },
-  { beat: 125, lane: 0 },
+  // 몽환적인 퓨처 베이스 브레이크다운 간주 (120~152박) - 서정적 롱노트 + 영롱한 아르페지오
+  { beat: 120, lane: 3, length: 1.5 },
+  { beat: 122, lane: 1 },
+  { beat: 123, lane: 2 },
+  { beat: 124, lane: 0, length: 1.5 },
   { beat: 126, lane: 1 },
   { beat: 126.5, lane: 2 },
   { beat: 127, lane: 3 },
-  { beat: 128, lane: 0, length: 2.5 },
-  { beat: 128, lane: 3, length: 2.5 },
+
+  { beat: 128, lane: 2, length: 1.5 },
+  { beat: 130, lane: 1 },
+  { beat: 131, lane: 0 },
+  { beat: 132, lane: 1, length: 1.5 },
+  { beat: 134, lane: 2 },
+  { beat: 134.5, lane: 3 },
+  { beat: 135, lane: 2 },
+
+  { beat: 136, lane: 0 },
+  { beat: 137, lane: 3 },
+  { beat: 138, lane: 2 },
+  { beat: 139, lane: 0 },
+  { beat: 140, lane: 2 },
+  { beat: 141, lane: 0 },
+  { beat: 142, lane: 1, length: 1.5 },
+  { beat: 144, lane: 0 },
+  { beat: 145, lane: 2 },
+  { beat: 146, lane: 3, length: 1.5 },
+  { beat: 148, lane: 2 },
+  { beat: 149, lane: 0 },
+  { beat: 150, lane: 1, length: 1.5 },
+  { beat: 150, lane: 2, length: 1.5 },
+
+  // 2절 에너지 변주 (152~176박) - 날카로운 리드 스트림 + 16분 포인트
+  { beat: 152, lane: 0 },
+  { beat: 152, lane: 3 },
+  { beat: 153, lane: 1 },
+  { beat: 154, lane: 3 },
+  { beat: 155, lane: 1 },
+  { beat: 156, lane: 2 },
+  { beat: 157, lane: 1 },
+  { beat: 158, lane: 2, length: 1.5 },
+
+  { beat: 160, lane: 1 },
+  { beat: 160, lane: 3 },
+  { beat: 161, lane: 0 },
+  { beat: 161.25, lane: 1 },
+  { beat: 161.5, lane: 2 },
+  { beat: 162, lane: 3 },
+  { beat: 162.5, lane: 2 },
+  { beat: 163, lane: 0 },
+  { beat: 164, lane: 1 },
+  { beat: 165, lane: 3 },
+  { beat: 166, lane: 0 },
+  { beat: 166.25, lane: 1 },
+  { beat: 166.5, lane: 2 },
+  { beat: 166.75, lane: 3 },
+  { beat: 167, lane: 2 },
+
+  { beat: 168, lane: 0 },
+  { beat: 168, lane: 2 },
+  { beat: 169, lane: 1 },
+  { beat: 169.5, lane: 3 },
+  { beat: 170, lane: 2 },
+  { beat: 170.5, lane: 1 },
+  { beat: 171, lane: 0 },
+  { beat: 172, lane: 1 },
+  { beat: 172.5, lane: 2 },
+  { beat: 173, lane: 3 },
+  { beat: 174, lane: 0, length: 1.5 },
+  { beat: 174, lane: 3, length: 1.5 },
+
+  // 2차 빌드업 - 16분 스네어 폭풍 (176~192박)
+  { beat: 176, lane: 1 },
+  { beat: 177, lane: 3 },
+  { beat: 178, lane: 2 },
+  { beat: 179, lane: 0 },
+
+  { beat: 180, lane: 0 },
+  { beat: 180.25, lane: 1 },
+  { beat: 180.5, lane: 2 },
+  { beat: 180.75, lane: 3 },
+  { beat: 181, lane: 2 },
+  { beat: 182, lane: 1 },
+  { beat: 183, lane: 3 },
+
+  { beat: 184, lane: 0 },
+  { beat: 184.25, lane: 1 },
+  { beat: 184.5, lane: 2 },
+  { beat: 184.75, lane: 3 },
+  { beat: 185, lane: 2 },
+  { beat: 186, lane: 3 },
+  { beat: 186.25, lane: 2 },
+  { beat: 186.5, lane: 1 },
+  { beat: 186.75, lane: 0 },
+  { beat: 187, lane: 1 },
+
+  { beat: 188, lane: 0 },
+  { beat: 188.25, lane: 1 },
+  { beat: 188.5, lane: 2 },
+  { beat: 188.75, lane: 3 },
+  { beat: 189, lane: 2 },
+  { beat: 190, lane: 0, length: 1.0 },
+  { beat: 190, lane: 3, length: 1.0 },
+
+  // 파이널 오버드라이브 드롭 1 (192~216박) - 초대형 동시타 드롭 + 고속 8분 스트림 + 16분 포인트
+  { beat: 192, lane: 0 },
+  { beat: 192, lane: 3 },
+  { beat: 192.75, lane: 2 },
+  { beat: 193, lane: 3 },
+  { beat: 193.5, lane: 2 },
+  { beat: 194, lane: 1 },
+  { beat: 195, lane: 2 },
+  { beat: 196, lane: 1 },
+  { beat: 196, lane: 3 },
+  { beat: 197, lane: 0 },
+  { beat: 197.25, lane: 1 },
+  { beat: 197.5, lane: 2 },
+  { beat: 198, lane: 3 },
+  { beat: 199, lane: 1 },
+
+  { beat: 200, lane: 0 },
+  { beat: 200, lane: 2 },
+  { beat: 200.75, lane: 1 },
+  { beat: 201, lane: 3 },
+  { beat: 201.5, lane: 2 },
+  { beat: 202, lane: 0 },
+  { beat: 203, lane: 3 },
+  { beat: 204, lane: 1 },
+  { beat: 204, lane: 3 },
+  { beat: 205, lane: 2 },
+  { beat: 206, lane: 0 },
+  { beat: 206.25, lane: 1 },
+  { beat: 206.5, lane: 2 },
+  { beat: 206.75, lane: 3 },
+  { beat: 207, lane: 2 },
+
+  { beat: 208, lane: 0 },
+  { beat: 208, lane: 3 },
+  { beat: 209, lane: 2 },
+  { beat: 209.5, lane: 1 },
+  { beat: 210, lane: 0 },
+  { beat: 211, lane: 3 },
+  { beat: 212, lane: 1 },
+  { beat: 212, lane: 2 },
+  { beat: 213, lane: 0 },
+  { beat: 213.25, lane: 1 },
+  { beat: 213.5, lane: 2 },
+  { beat: 213.75, lane: 3 },
+  { beat: 214, lane: 0, length: 1.2 },
+  { beat: 214, lane: 3, length: 1.2 },
+
+  // 파이널 오버드라이브 드롭 2 (216~240박) - 최고조 오버드라이브 16분 계단/트릴 + 동시타 폭발
+  { beat: 216, lane: 0 },
+  { beat: 216, lane: 3 },
+  { beat: 217, lane: 2 },
+  { beat: 217.25, lane: 1 },
+  { beat: 217.5, lane: 0 },
+  { beat: 218, lane: 1 },
+  { beat: 218.5, lane: 2 },
+  { beat: 219, lane: 3 },
+  { beat: 220, lane: 0 },
+  { beat: 220, lane: 2 },
+  { beat: 221, lane: 3 },
+  { beat: 222, lane: 0 },
+  { beat: 222.25, lane: 1 },
+  { beat: 222.5, lane: 2 },
+  { beat: 222.75, lane: 3 },
+  { beat: 223, lane: 2 },
+
+  { beat: 224, lane: 1 },
+  { beat: 224, lane: 3 },
+  { beat: 225, lane: 2 },
+  { beat: 225.5, lane: 3 },
+  { beat: 226, lane: 1 },
+  { beat: 227, lane: 2 },
+  { beat: 228, lane: 0 },
+  { beat: 228, lane: 3 },
+  { beat: 229, lane: 1 },
+  { beat: 229.5, lane: 2 },
+  { beat: 230, lane: 3 },
+  { beat: 230.25, lane: 2 },
+  { beat: 230.5, lane: 1 },
+  { beat: 230.75, lane: 0 },
+  { beat: 231, lane: 2 },
+
+  { beat: 232, lane: 0 },
+  { beat: 232, lane: 3 },
+  { beat: 233, lane: 3 },
+  { beat: 233.25, lane: 2 },
+  { beat: 233.5, lane: 1 },
+  { beat: 233.75, lane: 0 },
+  { beat: 234, lane: 1 },
+  { beat: 235, lane: 2 },
+  { beat: 235.5, lane: 3 },
+  { beat: 236, lane: 0 },
+  { beat: 236, lane: 2 },
+  { beat: 237, lane: 1 },
+  { beat: 238, lane: 0 },
+  { beat: 238.25, lane: 1 },
+  { beat: 238.5, lane: 2 },
+  { beat: 238.75, lane: 3 },
+  { beat: 239, lane: 2 },
+
+  // 화려한 피날레 및 엔딩 (240~250.5박)
+  { beat: 240, lane: 0 },
+  { beat: 240, lane: 3 },
+  { beat: 241, lane: 1 },
+  { beat: 241.5, lane: 2 },
+  { beat: 242, lane: 3, length: 1.5 },
+  { beat: 244, lane: 2 },
+  { beat: 244.5, lane: 1 },
+  { beat: 245, lane: 0 },
+  { beat: 246, lane: 1 },
+  { beat: 246.25, lane: 2 },
+  { beat: 246.5, lane: 3 },
+  { beat: 247, lane: 2 },
+  { beat: 248, lane: 0, length: 2.5 },
+  { beat: 248, lane: 3, length: 2.5 },
 ];
 
 // 동시타 보조 화음 음정을 해당 마디 코드에서 선택

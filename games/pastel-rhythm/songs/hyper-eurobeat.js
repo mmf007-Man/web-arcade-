@@ -1,7 +1,7 @@
-// 하이퍼 유로비트 - 초고속 156 BPM 유로비트/하이퍼 댄스 오리지널 곡 및 4키 채보
+// 하이퍼 유로비트 - 초고속 156 BPM 유로비트/하이퍼 댄스 오리지널 풀버전 곡 및 4키 채보
 
 const BPM = 156;
-const DURATION_SEC = 53;
+const DURATION_SEC = 103;
 const KEY_INSTRUMENT = 'lead';
 
 // 코드 진행별 구성음 정의 (D 마이너 유로비트 진행)
@@ -50,7 +50,7 @@ const CHORDS = {
   },
 };
 
-// 마디별 코드 진행 (총 33마디 = 132박, 약 50.8초 + 여운)
+// 마디별 코드 진행 (총 66마디 = 264박, 약 101.5초 + 엔딩 여운)
 const PROGRESSION = [
   // 인트로 오프닝 (마디 0~1, 0~8박)
   { bar: 0, chord: 'Dm', section: 'introOpen' },
@@ -58,22 +58,22 @@ const PROGRESSION = [
   // 인트로 신스 리프 (마디 2~3, 8~16박)
   { bar: 2, chord: 'Bb', section: 'introRiff' },
   { bar: 3, chord: 'A7', section: 'introRiff' },
-  // A 파트 1 (마디 4~7, 16~32박)
+  // 1절 A 파트 1 (마디 4~7, 16~32박)
   { bar: 4, chord: 'Dm', section: 'verseA' },
   { bar: 5, chord: 'Bb', section: 'verseA' },
   { bar: 6, chord: 'C', section: 'verseA' },
   { bar: 7, chord: 'Am', section: 'verseA' },
-  // A 파트 2 (마디 8~11, 32~48박)
+  // 1절 A 파트 2 (마디 8~11, 32~48박)
   { bar: 8, chord: 'Dm', section: 'verseB' },
   { bar: 9, chord: 'Bb', section: 'verseB' },
   { bar: 10, chord: 'C', section: 'verseB' },
   { bar: 11, chord: 'A7', section: 'verseB' },
-  // 프리코러스 빌드업 (마디 12~15, 48~64박)
+  // 1차 프리코러스 빌드업 (마디 12~15, 48~64박)
   { bar: 12, chord: 'Bb', section: 'pre' },
   { bar: 13, chord: 'C', section: 'pre' },
   { bar: 14, chord: 'Dm', section: 'pre' },
   { bar: 15, chord: 'A7', section: 'preBuild' },
-  // 코러스 1 (마디 16~23, 64~96박)
+  // 1차 코러스 1 (마디 16~23, 64~96박)
   { bar: 16, chord: 'Dm', section: 'chorus1' },
   { bar: 17, chord: 'Bb', section: 'chorus1' },
   { bar: 18, chord: 'C', section: 'chorus1' },
@@ -82,22 +82,61 @@ const PROGRESSION = [
   { bar: 21, chord: 'Dm', section: 'chorus1' },
   { bar: 22, chord: 'Bb', section: 'chorus1' },
   { bar: 23, chord: 'A7', section: 'chorus1' },
-  // 코러스 2 클라이맥스 (마디 24~27, 96~112박)
+  // 1차 코러스 2 클라이맥스 (마디 24~27, 96~112박)
   { bar: 24, chord: 'Bb', section: 'chorus2' },
   { bar: 25, chord: 'C', section: 'chorus2' },
   { bar: 26, chord: 'Am', section: 'chorus2' },
   { bar: 27, chord: 'Dm', section: 'chorus2' },
-  // 하이퍼 드롭 리프 (마디 28~29, 112~120박)
-  { bar: 28, chord: 'Gm', section: 'drop' },
-  { bar: 29, chord: 'A7', section: 'drop' },
-  // 아웃트로 & 엔딩 (마디 30~32, 120~132박)
-  { bar: 30, chord: 'Bb', section: 'outro' },
-  { bar: 31, chord: 'C', section: 'outro' },
-  { bar: 32, chord: 'Dm', section: 'ending' },
+  // 유로비트 신스·베이스 브레이크 솔로 (마디 28~35, 112~144박)
+  { bar: 28, chord: 'Gm', section: 'breakBass' },
+  { bar: 29, chord: 'A7', section: 'breakBass' },
+  { bar: 30, chord: 'Dm', section: 'breakSynth' },
+  { bar: 31, chord: 'Bb', section: 'breakSynth' },
+  { bar: 32, chord: 'Gm', section: 'breakDrop' },
+  { bar: 33, chord: 'Dm', section: 'breakDrop' },
+  { bar: 34, chord: 'Bb', section: 'breakDrop' },
+  { bar: 35, chord: 'A7', section: 'breakFill' },
+  // 2절 고속 질주 변주 1 (마디 36~39, 144~160박)
+  { bar: 36, chord: 'Dm', section: 'verse2A' },
+  { bar: 37, chord: 'Bb', section: 'verse2A' },
+  { bar: 38, chord: 'C', section: 'verse2A' },
+  { bar: 39, chord: 'Am', section: 'verse2A' },
+  // 2절 고속 질주 변주 2 (마디 40~43, 160~176박)
+  { bar: 40, chord: 'Dm', section: 'verse2B' },
+  { bar: 41, chord: 'Bb', section: 'verse2B' },
+  { bar: 42, chord: 'C', section: 'verse2B' },
+  { bar: 43, chord: 'A7', section: 'verse2B' },
+  // 2차 빌드업 (마디 44~47, 176~192박)
+  { bar: 44, chord: 'Bb', section: 'pre2' },
+  { bar: 45, chord: 'C', section: 'pre2' },
+  { bar: 46, chord: 'Dm', section: 'pre2' },
+  { bar: 47, chord: 'A7', section: 'preBuild2' },
+  // 최고속 파이널 유로비트 코러스 1 (마디 48~55, 192~224박)
+  { bar: 48, chord: 'Dm', section: 'finalChorus1' },
+  { bar: 49, chord: 'Bb', section: 'finalChorus1' },
+  { bar: 50, chord: 'C', section: 'finalChorus1' },
+  { bar: 51, chord: 'F', section: 'finalChorus1' },
+  { bar: 52, chord: 'Gm', section: 'finalChorus1' },
+  { bar: 53, chord: 'Dm', section: 'finalChorus1' },
+  { bar: 54, chord: 'Bb', section: 'finalChorus1' },
+  { bar: 55, chord: 'A7', section: 'finalChorus1' },
+  // 최고속 파이널 유로비트 코러스 2 클라이맥스 (마디 56~59, 224~240박)
+  { bar: 56, chord: 'Bb', section: 'finalChorus2' },
+  { bar: 57, chord: 'C', section: 'finalChorus2' },
+  { bar: 58, chord: 'Am', section: 'finalChorus2' },
+  { bar: 59, chord: 'Dm', section: 'finalChorus2' },
+  // 파이널 하이퍼 드롭 리프 (마디 60~61, 240~248박)
+  { bar: 60, chord: 'Gm', section: 'drop' },
+  { bar: 61, chord: 'A7', section: 'drop' },
+  // 파이널 아웃트로 & 짜릿한 피니시 (마디 62~65, 248~264박)
+  { bar: 62, chord: 'Bb', section: 'outro' },
+  { bar: 63, chord: 'C', section: 'outro' },
+  { bar: 64, chord: 'Dm', section: 'outro' },
+  { bar: 65, chord: 'Dm', section: 'ending' },
 ];
 
 // 드롭 및 섹션 전환 임팩트 드럼 마디
-const IMPACT_BARS = new Set([0, 2, 4, 12, 16, 24, 28, 32]);
+const IMPACT_BARS = new Set([0, 2, 4, 12, 16, 24, 28, 30, 32, 36, 44, 48, 56, 60, 65]);
 
 // 유로비트 신스 브라스/리드 메인 멜로디 이벤트
 const MELODY_EVENTS = [
@@ -127,7 +166,7 @@ const MELODY_EVENTS = [
   { beat: 13.5, duration: 0.45, note: 'G5', instrument: 'lead', gain: 0.3 },
   { beat: 14, duration: 1.5, note: 'E5', instrument: 'lead', gain: 0.32 },
 
-  // A 파트 1 (16~32박)
+  // 1절 A 파트 1 (16~32박)
   { beat: 16, duration: 0.8, note: 'D5', instrument: 'lead', gain: 0.3 },
   { beat: 17, duration: 0.45, note: 'F5', instrument: 'lead', gain: 0.3 },
   { beat: 17.5, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.32 },
@@ -148,7 +187,7 @@ const MELODY_EVENTS = [
   { beat: 29, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.3 },
   { beat: 30, duration: 1.5, note: 'E5', instrument: 'lead', gain: 0.32 },
 
-  // A 파트 2 (32~48박)
+  // 1절 A 파트 2 (32~48박)
   { beat: 32, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.32 },
   { beat: 32, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.26 },
   { beat: 33, duration: 0.45, note: 'G5', instrument: 'lead', gain: 0.3 },
@@ -172,7 +211,7 @@ const MELODY_EVENTS = [
   { beat: 46, duration: 1.5, note: 'E5', instrument: 'lead', gain: 0.34 },
   { beat: 46, duration: 1.5, note: 'C#5', instrument: 'lead', gain: 0.28 },
 
-  // 프리코러스 빌드업 (48~64박)
+  // 1차 프리코러스 빌드업 (48~64박)
   { beat: 48, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.3 },
   { beat: 49, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.3 },
   { beat: 50, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.32 },
@@ -195,7 +234,7 @@ const MELODY_EVENTS = [
   { beat: 62, duration: 1.5, note: 'A5', instrument: 'lead', gain: 0.36 },
   { beat: 62, duration: 1.5, note: 'E5', instrument: 'lead', gain: 0.3 },
 
-  // 코러스 1 - 초고속 메인 후크 (64~96박)
+  // 1차 코러스 1 - 초고속 메인 후크 (64~96박)
   { beat: 64, duration: 0.8, note: 'D6', instrument: 'lead', gain: 0.36 },
   { beat: 64, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.3 },
   { beat: 65, duration: 0.45, note: 'C6', instrument: 'lead', gain: 0.32 },
@@ -245,7 +284,7 @@ const MELODY_EVENTS = [
   { beat: 94, duration: 1.5, note: 'A5', instrument: 'lead', gain: 0.36 },
   { beat: 94, duration: 1.5, note: 'C#6', instrument: 'lead', gain: 0.32 },
 
-  // 코러스 2 - 클라이맥스 질주 (96~112박)
+  // 1차 코러스 2 - 클라이맥스 질주 (96~112박)
   { beat: 96, duration: 0.8, note: 'D6', instrument: 'lead', gain: 0.38 },
   { beat: 96, duration: 0.8, note: 'Bb5', instrument: 'lead', gain: 0.32 },
   { beat: 97, duration: 0.45, note: 'C6', instrument: 'lead', gain: 0.34 },
@@ -270,25 +309,195 @@ const MELODY_EVENTS = [
   { beat: 109, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.34 },
   { beat: 110, duration: 1.5, note: 'D6', instrument: 'lead', gain: 0.38 },
 
-  // 하이퍼 드롭 리프 (112~120박)
-  { beat: 112, duration: 0.8, note: 'Bb5', instrument: 'lead', gain: 0.34 },
-  { beat: 113, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.32 },
-  { beat: 113.5, duration: 0.45, note: 'G5', instrument: 'lead', gain: 0.32 },
-  { beat: 114, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.32 },
-  { beat: 115, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.32 },
+  // 유로비트 베이스 브레이크 스탭 (112~120박)
+  { beat: 112, duration: 0.8, note: 'Bb5', instrument: 'lead', gain: 0.36 },
+  { beat: 112, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.3 },
+  { beat: 113, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 114, duration: 1.5, note: 'G5', instrument: 'lead', gain: 0.34 },
   { beat: 116, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.34 },
   { beat: 117, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.32 },
-  { beat: 118, duration: 1.5, note: 'E5', instrument: 'lead', gain: 0.34 },
+  { beat: 118, duration: 1.5, note: 'C#5', instrument: 'lead', gain: 0.34 },
 
-  // 아웃트로 & 엔딩 (120~132박)
-  { beat: 120, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.32 },
-  { beat: 121, duration: 0.8, note: 'Bb5', instrument: 'lead', gain: 0.32 },
-  { beat: 122, duration: 1.5, note: 'A5', instrument: 'lead', gain: 0.34 },
-  { beat: 124, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.32 },
-  { beat: 125, duration: 0.8, note: 'C6', instrument: 'lead', gain: 0.34 },
-  { beat: 126, duration: 1.5, note: 'E6', instrument: 'lead', gain: 0.36 },
-  { beat: 128, duration: 2.5, note: 'D6', instrument: 'lead', gain: 0.38 },
-  { beat: 128, duration: 2.5, note: 'D5', instrument: 'lead', gain: 0.32 },
+  // 아드레날린 폭발 신스 솔로 (120~128박)
+  { beat: 120, duration: 0.45, note: 'D5', instrument: 'lead', gain: 0.34 },
+  { beat: 120.5, duration: 0.45, note: 'F5', instrument: 'lead', gain: 0.34 },
+  { beat: 121, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 121.5, duration: 0.45, note: 'D6', instrument: 'lead', gain: 0.38 },
+  { beat: 122, duration: 0.45, note: 'C6', instrument: 'lead', gain: 0.36 },
+  { beat: 122.5, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 123, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.34 },
+  { beat: 124, duration: 0.45, note: 'Bb5', instrument: 'lead', gain: 0.36 },
+  { beat: 124.5, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 125, duration: 0.45, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 125.5, duration: 0.45, note: 'F5', instrument: 'lead', gain: 0.32 },
+  { beat: 126, duration: 1.5, note: 'D5', instrument: 'lead', gain: 0.34 },
+
+  // 브레이크 드롭 리프 (128~144박)
+  { beat: 128, duration: 0.8, note: 'Bb5', instrument: 'lead', gain: 0.36 },
+  { beat: 128, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.3 },
+  { beat: 129, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 130, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 131, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.32 },
+  { beat: 132, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 133, duration: 0.45, note: 'F5', instrument: 'lead', gain: 0.32 },
+  { beat: 133.5, duration: 0.45, note: 'D5', instrument: 'lead', gain: 0.32 },
+  { beat: 134, duration: 1.5, note: 'F5', instrument: 'lead', gain: 0.34 },
+  { beat: 136, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 137, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.32 },
+  { beat: 138, duration: 0.8, note: 'D5', instrument: 'lead', gain: 0.32 },
+  { beat: 139, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 140, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 141, duration: 0.8, note: 'C#6', instrument: 'lead', gain: 0.36 },
+  { beat: 142, duration: 1.5, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 142, duration: 1.5, note: 'E5', instrument: 'lead', gain: 0.3 },
+
+  // 2절 고속 질주 변주 1 (144~160박)
+  { beat: 144, duration: 0.8, note: 'D5', instrument: 'lead', gain: 0.32 },
+  { beat: 145, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.32 },
+  { beat: 146, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.32 },
+  { beat: 147, duration: 0.8, note: 'D5', instrument: 'lead', gain: 0.3 },
+  { beat: 148, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.32 },
+  { beat: 149, duration: 0.45, note: 'G5', instrument: 'lead', gain: 0.32 },
+  { beat: 149.5, duration: 0.45, note: 'Bb5', instrument: 'lead', gain: 0.34 },
+  { beat: 150, duration: 1.5, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 152, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.32 },
+  { beat: 153, duration: 0.8, note: 'C6', instrument: 'lead', gain: 0.34 },
+  { beat: 154, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.32 },
+  { beat: 155, duration: 0.8, note: 'E5', instrument: 'lead', gain: 0.3 },
+  { beat: 156, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 157, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.32 },
+  { beat: 158, duration: 1.5, note: 'E5', instrument: 'lead', gain: 0.34 },
+
+  // 2절 고속 질주 변주 2 (160~176박)
+  { beat: 160, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 160, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.28 },
+  { beat: 161, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.32 },
+  { beat: 162, duration: 0.45, note: 'Bb5', instrument: 'lead', gain: 0.34 },
+  { beat: 162.5, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.32 },
+  { beat: 163, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.32 },
+  { beat: 164, duration: 0.8, note: 'D5', instrument: 'lead', gain: 0.32 },
+  { beat: 165, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.32 },
+  { beat: 166, duration: 1.5, note: 'Bb5', instrument: 'lead', gain: 0.34 },
+  { beat: 168, duration: 0.8, note: 'C6', instrument: 'lead', gain: 0.34 },
+  { beat: 169, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.32 },
+  { beat: 169.5, duration: 0.45, note: 'G5', instrument: 'lead', gain: 0.32 },
+  { beat: 170, duration: 0.8, note: 'E5', instrument: 'lead', gain: 0.32 },
+  { beat: 171, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.32 },
+  { beat: 172, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 173, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 174, duration: 1.5, note: 'E5', instrument: 'lead', gain: 0.36 },
+  { beat: 174, duration: 1.5, note: 'C#5', instrument: 'lead', gain: 0.3 },
+
+  // 2차 빌드업 (176~192박)
+  { beat: 176, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.32 },
+  { beat: 177, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.32 },
+  { beat: 178, duration: 0.8, note: 'Bb5', instrument: 'lead', gain: 0.34 },
+  { beat: 179, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 180, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 181, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 182, duration: 1.5, note: 'C6', instrument: 'lead', gain: 0.36 },
+  { beat: 184, duration: 0.8, note: 'D6', instrument: 'lead', gain: 0.36 },
+  { beat: 184, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.3 },
+  { beat: 185, duration: 0.8, note: 'C6', instrument: 'lead', gain: 0.34 },
+  { beat: 186, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 187, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.32 },
+  { beat: 188, duration: 0.45, note: 'E5', instrument: 'lead', gain: 0.34 },
+  { beat: 188.5, duration: 0.45, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 189, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 189.5, duration: 0.45, note: 'C#6', instrument: 'lead', gain: 0.36 },
+  { beat: 190, duration: 1.5, note: 'A5', instrument: 'lead', gain: 0.38 },
+  { beat: 190, duration: 1.5, note: 'E5', instrument: 'lead', gain: 0.32 },
+
+  // 최고속 파이널 유로비트 코러스 1 (192~224박)
+  { beat: 192, duration: 0.8, note: 'D6', instrument: 'lead', gain: 0.38 },
+  { beat: 192, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.32 },
+  { beat: 193, duration: 0.45, note: 'C6', instrument: 'lead', gain: 0.34 },
+  { beat: 193.5, duration: 0.45, note: 'D6', instrument: 'lead', gain: 0.36 },
+  { beat: 194, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 195, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.34 },
+  { beat: 196, duration: 0.45, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 196.5, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 197, duration: 0.8, note: 'Bb5', instrument: 'lead', gain: 0.36 },
+  { beat: 198, duration: 1.5, note: 'A5', instrument: 'lead', gain: 0.36 },
+
+  { beat: 200, duration: 0.8, note: 'C6', instrument: 'lead', gain: 0.38 },
+  { beat: 200, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.32 },
+  { beat: 201, duration: 0.45, note: 'Bb5', instrument: 'lead', gain: 0.34 },
+  { beat: 201.5, duration: 0.45, note: 'C6', instrument: 'lead', gain: 0.36 },
+  { beat: 202, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 203, duration: 0.8, note: 'E5', instrument: 'lead', gain: 0.32 },
+  { beat: 204, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.34 },
+  { beat: 205, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 206, duration: 1.5, note: 'C6', instrument: 'lead', gain: 0.38 },
+
+  { beat: 208, duration: 0.8, note: 'Bb5', instrument: 'lead', gain: 0.38 },
+  { beat: 208, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.32 },
+  { beat: 209, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 209.5, duration: 0.45, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 210, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.34 },
+  { beat: 211, duration: 0.8, note: 'D5', instrument: 'lead', gain: 0.32 },
+  { beat: 212, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 212.5, duration: 0.45, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 213, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.34 },
+  { beat: 214, duration: 1.5, note: 'D5', instrument: 'lead', gain: 0.36 },
+
+  { beat: 216, duration: 0.45, note: 'F5', instrument: 'lead', gain: 0.34 },
+  { beat: 216.5, duration: 0.45, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 217, duration: 0.8, note: 'Bb5', instrument: 'lead', gain: 0.36 },
+  { beat: 218, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 219, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.34 },
+  { beat: 220, duration: 0.8, note: 'E5', instrument: 'lead', gain: 0.36 },
+  { beat: 221, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.36 },
+  { beat: 222, duration: 1.5, note: 'A5', instrument: 'lead', gain: 0.38 },
+  { beat: 222, duration: 1.5, note: 'C#6', instrument: 'lead', gain: 0.34 },
+
+  // 최고속 파이널 유로비트 코러스 2 - 클라이맥스 질주 (224~240박)
+  { beat: 224, duration: 0.8, note: 'D6', instrument: 'lead', gain: 0.4 },
+  { beat: 224, duration: 0.8, note: 'Bb5', instrument: 'lead', gain: 0.34 },
+  { beat: 225, duration: 0.45, note: 'C6', instrument: 'lead', gain: 0.36 },
+  { beat: 225.5, duration: 0.45, note: 'Bb5', instrument: 'lead', gain: 0.36 },
+  { beat: 226, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 226.5, duration: 0.45, note: 'Bb5', instrument: 'lead', gain: 0.36 },
+  { beat: 227, duration: 0.45, note: 'C6', instrument: 'lead', gain: 0.36 },
+  { beat: 227.5, duration: 0.45, note: 'D6', instrument: 'lead', gain: 0.38 },
+  { beat: 228, duration: 0.45, note: 'C6', instrument: 'lead', gain: 0.36 },
+  { beat: 228.5, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 229, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.36 },
+  { beat: 230, duration: 1.5, note: 'E5', instrument: 'lead', gain: 0.36 },
+
+  { beat: 232, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 232.5, duration: 0.45, note: 'C6', instrument: 'lead', gain: 0.36 },
+  { beat: 233, duration: 0.8, note: 'B5', instrument: 'lead', gain: 0.36 },
+  { beat: 234, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 234.5, duration: 0.45, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 235, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 236, duration: 0.8, note: 'D6', instrument: 'lead', gain: 0.4 },
+  { beat: 236, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.32 },
+  { beat: 237, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 238, duration: 1.5, note: 'D6', instrument: 'lead', gain: 0.4 },
+
+  // 파이널 하이퍼 드롭 리프 (240~248박)
+  { beat: 240, duration: 0.8, note: 'Bb5', instrument: 'lead', gain: 0.36 },
+  { beat: 241, duration: 0.45, note: 'A5', instrument: 'lead', gain: 0.34 },
+  { beat: 241.5, duration: 0.45, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 242, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.34 },
+  { beat: 243, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 244, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 245, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 246, duration: 1.5, note: 'E5', instrument: 'lead', gain: 0.36 },
+
+  // 파이널 아웃트로 & 짜릿한 피니시 (248~264박)
+  { beat: 248, duration: 0.8, note: 'F5', instrument: 'lead', gain: 0.34 },
+  { beat: 249, duration: 0.8, note: 'Bb5', instrument: 'lead', gain: 0.34 },
+  { beat: 250, duration: 1.5, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 252, duration: 0.8, note: 'G5', instrument: 'lead', gain: 0.34 },
+  { beat: 253, duration: 0.8, note: 'C6', instrument: 'lead', gain: 0.36 },
+  { beat: 254, duration: 1.5, note: 'E6', instrument: 'lead', gain: 0.38 },
+  { beat: 256, duration: 0.8, note: 'D6', instrument: 'lead', gain: 0.38 },
+  { beat: 257, duration: 0.8, note: 'A5', instrument: 'lead', gain: 0.36 },
+  { beat: 258, duration: 1.5, note: 'F5', instrument: 'lead', gain: 0.36 },
+  { beat: 260, duration: 2.5, note: 'D6', instrument: 'lead', gain: 0.4 },
+  { beat: 260, duration: 2.5, note: 'D5', instrument: 'lead', gain: 0.34 },
 ];
 
 // 반주(스트링 패드, 옥타브 베이스, 아르페지오 플럭, 유로비트 드럼) 및 미매핑 장식 멜로디 생성
@@ -300,9 +509,15 @@ function buildSynthEvents(usedMelodyIndices) {
     const chord = CHORDS[item.chord];
     const isIntroOpen = item.section === 'introOpen';
     const isIntroRiff = item.section === 'introRiff';
-    const isPreBuild = item.section === 'preBuild';
-    const isChorus = item.section === 'chorus1' || item.section === 'chorus2';
-    const isDrop = item.section === 'drop';
+    const isBreakBass = item.section === 'breakBass';
+    const isBreakSynth = item.section === 'breakSynth';
+    const isBreakFill = item.section === 'breakFill';
+    const isPreBuild = item.section === 'preBuild' || item.section === 'preBuild2';
+    const isChorus = item.section === 'chorus1'
+      || item.section === 'chorus2'
+      || item.section === 'finalChorus1'
+      || item.section === 'finalChorus2';
+    const isDrop = item.section === 'drop' || item.section === 'breakDrop' || isBreakFill;
     const isEnding = item.section === 'ending';
 
     // 화려한 유로비트 신스 스트링 패드
@@ -312,7 +527,7 @@ function buildSynthEvents(usedMelodyIndices) {
         duration: isEnding ? 3.8 : 3.9,
         note: padNote,
         instrument: 'strings',
-        gain: isChorus || isDrop ? 0.13 : 0.09,
+        gain: isChorus || isDrop ? 0.13 : (isBreakBass ? 0.07 : 0.09),
       });
     }
 
@@ -343,19 +558,27 @@ function buildSynthEvents(usedMelodyIndices) {
     } else {
       for (let step = 0; step < 8; step += 1) {
         const isHigh = step % 2 === 1;
+        const bassGain = isBreakBass
+          ? (isHigh ? 0.32 : 0.38)
+          : (isChorus || isDrop || isBreakSynth ? (isHigh ? 0.3 : 0.36) : (isHigh ? 0.25 : 0.3));
         events.push({
           beat: startBeat + step * 0.5,
           duration: 0.42,
           note: isHigh ? chord.bassHigh : chord.bassLow,
           instrument: 'bass',
-          gain: isChorus || isDrop ? (isHigh ? 0.3 : 0.36) : (isHigh ? 0.25 : 0.3),
+          gain: bassGain,
         });
       }
     }
 
     // 고속 신스 아르페지오 (pluck)
     if (!isEnding) {
-      const fullArp = isIntroRiff || isChorus || isDrop || item.section === 'outro';
+      const fullArp = isIntroRiff
+        || isBreakSynth
+        || isChorus
+        || isDrop
+        || item.section === 'verse2B'
+        || item.section === 'outro';
       if (fullArp) {
         for (let step = 0; step < 8; step += 1) {
           events.push({
@@ -363,11 +586,11 @@ function buildSynthEvents(usedMelodyIndices) {
             duration: 0.35,
             note: chord.arp[step % chord.arp.length],
             instrument: 'pluck',
-            gain: isChorus || isDrop ? 0.17 : 0.13,
+            gain: isChorus || isDrop || isBreakSynth ? 0.17 : 0.13,
           });
         }
       } else {
-        // 인트로 오프닝 및 벌스에서는 경쾌한 오프비트 아르페지오
+        // 인트로 오프닝·벌스·베이스 브레이크에서는 경쾌한 오프비트 아르페지오
         for (let step = 0; step < 4; step += 1) {
           events.push({
             beat: startBeat + step + 0.5,
@@ -397,10 +620,10 @@ function buildSynthEvents(usedMelodyIndices) {
       continue;
     }
 
-    // 초고속 4비트 펀치 킥 (마디 0은 2박 간격, 마디 1부터 전 구간 4비트)
-    if (item.bar === 0) {
-      events.push({ beat: startBeat, duration: 0.2, note: null, instrument: 'kick', gain: 0.48 });
-      events.push({ beat: startBeat + 2, duration: 0.2, note: null, instrument: 'kick', gain: 0.48 });
+    // 초고속 4비트 펀치 킥 (마디 0과 베이스 브레이크는 2박 간격, 그 외 전 구간 4비트)
+    if (item.bar === 0 || isBreakBass) {
+      events.push({ beat: startBeat, duration: 0.2, note: null, instrument: 'kick', gain: 0.5 });
+      events.push({ beat: startBeat + 2, duration: 0.2, note: null, instrument: 'kick', gain: 0.5 });
     } else {
       for (let beatOffset = 0; beatOffset < 4; beatOffset += 1) {
         events.push({
@@ -408,12 +631,12 @@ function buildSynthEvents(usedMelodyIndices) {
           duration: 0.18,
           note: null,
           instrument: 'kick',
-          gain: isChorus || isDrop ? 0.58 : 0.5,
+          gain: isChorus || isDrop || isBreakSynth ? 0.58 : 0.5,
         });
       }
     }
 
-    // 스네어 (프리코러스 마지막 마디는 8분음표 빌드업 롤, 그 외 2·4박 강타)
+    // 스네어 (프리코러스 빌드업은 8분음표 롤, 브레이크 필은 후반 4스텝 필, 그 외 2·4박 강타)
     if (isPreBuild) {
       for (let step = 0; step < 8; step += 1) {
         events.push({
@@ -424,13 +647,24 @@ function buildSynthEvents(usedMelodyIndices) {
           gain: 0.22 + step * 0.025,
         });
       }
-    } else if (!isIntroOpen) {
+    } else if (isBreakFill) {
+      events.push({ beat: startBeat + 1, duration: 0.18, note: null, instrument: 'snare', gain: 0.34 });
+      for (let step = 4; step < 8; step += 1) {
+        events.push({
+          beat: startBeat + step * 0.5,
+          duration: 0.16,
+          note: null,
+          instrument: 'snare',
+          gain: 0.26 + (step - 4) * 0.03,
+        });
+      }
+    } else if (!isIntroOpen && !isBreakBass) {
       events.push({ beat: startBeat + 1, duration: 0.18, note: null, instrument: 'snare', gain: 0.34 });
       events.push({ beat: startBeat + 3, duration: 0.18, note: null, instrument: 'snare', gain: 0.36 });
     }
 
-    // 유로비트 오프비트 하이햇 (코러스·드롭은 8분음표 질주)
-    if (isChorus || isDrop) {
+    // 유로비트 오프비트 하이햇 (코러스·드롭·신스 솔로는 8분음표 질주)
+    if (isChorus || isDrop || isBreakSynth) {
       for (let step = 0; step < 8; step += 1) {
         const isOffbeat = step % 2 === 1;
         events.push({
@@ -448,7 +682,7 @@ function buildSynthEvents(usedMelodyIndices) {
           duration: 0.1,
           note: null,
           instrument: 'hat',
-          gain: isIntroOpen ? 0.11 : 0.16,
+          gain: isIntroOpen || isBreakBass ? 0.12 : 0.16,
         });
       }
     }
@@ -458,7 +692,7 @@ function buildSynthEvents(usedMelodyIndices) {
   return events;
 }
 
-// 4키 채보 (총 163개 노트, 동시타 13회, 교차 홀드 및 동일 레인 겹침 없음)
+// 4키 채보 (총 313개 노트, 동시타 26회, 교차 홀드 및 동일 레인 겹침 없음)
 const NOTES = [
   // 인트로 오프닝 워밍업 (4~8박)
   { beat: 4, lane: 0 },
@@ -482,7 +716,7 @@ const NOTES = [
   { beat: 13.5, lane: 2 },
   { beat: 14, lane: 0, length: 1.5 },
 
-  // A 파트 1 (16~32박)
+  // 1절 A 파트 1 (16~32박)
   { beat: 16, lane: 0 },
   { beat: 17, lane: 1 },
   { beat: 17.5, lane: 2 },
@@ -503,7 +737,7 @@ const NOTES = [
   { beat: 29, lane: 2 },
   { beat: 30, lane: 1, length: 1.5 },
 
-  // A 파트 2 (32~48박)
+  // 1절 A 파트 2 (32~48박)
   { beat: 32, lane: 0 },
   { beat: 32, lane: 3 },
   { beat: 33, lane: 2 },
@@ -527,7 +761,7 @@ const NOTES = [
   { beat: 46, lane: 1, length: 1.5 },
   { beat: 46, lane: 2, length: 1.5 },
 
-  // 프리코러스 빌드업 (48~64박)
+  // 1차 프리코러스 빌드업 (48~64박)
   { beat: 48, lane: 0 },
   { beat: 49, lane: 1 },
   { beat: 50, lane: 2 },
@@ -550,7 +784,7 @@ const NOTES = [
   { beat: 62, lane: 0, length: 1.5 },
   { beat: 62, lane: 3, length: 1.5 },
 
-  // 코러스 1 - 메인 후크 (64~96박)
+  // 1차 코러스 1 - 메인 후크 (64~96박)
   { beat: 64, lane: 0 },
   { beat: 64, lane: 3 },
   { beat: 65, lane: 1 },
@@ -600,7 +834,7 @@ const NOTES = [
   { beat: 94, lane: 1, length: 1.5 },
   { beat: 94, lane: 3, length: 1.5 },
 
-  // 코러스 2 - 클라이맥스 질주 (96~112박)
+  // 1차 코러스 2 - 클라이맥스 질주 (96~112박)
   { beat: 96, lane: 0 },
   { beat: 96, lane: 3 },
   { beat: 97, lane: 2 },
@@ -625,25 +859,195 @@ const NOTES = [
   { beat: 109, lane: 0 },
   { beat: 110, lane: 3, length: 1.5 },
 
-  // 하이퍼 드롭 리프 (112~120박)
+  // 유로비트 베이스 브레이크 스탭 (112~120박)
   { beat: 112, lane: 0 },
-  { beat: 113, lane: 1 },
-  { beat: 113.5, lane: 2 },
-  { beat: 114, lane: 3 },
-  { beat: 115, lane: 2 },
-  { beat: 116, lane: 1 },
-  { beat: 117, lane: 0 },
-  { beat: 118, lane: 2, length: 1.5 },
+  { beat: 112, lane: 3 },
+  { beat: 113, lane: 2 },
+  { beat: 114, lane: 1, length: 1.5 },
+  { beat: 116, lane: 2 },
+  { beat: 117, lane: 1 },
+  { beat: 118, lane: 3, length: 1.5 },
 
-  // 아웃트로 & 엔딩 (120~132박)
-  { beat: 120, lane: 3 },
+  // 아드레날린 폭발 신스 솔로 (120~128박)
+  { beat: 120, lane: 0 },
+  { beat: 120.5, lane: 1 },
   { beat: 121, lane: 2 },
-  { beat: 122, lane: 1, length: 1.5 },
-  { beat: 124, lane: 0 },
+  { beat: 121.5, lane: 3 },
+  { beat: 122, lane: 2 },
+  { beat: 122.5, lane: 1 },
+  { beat: 123, lane: 0 },
+  { beat: 124, lane: 3 },
+  { beat: 124.5, lane: 2 },
   { beat: 125, lane: 1 },
-  { beat: 126, lane: 2, length: 1.5 },
-  { beat: 128, lane: 0, length: 2.5 },
-  { beat: 128, lane: 3, length: 2.5 },
+  { beat: 125.5, lane: 0 },
+  { beat: 126, lane: 1, length: 1.5 },
+
+  // 브레이크 드롭 리프 (128~144박)
+  { beat: 128, lane: 0 },
+  { beat: 128, lane: 3 },
+  { beat: 129, lane: 2 },
+  { beat: 130, lane: 1 },
+  { beat: 131, lane: 0 },
+  { beat: 132, lane: 2 },
+  { beat: 133, lane: 1 },
+  { beat: 133.5, lane: 0 },
+  { beat: 134, lane: 2, length: 1.5 },
+  { beat: 136, lane: 3 },
+  { beat: 137, lane: 2 },
+  { beat: 138, lane: 1 },
+  { beat: 139, lane: 0 },
+  { beat: 140, lane: 2 },
+  { beat: 141, lane: 3 },
+  { beat: 142, lane: 0, length: 1.5 },
+  { beat: 142, lane: 3, length: 1.5 },
+
+  // 2절 고속 질주 변주 1 (144~160박)
+  { beat: 144, lane: 0 },
+  { beat: 145, lane: 2 },
+  { beat: 146, lane: 3 },
+  { beat: 147, lane: 1 },
+  { beat: 148, lane: 0 },
+  { beat: 149, lane: 1 },
+  { beat: 149.5, lane: 2 },
+  { beat: 150, lane: 3, length: 1.5 },
+  { beat: 152, lane: 2 },
+  { beat: 153, lane: 3 },
+  { beat: 154, lane: 1 },
+  { beat: 155, lane: 0 },
+  { beat: 156, lane: 2 },
+  { beat: 157, lane: 1 },
+  { beat: 158, lane: 0, length: 1.5 },
+
+  // 2절 고속 질주 변주 2 (160~176박)
+  { beat: 160, lane: 1 },
+  { beat: 160, lane: 2 },
+  { beat: 161, lane: 0 },
+  { beat: 162, lane: 2 },
+  { beat: 162.5, lane: 3 },
+  { beat: 163, lane: 2 },
+  { beat: 164, lane: 1 },
+  { beat: 165, lane: 0 },
+  { beat: 166, lane: 3, length: 1.5 },
+  { beat: 168, lane: 3 },
+  { beat: 169, lane: 1 },
+  { beat: 169.5, lane: 0 },
+  { beat: 170, lane: 1 },
+  { beat: 171, lane: 2 },
+  { beat: 172, lane: 3 },
+  { beat: 173, lane: 2 },
+  { beat: 174, lane: 0, length: 1.5 },
+  { beat: 174, lane: 3, length: 1.5 },
+
+  // 2차 빌드업 (176~192박)
+  { beat: 176, lane: 0 },
+  { beat: 177, lane: 1 },
+  { beat: 178, lane: 3 },
+  { beat: 179, lane: 2 },
+  { beat: 180, lane: 1 },
+  { beat: 181, lane: 2 },
+  { beat: 182, lane: 3, length: 1.5 },
+  { beat: 184, lane: 0 },
+  { beat: 184, lane: 3 },
+  { beat: 185, lane: 2 },
+  { beat: 186, lane: 0 },
+  { beat: 187, lane: 1 },
+  { beat: 188, lane: 0 },
+  { beat: 188.5, lane: 1 },
+  { beat: 189, lane: 2 },
+  { beat: 189.5, lane: 3 },
+  { beat: 190, lane: 1, length: 1.5 },
+  { beat: 190, lane: 2, length: 1.5 },
+
+  // 최고속 파이널 유로비트 코러스 1 (192~224박)
+  { beat: 192, lane: 0 },
+  { beat: 192, lane: 3 },
+  { beat: 193, lane: 2 },
+  { beat: 193.5, lane: 3 },
+  { beat: 194, lane: 2 },
+  { beat: 195, lane: 0 },
+  { beat: 196, lane: 1 },
+  { beat: 196.5, lane: 2 },
+  { beat: 197, lane: 3 },
+  { beat: 198, lane: 2, length: 1.5 },
+
+  { beat: 200, lane: 1 },
+  { beat: 200, lane: 2 },
+  { beat: 201, lane: 0 },
+  { beat: 201.5, lane: 1 },
+  { beat: 202, lane: 2 },
+  { beat: 203, lane: 3 },
+  { beat: 204, lane: 1 },
+  { beat: 205, lane: 2 },
+  { beat: 206, lane: 3, length: 1.5 },
+
+  { beat: 208, lane: 0 },
+  { beat: 208, lane: 2 },
+  { beat: 209, lane: 3 },
+  { beat: 209.5, lane: 2 },
+  { beat: 210, lane: 1 },
+  { beat: 211, lane: 0 },
+  { beat: 212, lane: 2 },
+  { beat: 212.5, lane: 3 },
+  { beat: 213, lane: 2 },
+  { beat: 214, lane: 0, length: 1.5 },
+
+  { beat: 216, lane: 1 },
+  { beat: 216.5, lane: 2 },
+  { beat: 217, lane: 3 },
+  { beat: 218, lane: 1 },
+  { beat: 219, lane: 0 },
+  { beat: 220, lane: 1 },
+  { beat: 221, lane: 2 },
+  { beat: 222, lane: 0, length: 1.5 },
+  { beat: 222, lane: 3, length: 1.5 },
+
+  // 최고속 파이널 유로비트 코러스 2 - 클라이맥스 질주 (224~240박)
+  { beat: 224, lane: 0 },
+  { beat: 224, lane: 3 },
+  { beat: 225, lane: 2 },
+  { beat: 225.5, lane: 1 },
+  { beat: 226, lane: 0 },
+  { beat: 226.5, lane: 1 },
+  { beat: 227, lane: 2 },
+  { beat: 227.5, lane: 3 },
+  { beat: 228, lane: 2 },
+  { beat: 228.5, lane: 1 },
+  { beat: 229, lane: 0 },
+  { beat: 230, lane: 1, length: 1.5 },
+
+  { beat: 232, lane: 2 },
+  { beat: 232.5, lane: 3 },
+  { beat: 233, lane: 2 },
+  { beat: 234, lane: 1 },
+  { beat: 234.5, lane: 0 },
+  { beat: 235, lane: 1 },
+  { beat: 236, lane: 1 },
+  { beat: 236, lane: 2 },
+  { beat: 237, lane: 0 },
+  { beat: 238, lane: 3, length: 1.5 },
+
+  // 파이널 하이퍼 드롭 리프 (240~248박)
+  { beat: 240, lane: 0 },
+  { beat: 241, lane: 1 },
+  { beat: 241.5, lane: 2 },
+  { beat: 242, lane: 3 },
+  { beat: 243, lane: 2 },
+  { beat: 244, lane: 1 },
+  { beat: 245, lane: 0 },
+  { beat: 246, lane: 2, length: 1.5 },
+
+  // 파이널 아웃트로 & 짜릿한 피니시 (248~264박)
+  { beat: 248, lane: 3 },
+  { beat: 249, lane: 2 },
+  { beat: 250, lane: 1, length: 1.5 },
+  { beat: 252, lane: 0 },
+  { beat: 253, lane: 1 },
+  { beat: 254, lane: 2, length: 1.5 },
+  { beat: 256, lane: 3 },
+  { beat: 257, lane: 2 },
+  { beat: 258, lane: 1, length: 1.5 },
+  { beat: 260, lane: 0, length: 2.5 },
+  { beat: 260, lane: 3, length: 2.5 },
 ];
 
 // 동시타 보조 화음 음정을 해당 마디 코드에서 선택

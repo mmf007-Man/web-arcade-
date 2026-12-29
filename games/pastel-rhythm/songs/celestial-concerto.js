@@ -1,7 +1,7 @@
-// 천상의 협주곡 - 웅장한 바이올린 & 플루트 클래식 협주곡(보스 악장) 오리지널 곡 및 4키 채보
+// 천상의 협주곡 - 웅장한 바이올린 & 플루트 클래식 협주곡(보스 악장) 오리지널 곡 및 4키 채보 (풀버전)
 
 const BPM = 140;
-const DURATION_SEC = 55;
+const DURATION_SEC = 104;
 const KEY_INSTRUMENT = 'violin';
 
 // 코드 진행별 구성음 정의 (D단조 ~ F장조 ~ 피카르디 D장조 피날레)
@@ -50,52 +50,92 @@ const CHORDS = {
   },
 };
 
-// 마디별 코드 진행 (총 31마디 = 124박, 약 53.1초 + 여운)
+// 마디별 코드 진행 (총 60마디 = 240박, 약 102.9초 + 여운)
 const PROGRESSION = [
-  // 인트로 - 천상의 서곡 (마디 0~3, 0~16박)
+  // [1악장] 인트로 - 천상의 서곡 (마디 0~3, 0~16박)
   { bar: 0, chord: 'Dm', section: 'intro' },
   { bar: 1, chord: 'Bb', section: 'intro' },
   { bar: 2, chord: 'Gm7', section: 'intro' },
   { bar: 3, chord: 'A7', section: 'intro' },
-  // 제1주제 - 폭풍의 서막 (마디 4~7, 16~32박)
+  // [1악장] 제1주제 - 폭풍의 서막 (마디 4~7, 16~32박)
   { bar: 4, chord: 'Dm', section: 'themeA' },
   { bar: 5, chord: 'C', section: 'themeA' },
   { bar: 6, chord: 'Bb', section: 'themeA' },
   { bar: 7, chord: 'A7', section: 'themeA' },
-  // 제2주제 - 천사의 대화 (마디 8~11, 32~48박)
+  // [1악장] 제2주제 - 천사의 대화 (마디 8~11, 32~48박)
   { bar: 8, chord: 'F', section: 'themeB' },
   { bar: 9, chord: 'C', section: 'themeB' },
   { bar: 10, chord: 'Dm', section: 'themeB' },
   { bar: 11, chord: 'A7', section: 'themeB' },
-  // 발전부 - 바로크 카덴차 (마디 12~15, 48~64박)
+  // [1악장] 발전부 - 바로크 카덴차 (마디 12~15, 48~64박)
   { bar: 12, chord: 'Gm7', section: 'dev' },
   { bar: 13, chord: 'Dm', section: 'dev' },
   { bar: 14, chord: 'Bb', section: 'dev' },
   { bar: 15, chord: 'A7', section: 'devBuild' },
-  // 클라이맥스 1 - 천상의 협주 (마디 16~19, 64~80박)
+  // [1악장] 클라이맥스 1 - 천상의 협주 (마디 16~19, 64~80박)
   { bar: 16, chord: 'Dm', section: 'chorus1' },
   { bar: 17, chord: 'Bb', section: 'chorus1' },
   { bar: 18, chord: 'F', section: 'chorus1' },
   { bar: 19, chord: 'C', section: 'chorus1' },
-  // 클라이맥스 2 - 파가니니 폭풍 (마디 20~23, 80~96박)
+  // [1악장] 클라이맥스 2 - 1차 파가니니 폭풍 (마디 20~23, 80~96박)
   { bar: 20, chord: 'Gm7', section: 'chorus2' },
   { bar: 21, chord: 'Dm', section: 'chorus2' },
   { bar: 22, chord: 'Bb', section: 'chorus2' },
   { bar: 23, chord: 'A7', section: 'chorus2' },
-  // 코다 - 성스러운 승천 (마디 24~27, 96~112박)
-  { bar: 24, chord: 'Dm', section: 'coda' },
-  { bar: 25, chord: 'Bb', section: 'coda' },
-  { bar: 26, chord: 'C', section: 'coda' },
-  { bar: 27, chord: 'Dm', section: 'coda' },
-  // 피날레 - 빛의 대단원 (마디 28~30, 112~124박)
-  { bar: 28, chord: 'Bb', section: 'finale' },
-  { bar: 29, chord: 'A7', section: 'finaleBuild' },
-  { bar: 30, chord: 'D', section: 'ending' },
+
+  // [2악장] 서정적 간주 1 - 천상의 아다지오 (마디 24~27, 96~112박)
+  { bar: 24, chord: 'Dm', section: 'interlude1' },
+  { bar: 25, chord: 'Bb', section: 'interlude1' },
+  { bar: 26, chord: 'F', section: 'interlude1' },
+  { bar: 27, chord: 'C', section: 'interlude1' },
+  // [2악장] 서정적 간주 2 - 플루트와 하프, 종소리의 대화 (마디 28~31, 112~128박)
+  { bar: 28, chord: 'Gm7', section: 'interlude2' },
+  { bar: 29, chord: 'Dm', section: 'interlude2' },
+  { bar: 30, chord: 'Bb', section: 'interlude2' },
+  { bar: 31, chord: 'A7', section: 'interlude2' },
+  // [2악장] 브릿지 - 새벽의 전조 (마디 32~35, 128~144박)
+  { bar: 32, chord: 'F', section: 'interludeBridge' },
+  { bar: 33, chord: 'C', section: 'interludeBridge' },
+  { bar: 34, chord: 'Bb', section: 'interludeBridge' },
+  { bar: 35, chord: 'A7', section: 'interludeBuild' },
+
+  // [3악장] 바이올린 카덴차 1 - 비상하는 활시위 (마디 36~39, 144~160박)
+  { bar: 36, chord: 'Dm', section: 'cadenza1' },
+  { bar: 37, chord: 'Gm7', section: 'cadenza1' },
+  { bar: 38, chord: 'C', section: 'cadenza1' },
+  { bar: 39, chord: 'F', section: 'cadenza1' },
+  // [3악장] 바이올린 카덴차 2 - 극한의 비르투오소 (마디 40~43, 160~176박)
+  { bar: 40, chord: 'Bb', section: 'cadenza2' },
+  { bar: 41, chord: 'Gm7', section: 'cadenza2' },
+  { bar: 42, chord: 'Dm', section: 'cadenza2' },
+  { bar: 43, chord: 'A7', section: 'cadenzaBuild' },
+
+  // [파이널 폭풍 1] 풀 오케스트라·팀파니 대격돌 (마디 44~47, 176~192박)
+  { bar: 44, chord: 'Dm', section: 'finalStorm1' },
+  { bar: 45, chord: 'Bb', section: 'finalStorm1' },
+  { bar: 46, chord: 'F', section: 'finalStorm1' },
+  { bar: 47, chord: 'C', section: 'finalStorm1' },
+  // [파이널 폭풍 2] 파가니니 대폭주 (마디 48~51, 192~208박)
+  { bar: 48, chord: 'Gm7', section: 'finalStorm2' },
+  { bar: 49, chord: 'Dm', section: 'finalStorm2' },
+  { bar: 50, chord: 'Bb', section: 'finalStorm2' },
+  { bar: 51, chord: 'A7', section: 'finalStorm2' },
+
+  // [코다] 성스러운 승천 (마디 52~55, 208~224박)
+  { bar: 52, chord: 'Dm', section: 'coda' },
+  { bar: 53, chord: 'Bb', section: 'coda' },
+  { bar: 54, chord: 'C', section: 'coda' },
+  { bar: 55, chord: 'Dm', section: 'coda' },
+  // [피날레] 찬란한 피카르디 D장조 대단원 (마디 56~59, 224~240박)
+  { bar: 56, chord: 'Bb', section: 'finale' },
+  { bar: 57, chord: 'Gm7', section: 'finale' },
+  { bar: 58, chord: 'A7', section: 'finaleBuild' },
+  { bar: 59, chord: 'D', section: 'ending' },
 ];
 
 // 솔로 바이올린 메인 멜로디 이벤트 (채보 노트 키음으로 1:1 매핑)
 const MELODY_EVENTS = [
-  // 인트로 솔로 등장 (4~16박)
+  // [1악장] 인트로 솔로 등장 (4~16박)
   { beat: 4, duration: 0.9, note: 'D5', instrument: 'violin', gain: 0.28 },
   { beat: 5, duration: 0.9, note: 'F5', instrument: 'violin', gain: 0.28 },
   { beat: 6, duration: 0.9, note: 'Bb5', instrument: 'violin', gain: 0.3 },
@@ -112,7 +152,7 @@ const MELODY_EVENTS = [
   { beat: 15, duration: 0.45, note: 'E5', instrument: 'violin', gain: 0.3 },
   { beat: 15.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.32 },
 
-  // 제1주제 - 폭풍의 서막 (16~32박)
+  // [1악장] 제1주제 - 폭풍의 서막 (16~32박)
   { beat: 16, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.34 },
   { beat: 16, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.28 },
   { beat: 16.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.28 },
@@ -143,7 +183,7 @@ const MELODY_EVENTS = [
   { beat: 29, duration: 0.9, note: 'E5', instrument: 'violin', gain: 0.28 },
   { beat: 30, duration: 1.4, note: 'A5', instrument: 'violin', gain: 0.32 },
 
-  // 제2주제 - 천사의 대화 (32~48박, F장조)
+  // [1악장] 제2주제 - 천사의 대화 (32~48박, F장조)
   { beat: 32, duration: 0.45, note: 'C6', instrument: 'violin', gain: 0.32 },
   { beat: 32, duration: 0.45, note: 'F5', instrument: 'violin', gain: 0.26 },
   { beat: 32.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.28 },
@@ -167,7 +207,7 @@ const MELODY_EVENTS = [
   { beat: 45, duration: 0.9, note: 'E5', instrument: 'violin', gain: 0.28 },
   { beat: 46, duration: 1.4, note: 'A5', instrument: 'violin', gain: 0.32 },
 
-  // 발전부 - 바로크 카덴차 (48~64박)
+  // [1악장] 발전부 - 바로크 카덴차 (48~64박)
   { beat: 48, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.34 },
   { beat: 48, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.28 },
   { beat: 49, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.3 },
@@ -200,7 +240,7 @@ const MELODY_EVENTS = [
   { beat: 62.75, duration: 0.22, note: 'C#6', instrument: 'violin', gain: 0.34 },
   { beat: 63, duration: 0.9, note: 'E6', instrument: 'violin', gain: 0.36 },
 
-  // 클라이맥스 1 - 천상의 협주 (64~80박)
+  // [1악장] 클라이맥스 1 - 천상의 협주 (64~80박)
   { beat: 64, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
   { beat: 64, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.3 },
   { beat: 64.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.32 },
@@ -233,7 +273,7 @@ const MELODY_EVENTS = [
   { beat: 78, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.34 },
   { beat: 79, duration: 0.9, note: 'G5', instrument: 'violin', gain: 0.34 },
 
-  // 클라이맥스 2 - 파가니니 폭풍 (80~96박)
+  // [1악장] 클라이맥스 2 - 1차 파가니니 폭풍 (80~96박)
   { beat: 80, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.36 },
   { beat: 80, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.3 },
   { beat: 80.5, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.34 },
@@ -274,67 +314,267 @@ const MELODY_EVENTS = [
   { beat: 94.5, duration: 0.45, note: 'C#6', instrument: 'violin', gain: 0.36 },
   { beat: 95, duration: 0.9, note: 'E6', instrument: 'violin', gain: 0.36 },
 
-  // 코다 - 성스러운 승천 (96~112박)
-  { beat: 96, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
-  { beat: 96, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.3 },
-  { beat: 97, duration: 0.9, note: 'F5', instrument: 'violin', gain: 0.32 },
-  { beat: 98, duration: 0.9, note: 'D6', instrument: 'violin', gain: 0.34 },
-  { beat: 99, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.34 },
-  { beat: 100, duration: 0.9, note: 'Bb5', instrument: 'violin', gain: 0.34 },
-  { beat: 101, duration: 0.9, note: 'F6', instrument: 'violin', gain: 0.36 },
-  { beat: 102, duration: 0.9, note: 'Bb5', instrument: 'violin', gain: 0.34 },
-  { beat: 103, duration: 0.9, note: 'A5', instrument: 'violin', gain: 0.32 },
-  { beat: 104, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.34 },
-  { beat: 104, duration: 0.45, note: 'C5', instrument: 'violin', gain: 0.28 },
-  { beat: 105, duration: 0.9, note: 'E6', instrument: 'violin', gain: 0.36 },
-  { beat: 106, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.32 },
-  { beat: 106.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.32 },
-  { beat: 107, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.34 },
-  { beat: 108, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
-  { beat: 108.5, duration: 0.45, note: 'C6', instrument: 'violin', gain: 0.34 },
-  { beat: 109, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.34 },
-  { beat: 109.5, duration: 0.45, note: 'F5', instrument: 'violin', gain: 0.32 },
-  { beat: 110, duration: 1.4, note: 'D6', instrument: 'violin', gain: 0.36 },
+  // [2악장] 서정적 간주 1 - 천상의 아다지오 (96~112박)
+  { beat: 96, duration: 0.9, note: 'D6', instrument: 'violin', gain: 0.32 },
+  { beat: 96, duration: 0.9, note: 'A5', instrument: 'violin', gain: 0.26 },
+  { beat: 97, duration: 0.9, note: 'F5', instrument: 'violin', gain: 0.28 },
+  { beat: 98, duration: 1.4, note: 'A5', instrument: 'violin', gain: 0.3 },
+  { beat: 100, duration: 0.9, note: 'Bb5', instrument: 'violin', gain: 0.3 },
+  { beat: 101, duration: 0.9, note: 'F5', instrument: 'violin', gain: 0.28 },
+  { beat: 102, duration: 0.9, note: 'G5', instrument: 'violin', gain: 0.28 },
+  { beat: 103, duration: 0.9, note: 'D5', instrument: 'violin', gain: 0.28 },
+  { beat: 104, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.32 },
+  { beat: 105, duration: 0.9, note: 'A5', instrument: 'violin', gain: 0.28 },
+  { beat: 106, duration: 1.4, note: 'F5', instrument: 'violin', gain: 0.3 },
+  { beat: 108, duration: 0.9, note: 'G5', instrument: 'violin', gain: 0.28 },
+  { beat: 109, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.3 },
+  { beat: 110, duration: 1.4, note: 'G5', instrument: 'violin', gain: 0.3 },
 
-  // 피날레 - 빛의 대단원 (112~123박)
-  { beat: 112, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.36 },
-  { beat: 112, duration: 0.45, note: 'F5', instrument: 'violin', gain: 0.3 },
-  { beat: 112.5, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.34 },
-  { beat: 113, duration: 0.45, note: 'F6', instrument: 'violin', gain: 0.36 },
-  { beat: 113.5, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.34 },
-  { beat: 114, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.34 },
-  { beat: 114.5, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.34 },
-  { beat: 115, duration: 0.9, note: 'F6', instrument: 'violin', gain: 0.36 },
-  { beat: 116, duration: 0.22, note: 'E6', instrument: 'violin', gain: 0.36 },
-  { beat: 116.25, duration: 0.22, note: 'D6', instrument: 'violin', gain: 0.36 },
-  { beat: 116.5, duration: 0.22, note: 'C#6', instrument: 'violin', gain: 0.36 },
-  { beat: 116.75, duration: 0.22, note: 'B5', instrument: 'violin', gain: 0.34 },
-  { beat: 117, duration: 0.22, note: 'A5', instrument: 'violin', gain: 0.34 },
-  { beat: 117.25, duration: 0.22, note: 'B5', instrument: 'violin', gain: 0.34 },
-  { beat: 117.5, duration: 0.22, note: 'C#6', instrument: 'violin', gain: 0.36 },
-  { beat: 117.75, duration: 0.22, note: 'E6', instrument: 'violin', gain: 0.36 },
-  { beat: 118, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.36 },
-  { beat: 118.5, duration: 0.45, note: 'C#6', instrument: 'violin', gain: 0.36 },
-  { beat: 119, duration: 0.9, note: 'E6', instrument: 'violin', gain: 0.38 },
-  { beat: 120, duration: 3.0, note: 'D6', instrument: 'violin', gain: 0.38 },
-  { beat: 120, duration: 3.0, note: 'F#5', instrument: 'violin', gain: 0.32 },
+  // [2악장] 서정적 간주 2 - 플루트와 하프, 종소리의 대화 (112~128박)
+  { beat: 112, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.32 },
+  { beat: 112, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.26 },
+  { beat: 113, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.28 },
+  { beat: 113.5, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.28 },
+  { beat: 114, duration: 0.9, note: 'Bb5', instrument: 'violin', gain: 0.3 },
+  { beat: 115, duration: 0.9, note: 'D6', instrument: 'violin', gain: 0.32 },
+  { beat: 116, duration: 0.9, note: 'A5', instrument: 'violin', gain: 0.3 },
+  { beat: 117, duration: 0.9, note: 'F5', instrument: 'violin', gain: 0.28 },
+  { beat: 118, duration: 0.9, note: 'D6', instrument: 'violin', gain: 0.32 },
+  { beat: 119, duration: 0.9, note: 'A5', instrument: 'violin', gain: 0.3 },
+  { beat: 120, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.32 },
+  { beat: 120, duration: 0.45, note: 'F5', instrument: 'violin', gain: 0.26 },
+  { beat: 121, duration: 0.9, note: 'D6', instrument: 'violin', gain: 0.32 },
+  { beat: 122, duration: 0.9, note: 'Bb5', instrument: 'violin', gain: 0.3 },
+  { beat: 123, duration: 0.9, note: 'F5', instrument: 'violin', gain: 0.28 },
+  { beat: 124, duration: 0.45, note: 'E5', instrument: 'violin', gain: 0.3 },
+  { beat: 124.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.3 },
+  { beat: 125, duration: 0.45, note: 'C#6', instrument: 'violin', gain: 0.32 },
+  { beat: 125.5, duration: 0.45, note: 'E6', instrument: 'violin', gain: 0.34 },
+  { beat: 126, duration: 1.4, note: 'C#6', instrument: 'violin', gain: 0.32 },
+
+  // [2악장] 브릿지 - 새벽의 전조 (128~144박)
+  { beat: 128, duration: 0.45, note: 'F6', instrument: 'violin', gain: 0.34 },
+  { beat: 128, duration: 0.45, note: 'C6', instrument: 'violin', gain: 0.28 },
+  { beat: 129, duration: 0.9, note: 'A5', instrument: 'violin', gain: 0.3 },
+  { beat: 130, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.32 },
+  { beat: 131, duration: 0.9, note: 'F6', instrument: 'violin', gain: 0.34 },
+  { beat: 132, duration: 0.9, note: 'E6', instrument: 'violin', gain: 0.34 },
+  { beat: 133, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.32 },
+  { beat: 134, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.3 },
+  { beat: 134.5, duration: 0.45, note: 'C6', instrument: 'violin', gain: 0.32 },
+  { beat: 135, duration: 0.9, note: 'E6', instrument: 'violin', gain: 0.34 },
+  { beat: 136, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.34 },
+  { beat: 136, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.28 },
+  { beat: 137, duration: 0.9, note: 'Bb5', instrument: 'violin', gain: 0.32 },
+  { beat: 138, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.32 },
+  { beat: 139, duration: 0.9, note: 'D6', instrument: 'violin', gain: 0.34 },
+  { beat: 140, duration: 0.45, note: 'C#6', instrument: 'violin', gain: 0.36 },
+  { beat: 140, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.3 },
+  { beat: 141, duration: 0.9, note: 'E5', instrument: 'violin', gain: 0.32 },
+  { beat: 142, duration: 0.22, note: 'A5', instrument: 'violin', gain: 0.34 },
+  { beat: 142.25, duration: 0.22, note: 'B5', instrument: 'violin', gain: 0.34 },
+  { beat: 142.5, duration: 0.22, note: 'C#6', instrument: 'violin', gain: 0.34 },
+  { beat: 142.75, duration: 0.22, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 143, duration: 0.9, note: 'E6', instrument: 'violin', gain: 0.36 },
+
+  // [3악장] 바이올린 카덴차 1 - 비상하는 활시위 (144~160박)
+  { beat: 144, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 144, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.3 },
+  { beat: 144.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.32 },
+  { beat: 145, duration: 0.45, note: 'F5', instrument: 'violin', gain: 0.32 },
+  { beat: 145.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.32 },
+  { beat: 146, duration: 0.22, note: 'F6', instrument: 'violin', gain: 0.36 },
+  { beat: 146.25, duration: 0.22, note: 'E6', instrument: 'violin', gain: 0.34 },
+  { beat: 146.5, duration: 0.22, note: 'D6', instrument: 'violin', gain: 0.34 },
+  { beat: 146.75, duration: 0.22, note: 'C6', instrument: 'violin', gain: 0.34 },
+  { beat: 147, duration: 0.9, note: 'A5', instrument: 'violin', gain: 0.34 },
+  { beat: 148, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.36 },
+  { beat: 148, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.3 },
+  { beat: 149, duration: 0.45, note: 'D5', instrument: 'violin', gain: 0.32 },
+  { beat: 149.5, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.32 },
+  { beat: 150, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.34 },
+  { beat: 150.5, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 151, duration: 0.9, note: 'Bb5', instrument: 'violin', gain: 0.34 },
+  { beat: 152, duration: 0.9, note: 'G5', instrument: 'violin', gain: 0.34 },
+  { beat: 153, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.34 },
+  { beat: 154, duration: 0.22, note: 'G6', instrument: 'violin', gain: 0.36 },
+  { beat: 154.25, duration: 0.22, note: 'F6', instrument: 'violin', gain: 0.34 },
+  { beat: 154.5, duration: 0.22, note: 'E6', instrument: 'violin', gain: 0.34 },
+  { beat: 154.75, duration: 0.22, note: 'D6', instrument: 'violin', gain: 0.34 },
+  { beat: 155, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.34 },
+  { beat: 156, duration: 0.45, note: 'F6', instrument: 'violin', gain: 0.36 },
+  { beat: 156, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.3 },
+  { beat: 157, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.34 },
+  { beat: 158, duration: 0.9, note: 'A5', instrument: 'violin', gain: 0.34 },
+  { beat: 159, duration: 0.9, note: 'F6', instrument: 'violin', gain: 0.36 },
+
+  // [3악장] 바이올린 카덴차 2 - 극한의 비르투오소 (160~176박)
+  { beat: 160, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 160, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.3 },
+  { beat: 160.5, duration: 0.45, note: 'F5', instrument: 'violin', gain: 0.32 },
+  { beat: 161, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.34 },
+  { beat: 161.5, duration: 0.45, note: 'F5', instrument: 'violin', gain: 0.32 },
+  { beat: 162, duration: 0.22, note: 'F6', instrument: 'violin', gain: 0.36 },
+  { beat: 162.25, duration: 0.22, note: 'E6', instrument: 'violin', gain: 0.34 },
+  { beat: 162.5, duration: 0.22, note: 'D6', instrument: 'violin', gain: 0.34 },
+  { beat: 162.75, duration: 0.22, note: 'C6', instrument: 'violin', gain: 0.34 },
+  { beat: 163, duration: 0.9, note: 'Bb5', instrument: 'violin', gain: 0.34 },
+  { beat: 164, duration: 0.9, note: 'G5', instrument: 'violin', gain: 0.34 },
+  { beat: 165, duration: 0.9, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 166, duration: 0.9, note: 'F6', instrument: 'violin', gain: 0.36 },
+  { beat: 167, duration: 0.9, note: 'Bb5', instrument: 'violin', gain: 0.34 },
+  { beat: 168, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 168, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.3 },
+  { beat: 168.5, duration: 0.45, note: 'F5', instrument: 'violin', gain: 0.32 },
+  { beat: 169, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.34 },
+  { beat: 169.5, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 170, duration: 0.22, note: 'F6', instrument: 'violin', gain: 0.36 },
+  { beat: 170.25, duration: 0.22, note: 'E6', instrument: 'violin', gain: 0.36 },
+  { beat: 170.5, duration: 0.22, note: 'D6', instrument: 'violin', gain: 0.34 },
+  { beat: 170.75, duration: 0.22, note: 'C6', instrument: 'violin', gain: 0.34 },
+  { beat: 171, duration: 0.9, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 172, duration: 0.45, note: 'C#6', instrument: 'violin', gain: 0.36 },
+  { beat: 172, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.3 },
+  { beat: 172.5, duration: 0.45, note: 'E5', instrument: 'violin', gain: 0.32 },
+  { beat: 173, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.34 },
+  { beat: 173.5, duration: 0.45, note: 'C#6', instrument: 'violin', gain: 0.36 },
+  { beat: 174, duration: 0.22, note: 'A5', instrument: 'violin', gain: 0.34 },
+  { beat: 174.25, duration: 0.22, note: 'B5', instrument: 'violin', gain: 0.36 },
+  { beat: 174.5, duration: 0.22, note: 'C#6', instrument: 'violin', gain: 0.36 },
+  { beat: 174.75, duration: 0.22, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 175, duration: 0.45, note: 'E6', instrument: 'violin', gain: 0.38 },
+  { beat: 175.5, duration: 0.45, note: 'G6', instrument: 'violin', gain: 0.38 },
+
+  // [파이널 폭풍 1] 풀 오케스트라·팀파니 대격돌 (176~192박)
+  { beat: 176, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.38 },
+  { beat: 176, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.32 },
+  { beat: 177, duration: 0.45, note: 'F5', instrument: 'violin', gain: 0.34 },
+  { beat: 177.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.34 },
+  { beat: 178, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 178.5, duration: 0.45, note: 'E6', instrument: 'violin', gain: 0.36 },
+  { beat: 179, duration: 0.9, note: 'F6', instrument: 'violin', gain: 0.38 },
+  { beat: 180, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.38 },
+  { beat: 180, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.32 },
+  { beat: 180.5, duration: 0.45, note: 'C6', instrument: 'violin', gain: 0.34 },
+  { beat: 181, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.34 },
+  { beat: 181.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.34 },
+  { beat: 182, duration: 0.22, note: 'Bb5', instrument: 'violin', gain: 0.36 },
+  { beat: 182.25, duration: 0.22, note: 'A5', instrument: 'violin', gain: 0.34 },
+  { beat: 182.5, duration: 0.22, note: 'G5', instrument: 'violin', gain: 0.34 },
+  { beat: 182.75, duration: 0.22, note: 'F5', instrument: 'violin', gain: 0.34 },
+  { beat: 183, duration: 0.9, note: 'D5', instrument: 'violin', gain: 0.36 },
+  { beat: 184, duration: 0.45, note: 'C6', instrument: 'violin', gain: 0.38 },
+  { beat: 184, duration: 0.45, note: 'F5', instrument: 'violin', gain: 0.32 },
+  { beat: 185, duration: 0.9, note: 'A5', instrument: 'violin', gain: 0.34 },
+  { beat: 186, duration: 0.45, note: 'C6', instrument: 'violin', gain: 0.36 },
+  { beat: 186.5, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 187, duration: 0.9, note: 'F6', instrument: 'violin', gain: 0.38 },
+  { beat: 188, duration: 0.45, note: 'E6', instrument: 'violin', gain: 0.38 },
+  { beat: 188, duration: 0.45, note: 'C6', instrument: 'violin', gain: 0.32 },
+  { beat: 189, duration: 0.9, note: 'G5', instrument: 'violin', gain: 0.34 },
+  { beat: 190, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.36 },
+  { beat: 191, duration: 0.9, note: 'G6', instrument: 'violin', gain: 0.38 },
+
+  // [파이널 폭풍 2] 파가니니 대폭주 (192~208박)
+  { beat: 192, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.38 },
+  { beat: 192, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.32 },
+  { beat: 192.5, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 193, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.34 },
+  { beat: 193.5, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.36 },
+  { beat: 194, duration: 0.22, note: 'G5', instrument: 'violin', gain: 0.36 },
+  { beat: 194.25, duration: 0.22, note: 'A5', instrument: 'violin', gain: 0.36 },
+  { beat: 194.5, duration: 0.22, note: 'Bb5', instrument: 'violin', gain: 0.36 },
+  { beat: 194.75, duration: 0.22, note: 'A5', instrument: 'violin', gain: 0.36 },
+  { beat: 195, duration: 0.9, note: 'G5', instrument: 'violin', gain: 0.36 },
+  { beat: 196, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.38 },
+  { beat: 196, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.32 },
+  { beat: 196.5, duration: 0.45, note: 'F5', instrument: 'violin', gain: 0.34 },
+  { beat: 197, duration: 0.9, note: 'A5', instrument: 'violin', gain: 0.36 },
+  { beat: 198, duration: 0.22, note: 'A5', instrument: 'violin', gain: 0.36 },
+  { beat: 198.25, duration: 0.22, note: 'Bb5', instrument: 'violin', gain: 0.36 },
+  { beat: 198.5, duration: 0.22, note: 'C6', instrument: 'violin', gain: 0.36 },
+  { beat: 198.75, duration: 0.22, note: 'D6', instrument: 'violin', gain: 0.38 },
+  { beat: 199, duration: 0.9, note: 'F6', instrument: 'violin', gain: 0.38 },
+  { beat: 200, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.38 },
+  { beat: 200, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.32 },
+  { beat: 201, duration: 0.9, note: 'F5', instrument: 'violin', gain: 0.34 },
+  { beat: 202, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 202.5, duration: 0.45, note: 'C6', instrument: 'violin', gain: 0.36 },
+  { beat: 203, duration: 0.9, note: 'Bb5', instrument: 'violin', gain: 0.36 },
+  { beat: 204, duration: 0.45, note: 'E6', instrument: 'violin', gain: 0.38 },
+  { beat: 204, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.32 },
+  { beat: 204.5, duration: 0.45, note: 'C#6', instrument: 'violin', gain: 0.36 },
+  { beat: 205, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.34 },
+  { beat: 205.5, duration: 0.45, note: 'E5', instrument: 'violin', gain: 0.34 },
+  { beat: 206, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.36 },
+  { beat: 206.5, duration: 0.45, note: 'C#6', instrument: 'violin', gain: 0.36 },
+  { beat: 207, duration: 0.9, note: 'E6', instrument: 'violin', gain: 0.38 },
+
+  // [코다] 성스러운 승천 (208~224박)
+  { beat: 208, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 208, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.3 },
+  { beat: 209, duration: 0.9, note: 'F5', instrument: 'violin', gain: 0.32 },
+  { beat: 210, duration: 0.9, note: 'D6', instrument: 'violin', gain: 0.34 },
+  { beat: 211, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.34 },
+  { beat: 212, duration: 0.9, note: 'Bb5', instrument: 'violin', gain: 0.34 },
+  { beat: 213, duration: 0.9, note: 'F6', instrument: 'violin', gain: 0.36 },
+  { beat: 214, duration: 0.9, note: 'Bb5', instrument: 'violin', gain: 0.34 },
+  { beat: 215, duration: 0.9, note: 'A5', instrument: 'violin', gain: 0.32 },
+  { beat: 216, duration: 0.45, note: 'C6', instrument: 'violin', gain: 0.34 },
+  { beat: 216, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.28 },
+  { beat: 217, duration: 0.9, note: 'E6', instrument: 'violin', gain: 0.36 },
+  { beat: 218, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.32 },
+  { beat: 218.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.32 },
+  { beat: 219, duration: 0.9, note: 'C6', instrument: 'violin', gain: 0.34 },
+  { beat: 220, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 220.5, duration: 0.45, note: 'C6', instrument: 'violin', gain: 0.34 },
+  { beat: 221, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.34 },
+  { beat: 221.5, duration: 0.45, note: 'F5', instrument: 'violin', gain: 0.32 },
+  { beat: 222, duration: 1.4, note: 'D6', instrument: 'violin', gain: 0.36 },
+
+  // [피날레] 찬란한 피카르디 D장조 대단원 (224~239박)
+  { beat: 224, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.36 },
+  { beat: 224, duration: 0.45, note: 'F5', instrument: 'violin', gain: 0.3 },
+  { beat: 224.5, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.34 },
+  { beat: 225, duration: 0.45, note: 'F6', instrument: 'violin', gain: 0.36 },
+  { beat: 225.5, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.34 },
+  { beat: 226, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.34 },
+  { beat: 226.5, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.34 },
+  { beat: 227, duration: 0.9, note: 'F6', instrument: 'violin', gain: 0.36 },
+  { beat: 228, duration: 0.45, note: 'G6', instrument: 'violin', gain: 0.38 },
+  { beat: 228, duration: 0.45, note: 'Bb5', instrument: 'violin', gain: 0.3 },
+  { beat: 229, duration: 0.9, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 230, duration: 0.9, note: 'F6', instrument: 'violin', gain: 0.36 },
+  { beat: 231, duration: 0.9, note: 'G6', instrument: 'violin', gain: 0.38 },
+  { beat: 232, duration: 0.22, note: 'E6', instrument: 'violin', gain: 0.36 },
+  { beat: 232.25, duration: 0.22, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 232.5, duration: 0.22, note: 'C#6', instrument: 'violin', gain: 0.36 },
+  { beat: 232.75, duration: 0.22, note: 'B5', instrument: 'violin', gain: 0.34 },
+  { beat: 233, duration: 0.22, note: 'A5', instrument: 'violin', gain: 0.34 },
+  { beat: 233.25, duration: 0.22, note: 'B5', instrument: 'violin', gain: 0.36 },
+  { beat: 233.5, duration: 0.22, note: 'C#6', instrument: 'violin', gain: 0.36 },
+  { beat: 233.75, duration: 0.22, note: 'D6', instrument: 'violin', gain: 0.36 },
+  { beat: 234, duration: 0.9, note: 'C#6', instrument: 'violin', gain: 0.38 },
+  { beat: 235, duration: 0.9, note: 'E6', instrument: 'violin', gain: 0.38 },
+  { beat: 236, duration: 3.0, note: 'D6', instrument: 'violin', gain: 0.4 },
+  { beat: 236, duration: 3.0, note: 'F#5', instrument: 'violin', gain: 0.34 },
 ];
 
 // 화려한 플루트 대선율 및 오케스트라 응답 이벤트
 const FLUTE_COUNTER_EVENTS = [
-  // 서곡 플루트 인트로 (0~4박)
+  // [1악장] 서곡 플루트 인트로 (0~4박)
   { beat: 0, duration: 1.4, note: 'A5', instrument: 'flute', gain: 0.2 },
   { beat: 1.5, duration: 0.45, note: 'Bb5', instrument: 'flute', gain: 0.18 },
   { beat: 2, duration: 0.9, note: 'A5', instrument: 'flute', gain: 0.2 },
   { beat: 3, duration: 0.9, note: 'F5', instrument: 'flute', gain: 0.18 },
 
-  // 제1주제 응답 (19~31박)
+  // [1악장] 제1주제 응답 (19~31박)
   { beat: 19, duration: 0.9, note: 'Bb5', instrument: 'flute', gain: 0.18 },
   { beat: 27, duration: 0.9, note: 'G5', instrument: 'flute', gain: 0.18 },
   { beat: 30, duration: 0.9, note: 'C#6', instrument: 'flute', gain: 0.2 },
   { beat: 31, duration: 0.9, note: 'E6', instrument: 'flute', gain: 0.2 },
 
-  // 제2주제 - 천사의 대화 (32~48박, 바이올린과 교차 화답)
+  // [1악장] 제2주제 - 천사의 대화 (32~48박, 바이올린과 교차 화답)
   { beat: 34, duration: 0.45, note: 'F6', instrument: 'flute', gain: 0.22 },
   { beat: 34.5, duration: 0.45, note: 'E6', instrument: 'flute', gain: 0.2 },
   { beat: 35, duration: 0.9, note: 'C6', instrument: 'flute', gain: 0.22 },
@@ -347,7 +587,7 @@ const FLUTE_COUNTER_EVENTS = [
   { beat: 46, duration: 0.9, note: 'E6', instrument: 'flute', gain: 0.22 },
   { beat: 47, duration: 0.9, note: 'C#6', instrument: 'flute', gain: 0.2 },
 
-  // 클라이맥스 1 고음 플루트 대선율 (64~80박)
+  // [1악장] 클라이맥스 1 고음 플루트 대선율 (64~80박)
   { beat: 64, duration: 1.8, note: 'F6', instrument: 'flute', gain: 0.2 },
   { beat: 66, duration: 1.8, note: 'A6', instrument: 'flute', gain: 0.2 },
   { beat: 68, duration: 1.8, note: 'F6', instrument: 'flute', gain: 0.2 },
@@ -357,7 +597,7 @@ const FLUTE_COUNTER_EVENTS = [
   { beat: 76, duration: 1.8, note: 'G6', instrument: 'flute', gain: 0.2 },
   { beat: 78, duration: 1.8, note: 'E6', instrument: 'flute', gain: 0.19 },
 
-  // 클라이맥스 2 화려한 응답 (80~96박)
+  // [1악장] 클라이맥스 2 화려한 응답 (80~96박)
   { beat: 80, duration: 1.5, note: 'G6', instrument: 'flute', gain: 0.2 },
   { beat: 82, duration: 1.5, note: 'D6', instrument: 'flute', gain: 0.19 },
   { beat: 84, duration: 1.5, note: 'F6', instrument: 'flute', gain: 0.2 },
@@ -367,18 +607,72 @@ const FLUTE_COUNTER_EVENTS = [
   { beat: 92, duration: 1.5, note: 'E6', instrument: 'flute', gain: 0.2 },
   { beat: 94, duration: 1.8, note: 'A6', instrument: 'flute', gain: 0.22 },
 
-  // 코다 & 피날레 승천 플루트 (96~123박)
-  { beat: 96, duration: 1.8, note: 'F6', instrument: 'flute', gain: 0.2 },
-  { beat: 98, duration: 1.8, note: 'A6', instrument: 'flute', gain: 0.2 },
-  { beat: 100, duration: 1.8, note: 'F6', instrument: 'flute', gain: 0.2 },
-  { beat: 104, duration: 1.8, note: 'G6', instrument: 'flute', gain: 0.2 },
-  { beat: 108, duration: 1.8, note: 'F6', instrument: 'flute', gain: 0.2 },
-  { beat: 112, duration: 1.8, note: 'F6', instrument: 'flute', gain: 0.21 },
-  { beat: 116, duration: 1.8, note: 'E6', instrument: 'flute', gain: 0.21 },
-  { beat: 118, duration: 1.8, note: 'A6', instrument: 'flute', gain: 0.22 },
-  { beat: 120, duration: 3.4, note: 'A6', instrument: 'flute', gain: 0.22 },
-  { beat: 120.5, duration: 2.8, note: 'F#6', instrument: 'flute', gain: 0.18 },
+  // [2악장] 서정적 간주 - 천상의 플루트 독주 및 교차 화답 (96~144박)
+  { beat: 97.5, duration: 0.45, note: 'A6', instrument: 'flute', gain: 0.22 },
+  { beat: 98, duration: 1.6, note: 'F6', instrument: 'flute', gain: 0.22 },
+  { beat: 100.5, duration: 0.9, note: 'D6', instrument: 'flute', gain: 0.2 },
+  { beat: 102, duration: 1.6, note: 'F6', instrument: 'flute', gain: 0.22 },
+  { beat: 105.5, duration: 0.45, note: 'G6', instrument: 'flute', gain: 0.22 },
+  { beat: 106, duration: 1.6, note: 'A6', instrument: 'flute', gain: 0.22 },
+  { beat: 108.5, duration: 0.9, note: 'E6', instrument: 'flute', gain: 0.2 },
+  { beat: 110, duration: 1.6, note: 'G6', instrument: 'flute', gain: 0.22 },
+  { beat: 113, duration: 0.9, note: 'G6', instrument: 'flute', gain: 0.21 },
+  { beat: 114.5, duration: 1.2, note: 'F6', instrument: 'flute', gain: 0.21 },
+  { beat: 117, duration: 0.9, note: 'A6', instrument: 'flute', gain: 0.22 },
+  { beat: 118.5, duration: 1.2, note: 'F6', instrument: 'flute', gain: 0.21 },
+  { beat: 121.5, duration: 0.9, note: 'F6', instrument: 'flute', gain: 0.21 },
+  { beat: 123, duration: 0.9, note: 'D6', instrument: 'flute', gain: 0.2 },
+  { beat: 126, duration: 1.6, note: 'E6', instrument: 'flute', gain: 0.22 },
+  { beat: 129, duration: 1.4, note: 'A6', instrument: 'flute', gain: 0.21 },
+  { beat: 133, duration: 1.4, note: 'G6', instrument: 'flute', gain: 0.21 },
+  { beat: 137, duration: 1.4, note: 'F6', instrument: 'flute', gain: 0.21 },
+  { beat: 141, duration: 1.4, note: 'E6', instrument: 'flute', gain: 0.22 },
+  { beat: 143, duration: 0.9, note: 'A6', instrument: 'flute', gain: 0.22 },
+
+  // [3악장] 카덴차 화려한 플루트 에코 (144~176박)
+  { beat: 147, duration: 0.9, note: 'F6', instrument: 'flute', gain: 0.19 },
+  { beat: 151, duration: 0.9, note: 'G6', instrument: 'flute', gain: 0.19 },
+  { beat: 155, duration: 0.9, note: 'E6', instrument: 'flute', gain: 0.2 },
+  { beat: 159, duration: 0.9, note: 'A6', instrument: 'flute', gain: 0.21 },
+  { beat: 163, duration: 0.9, note: 'F6', instrument: 'flute', gain: 0.2 },
+  { beat: 167, duration: 0.9, note: 'G6', instrument: 'flute', gain: 0.2 },
+  { beat: 171, duration: 0.9, note: 'A6', instrument: 'flute', gain: 0.21 },
+  { beat: 174, duration: 1.6, note: 'A6', instrument: 'flute', gain: 0.22 },
+
+  // [파이널 폭풍] 압도적 고음 플루트 대선율 (176~208박)
+  { beat: 176, duration: 1.8, note: 'F6', instrument: 'flute', gain: 0.21 },
+  { beat: 178, duration: 1.8, note: 'A6', instrument: 'flute', gain: 0.22 },
+  { beat: 180, duration: 1.8, note: 'F6', instrument: 'flute', gain: 0.21 },
+  { beat: 182, duration: 1.8, note: 'D6', instrument: 'flute', gain: 0.2 },
+  { beat: 184, duration: 1.8, note: 'F6', instrument: 'flute', gain: 0.21 },
+  { beat: 186, duration: 1.8, note: 'A6', instrument: 'flute', gain: 0.22 },
+  { beat: 188, duration: 1.8, note: 'G6', instrument: 'flute', gain: 0.21 },
+  { beat: 190, duration: 1.8, note: 'E6', instrument: 'flute', gain: 0.2 },
+  { beat: 192, duration: 1.5, note: 'G6', instrument: 'flute', gain: 0.21 },
+  { beat: 194, duration: 1.5, note: 'D6', instrument: 'flute', gain: 0.2 },
+  { beat: 196, duration: 1.5, note: 'F6', instrument: 'flute', gain: 0.21 },
+  { beat: 198, duration: 1.5, note: 'A6', instrument: 'flute', gain: 0.22 },
+  { beat: 200, duration: 1.5, note: 'F6', instrument: 'flute', gain: 0.21 },
+  { beat: 202, duration: 1.5, note: 'D6', instrument: 'flute', gain: 0.2 },
+  { beat: 204, duration: 1.5, note: 'E6', instrument: 'flute', gain: 0.21 },
+  { beat: 206, duration: 1.8, note: 'A6', instrument: 'flute', gain: 0.23 },
+
+  // [코다 & 피날레] 승천 플루트 & 피카르디 D장조 대단원 (208~239박)
+  { beat: 208, duration: 1.8, note: 'F6', instrument: 'flute', gain: 0.21 },
+  { beat: 210, duration: 1.8, note: 'A6', instrument: 'flute', gain: 0.21 },
+  { beat: 212, duration: 1.8, note: 'F6', instrument: 'flute', gain: 0.21 },
+  { beat: 216, duration: 1.8, note: 'G6', instrument: 'flute', gain: 0.21 },
+  { beat: 220, duration: 1.8, note: 'F6', instrument: 'flute', gain: 0.21 },
+  { beat: 224, duration: 1.8, note: 'F6', instrument: 'flute', gain: 0.22 },
+  { beat: 228, duration: 1.8, note: 'G6', instrument: 'flute', gain: 0.22 },
+  { beat: 232, duration: 1.8, note: 'E6', instrument: 'flute', gain: 0.22 },
+  { beat: 234, duration: 1.8, note: 'A6', instrument: 'flute', gain: 0.23 },
+  { beat: 236, duration: 3.4, note: 'A6', instrument: 'flute', gain: 0.24 },
+  { beat: 236.5, duration: 2.8, note: 'F#6', instrument: 'flute', gain: 0.2 },
 ];
+
+// 천상의 종소리를 울릴 주요 전환 마디 목록
+const BELL_BARS = new Set([0, 8, 16, 20, 24, 26, 28, 30, 32, 36, 40, 44, 48, 52, 56]);
 
 // 반주(오케스트라 스트링, 플루트 대선율, 하프 아르페지오, 팀파니, 베이스, 종소리, 퍼커션) 생성
 function buildSynthEvents(usedMelodyIndices) {
@@ -395,13 +689,28 @@ function buildSynthEvents(usedMelodyIndices) {
     const isThemeB = item.section === 'themeB';
     const isDev = item.section === 'dev' || item.section === 'devBuild';
     const isChorus = item.section === 'chorus1' || item.section === 'chorus2';
+    const isInterlude1 = item.section === 'interlude1';
+    const isInterlude2 = item.section === 'interlude2';
+    const isInterludeBridge = item.section === 'interludeBridge' || item.section === 'interludeBuild';
+    const isCadenza = item.section === 'cadenza1' || item.section === 'cadenza2' || item.section === 'cadenzaBuild';
+    const isFinalStorm = item.section === 'finalStorm1' || item.section === 'finalStorm2';
     const isCoda = item.section === 'coda';
     const isFinale = item.section === 'finale' || item.section === 'finaleBuild';
     const isEnding = item.section === 'ending';
-    const isBuild = item.section === 'devBuild' || item.section === 'finaleBuild';
+    const isBuild = item.section === 'devBuild'
+      || item.section === 'interludeBuild'
+      || item.section === 'cadenzaBuild'
+      || item.section === 'finaleBuild';
+    const isPeak = isChorus || isFinalStorm || isFinale;
 
     // 웅장한 풀 오케스트라 스트링 패드
-    const stringGain = isChorus || isFinale || isEnding ? 0.14 : isDev || isCoda ? 0.12 : 0.1;
+    const stringGain = isFinalStorm || isFinale || isEnding
+      ? 0.15
+      : isChorus || isCadenza
+        ? 0.14
+        : isDev || isCoda || isInterludeBridge
+          ? 0.12
+          : 0.1;
     for (const padNote of chord.pad) {
       events.push({
         beat: startBeat,
@@ -412,15 +721,23 @@ function buildSynthEvents(usedMelodyIndices) {
       });
     }
 
-    // 바로크 하프/쳄발로 고속 아르페지오 (8분음표 패턴)
+    // 바로크 하프/쳄발로 아르페지오 (2악장 간주에서는 맑은 하프 분산 화음)
     if (!isEnding) {
-      const arpPattern = [0, 1, 2, 3, 2, 1, 2, 3];
-      const arpGain = isChorus || isFinale ? 0.13 : isIntro ? 0.1 : 0.11;
+      const arpPattern = isInterlude1 || isInterlude2
+        ? [0, 1, 2, 3, 1, 2, 3, 2]
+        : [0, 1, 2, 3, 2, 1, 2, 3];
+      const arpGain = isPeak || isCadenza
+        ? 0.13
+        : isInterlude1 || isInterlude2
+          ? 0.14
+          : isIntro
+            ? 0.1
+            : 0.11;
       for (let step = 0; step < 8; step += 1) {
         const arpNote = chord.arp[arpPattern[step]];
         events.push({
           beat: startBeat + step * 0.5,
-          duration: 0.35,
+          duration: isInterlude1 || isInterlude2 ? 0.55 : 0.35,
           note: arpNote,
           instrument: 'pluck',
           gain: arpGain,
@@ -432,10 +749,10 @@ function buildSynthEvents(usedMelodyIndices) {
       finaleArp.forEach((arpNote, idx) => {
         events.push({
           beat: startBeat + idx * 0.25,
-          duration: 2.2,
+          duration: 2.4,
           note: arpNote,
           instrument: 'pluck',
-          gain: 0.15,
+          gain: 0.16,
         });
       });
     }
@@ -444,22 +761,22 @@ function buildSynthEvents(usedMelodyIndices) {
     if (isEnding) {
       events.push({
         beat: startBeat,
-        duration: 3.6,
+        duration: 3.8,
         note: chord.bass,
         instrument: 'bass',
-        gain: 0.36,
+        gain: 0.38,
       });
-    } else if (isIntro) {
+    } else if (isIntro || isInterlude1) {
       events.push({
         beat: startBeat,
         duration: 3.5,
         note: chord.bass,
         instrument: 'bass',
-        gain: 0.26,
+        gain: 0.25,
       });
     } else {
-      const bassStep = isChorus || isFinale ? 1 : 2;
-      const bassGain = isChorus || isFinale ? 0.33 : 0.28;
+      const bassStep = isPeak || isCadenza ? 1 : 2;
+      const bassGain = isFinalStorm || isFinale ? 0.35 : isChorus || isCadenza ? 0.33 : 0.28;
       for (let offset = 0; offset < 4; offset += bassStep) {
         events.push({
           beat: startBeat + offset,
@@ -471,70 +788,79 @@ function buildSynthEvents(usedMelodyIndices) {
       }
     }
 
-    // 천상의 종소리 (주요 마디 전환점 및 피날레)
-    if (item.bar === 0 || item.bar === 8 || item.bar === 16 || item.bar === 20 || item.bar === 24 || item.bar === 28) {
+    // 천상의 종소리 (주요 마디 전환점, 2악장 간주 및 피날레)
+    if (BELL_BARS.has(item.bar)) {
       events.push({
         beat: startBeat,
         duration: 2.4,
         note: chord.arp[3],
         instrument: 'bell',
-        gain: isChorus || isFinale ? 0.2 : 0.16,
+        gain: isPeak ? 0.2 : isInterlude1 || isInterlude2 ? 0.19 : 0.16,
+      });
+    }
+    if (isInterlude1 || isInterlude2) {
+      events.push({
+        beat: startBeat + 2,
+        duration: 1.8,
+        note: chord.arp[2],
+        instrument: 'bell',
+        gain: 0.13,
       });
     }
     if (isEnding) {
-      events.push({ beat: startBeat, duration: 3.6, note: 'D6', instrument: 'bell', gain: 0.24 });
-      events.push({ beat: startBeat + 0.5, duration: 3.0, note: 'A5', instrument: 'bell', gain: 0.18 });
-      events.push({ beat: startBeat + 1.0, duration: 2.5, note: 'F#5', instrument: 'bell', gain: 0.18 });
+      events.push({ beat: startBeat, duration: 3.8, note: 'D6', instrument: 'bell', gain: 0.25 });
+      events.push({ beat: startBeat + 0.5, duration: 3.2, note: 'A5', instrument: 'bell', gain: 0.2 });
+      events.push({ beat: startBeat + 1.0, duration: 2.6, note: 'F#5', instrument: 'bell', gain: 0.2 });
     }
 
     // 강렬한 팀파니 (임팩트 & 빌드업 크레센도 롤)
     if (isEnding) {
-      events.push({ beat: startBeat, duration: 1.5, note: chord.timpani, instrument: 'drum', gain: 0.48 });
-      events.push({ beat: startBeat, duration: 0.25, note: null, instrument: 'kick', gain: 0.5 });
+      events.push({ beat: startBeat, duration: 1.6, note: chord.timpani, instrument: 'drum', gain: 0.5 });
+      events.push({ beat: startBeat, duration: 0.25, note: null, instrument: 'kick', gain: 0.52 });
       continue;
     }
 
     if (isBuild) {
-      // 클라이맥스/피날레 직전 8분음표 팀파니 크레센도 롤
+      // 클라이맥스/카덴차/피날레 직전 8분음표 팀파니 크레센도 롤
       for (let step = 0; step < 8; step += 1) {
         events.push({
           beat: startBeat + step * 0.5,
           duration: 0.4,
           note: chord.timpani,
           instrument: 'drum',
-          gain: 0.2 + step * 0.032,
+          gain: 0.2 + step * 0.034,
         });
       }
-    } else if (isIntro) {
-      if (item.bar === 0 || item.bar === 2) {
-        events.push({ beat: startBeat, duration: 1.1, note: chord.timpani, instrument: 'drum', gain: 0.34 });
+    } else if (isIntro || isInterlude1) {
+      if (item.bar === 0 || item.bar === 2 || item.bar === 24) {
+        events.push({ beat: startBeat, duration: 1.1, note: chord.timpani, instrument: 'drum', gain: 0.3 });
       }
-    } else {
+    } else if (!isInterlude2) {
       events.push({
         beat: startBeat,
         duration: 0.9,
         note: chord.timpani,
         instrument: 'drum',
-        gain: isChorus || isFinale ? 0.42 : 0.32,
+        gain: isFinalStorm || isFinale ? 0.45 : isChorus || isCadenza ? 0.4 : 0.32,
       });
-      if (isChorus || isFinale || isCoda) {
+      if (isPeak || isCadenza || isCoda) {
         events.push({
           beat: startBeat + 2.5,
           duration: 0.65,
           note: chord.timpani,
           instrument: 'drum',
-          gain: 0.3,
+          gain: isFinalStorm ? 0.34 : 0.3,
         });
       }
     }
 
-    // 오케스트라 행진 퍼커션 (킥, 스네어, 하이햇)
-    if (isIntro && item.bar < 2) {
+    // 오케스트라 행진 퍼커션 (서곡 초반 및 서정적 2악장 아다지오에서는 휴식)
+    if ((isIntro && item.bar < 2) || isInterlude1) {
       continue;
     }
 
     // 하이햇 (8분음표 추진력)
-    const hatStep = isIntro ? 1 : 0.5;
+    const hatStep = isIntro || isInterlude2 ? 1 : 0.5;
     for (let offset = 0; offset < 4; offset += hatStep) {
       const isOffbeat = offset % 1 !== 0;
       events.push({
@@ -542,23 +868,35 @@ function buildSynthEvents(usedMelodyIndices) {
         duration: 0.08,
         note: null,
         instrument: 'hat',
-        gain: isOffbeat ? 0.08 : 0.13,
+        gain: isInterlude2 ? 0.08 : isOffbeat ? 0.08 : 0.13,
       });
     }
 
-    if (!isIntro) {
+    if (!isIntro && !isInterlude2) {
       // 킥
-      events.push({ beat: startBeat, duration: 0.2, note: null, instrument: 'kick', gain: 0.46 });
-      events.push({ beat: startBeat + 2, duration: 0.2, note: null, instrument: 'kick', gain: 0.42 });
-      if (isChorus || isFinale) {
-        events.push({ beat: startBeat + 1.5, duration: 0.18, note: null, instrument: 'kick', gain: 0.34 });
-        events.push({ beat: startBeat + 3.5, duration: 0.18, note: null, instrument: 'kick', gain: 0.34 });
+      events.push({
+        beat: startBeat,
+        duration: 0.2,
+        note: null,
+        instrument: 'kick',
+        gain: isFinalStorm || isFinale ? 0.48 : 0.46,
+      });
+      events.push({
+        beat: startBeat + 2,
+        duration: 0.2,
+        note: null,
+        instrument: 'kick',
+        gain: isFinalStorm || isFinale ? 0.44 : 0.42,
+      });
+      if (isPeak || isCadenza) {
+        events.push({ beat: startBeat + 1.5, duration: 0.18, note: null, instrument: 'kick', gain: 0.35 });
+        events.push({ beat: startBeat + 3.5, duration: 0.18, note: null, instrument: 'kick', gain: 0.35 });
       }
 
       // 행진 스네어 리듬
       events.push({ beat: startBeat + 1, duration: 0.18, note: null, instrument: 'snare', gain: 0.26 });
       events.push({ beat: startBeat + 3, duration: 0.18, note: null, instrument: 'snare', gain: 0.28 });
-      if (isThemeA || isThemeB || isDev || isChorus || isCoda || isFinale) {
+      if (isThemeA || isThemeB || isDev || isInterludeBridge || isCadenza || isPeak || isCoda) {
         events.push({ beat: startBeat + 3.5, duration: 0.14, note: null, instrument: 'snare', gain: 0.2 });
       }
     }
@@ -568,9 +906,9 @@ function buildSynthEvents(usedMelodyIndices) {
   return events;
 }
 
-// 4키 채보 (총 208개 노트, 양손 동시타 17회, 교차 홀드 0건, 동일 레인 겹침 0건)
+// 4키 채보 (총 394개 노트, 양손 동시타, 8분 스트림 & 16분 패시지, 교차 홀드 0건, 동일 레인 겹침 0건)
 const NOTES = [
-  // 인트로 솔로 등장 (4~16박)
+  // [1악장] 인트로 솔로 등장 (4~16박)
   { beat: 4, lane: 0 },
   { beat: 5, lane: 1 },
   { beat: 6, lane: 3 },
@@ -587,7 +925,7 @@ const NOTES = [
   { beat: 15, lane: 2 },
   { beat: 15.5, lane: 3 },
 
-  // 제1주제 - 폭풍의 서막 (16~32박)
+  // [1악장] 제1주제 - 폭풍의 서막 (16~32박)
   { beat: 16, lane: 0 },
   { beat: 16, lane: 3 },
   { beat: 16.5, lane: 2 },
@@ -618,7 +956,7 @@ const NOTES = [
   { beat: 29, lane: 0 },
   { beat: 30, lane: 2, length: 1.5 },
 
-  // 제2주제 - 천사의 대화 (32~48박)
+  // [1악장] 제2주제 - 천사의 대화 (32~48박)
   { beat: 32, lane: 0 },
   { beat: 32, lane: 2 },
   { beat: 32.5, lane: 1 },
@@ -642,7 +980,7 @@ const NOTES = [
   { beat: 45, lane: 2 },
   { beat: 46, lane: 1, length: 1.5 },
 
-  // 발전부 - 바로크 카덴차 (48~64박)
+  // [1악장] 발전부 - 바로크 카덴차 (48~64박)
   { beat: 48, lane: 0 },
   { beat: 48, lane: 3 },
   { beat: 49, lane: 2 },
@@ -675,7 +1013,7 @@ const NOTES = [
   { beat: 62.75, lane: 3 },
   { beat: 63, lane: 2 },
 
-  // 클라이맥스 1 - 천상의 협주 (64~80박)
+  // [1악장] 클라이맥스 1 - 천상의 협주 (64~80박)
   { beat: 64, lane: 0 },
   { beat: 64, lane: 3 },
   { beat: 64.5, lane: 2 },
@@ -708,7 +1046,7 @@ const NOTES = [
   { beat: 78, lane: 1 },
   { beat: 79, lane: 0 },
 
-  // 클라이맥스 2 - 파가니니 폭풍 (80~96박)
+  // [1악장] 클라이맥스 2 - 1차 파가니니 폭풍 (80~96박)
   { beat: 80, lane: 0 },
   { beat: 80, lane: 3 },
   { beat: 80.5, lane: 2 },
@@ -749,50 +1087,250 @@ const NOTES = [
   { beat: 94.5, lane: 3 },
   { beat: 95, lane: 1 },
 
-  // 코다 - 성스러운 승천 (96~112박)
+  // [2악장] 서정적 간주 1 - 천상의 아다지오 (96~112박)
   { beat: 96, lane: 0 },
   { beat: 96, lane: 3 },
   { beat: 97, lane: 1 },
-  { beat: 98, lane: 3 },
-  { beat: 99, lane: 2 },
-  { beat: 100, lane: 0 },
-  { beat: 101, lane: 3 },
-  { beat: 102, lane: 1 },
+  { beat: 98, lane: 2, length: 1.5 },
+  { beat: 100, lane: 3 },
+  { beat: 101, lane: 1 },
+  { beat: 102, lane: 2 },
   { beat: 103, lane: 0 },
-  { beat: 104, lane: 1 },
   { beat: 104, lane: 3 },
   { beat: 105, lane: 2 },
-  { beat: 106, lane: 0 },
-  { beat: 106.5, lane: 1 },
-  { beat: 107, lane: 2 },
-  { beat: 108, lane: 3 },
-  { beat: 108.5, lane: 2 },
-  { beat: 109, lane: 1 },
-  { beat: 109.5, lane: 0 },
-  { beat: 110, lane: 3, length: 1.5 },
+  { beat: 106, lane: 0, length: 1.5 },
+  { beat: 108, lane: 1 },
+  { beat: 109, lane: 3 },
+  { beat: 110, lane: 1, length: 1.5 },
 
-  // 피날레 - 빛의 대단원 (112~123박)
+  // [2악장] 서정적 간주 2 - 플루트와 하프, 종소리의 대화 (112~128박)
   { beat: 112, lane: 0 },
-  { beat: 112, lane: 2 },
-  { beat: 112.5, lane: 1 },
-  { beat: 113, lane: 3 },
-  { beat: 113.5, lane: 2 },
-  { beat: 114, lane: 0 },
-  { beat: 114.5, lane: 1 },
+  { beat: 112, lane: 3 },
+  { beat: 113, lane: 2 },
+  { beat: 113.5, lane: 1 },
+  { beat: 114, lane: 2 },
   { beat: 115, lane: 3 },
-  { beat: 116, lane: 3 },
-  { beat: 116.25, lane: 2 },
-  { beat: 116.5, lane: 1 },
-  { beat: 116.75, lane: 0 },
+  { beat: 116, lane: 2 },
   { beat: 117, lane: 0 },
-  { beat: 117.25, lane: 1 },
-  { beat: 117.5, lane: 2 },
-  { beat: 117.75, lane: 3 },
-  { beat: 118, lane: 1 },
-  { beat: 118.5, lane: 2 },
-  { beat: 119, lane: 3 },
-  { beat: 120, lane: 0, length: 3.0 },
-  { beat: 120, lane: 3, length: 3.0 },
+  { beat: 118, lane: 3 },
+  { beat: 119, lane: 1 },
+  { beat: 120, lane: 1 },
+  { beat: 120, lane: 3 },
+  { beat: 121, lane: 3 },
+  { beat: 122, lane: 2 },
+  { beat: 123, lane: 0 },
+  { beat: 124, lane: 0 },
+  { beat: 124.5, lane: 1 },
+  { beat: 125, lane: 2 },
+  { beat: 125.5, lane: 3 },
+  { beat: 126, lane: 2, length: 1.5 },
+
+  // [2악장] 브릿지 - 새벽의 전조 (128~144박)
+  { beat: 128, lane: 1 },
+  { beat: 128, lane: 3 },
+  { beat: 129, lane: 0 },
+  { beat: 130, lane: 2 },
+  { beat: 131, lane: 3 },
+  { beat: 132, lane: 3 },
+  { beat: 133, lane: 1 },
+  { beat: 134, lane: 0 },
+  { beat: 134.5, lane: 1 },
+  { beat: 135, lane: 2 },
+  { beat: 136, lane: 0 },
+  { beat: 136, lane: 3 },
+  { beat: 137, lane: 1 },
+  { beat: 138, lane: 2 },
+  { beat: 139, lane: 3 },
+  { beat: 140, lane: 0 },
+  { beat: 140, lane: 2 },
+  { beat: 141, lane: 0 },
+  { beat: 142, lane: 1 },
+  { beat: 142.25, lane: 2 },
+  { beat: 142.5, lane: 3 },
+  { beat: 142.75, lane: 2 },
+  { beat: 143, lane: 3 },
+
+  // [3악장] 바이올린 카덴차 1 - 비상하는 활시위 (144~160박)
+  { beat: 144, lane: 0 },
+  { beat: 144, lane: 3 },
+  { beat: 144.5, lane: 2 },
+  { beat: 145, lane: 1 },
+  { beat: 145.5, lane: 2 },
+  { beat: 146, lane: 3 },
+  { beat: 146.25, lane: 2 },
+  { beat: 146.5, lane: 1 },
+  { beat: 146.75, lane: 0 },
+  { beat: 147, lane: 1 },
+  { beat: 148, lane: 1 },
+  { beat: 148, lane: 3 },
+  { beat: 149, lane: 0 },
+  { beat: 149.5, lane: 1 },
+  { beat: 150, lane: 2 },
+  { beat: 150.5, lane: 3 },
+  { beat: 151, lane: 1 },
+  { beat: 152, lane: 0 },
+  { beat: 153, lane: 2 },
+  { beat: 154, lane: 3 },
+  { beat: 154.25, lane: 2 },
+  { beat: 154.5, lane: 1 },
+  { beat: 154.75, lane: 0 },
+  { beat: 155, lane: 1 },
+  { beat: 156, lane: 0 },
+  { beat: 156, lane: 3 },
+  { beat: 157, lane: 1 },
+  { beat: 158, lane: 2 },
+  { beat: 159, lane: 3 },
+
+  // [3악장] 바이올린 카덴차 2 - 극한의 비르투오소 (160~176박)
+  { beat: 160, lane: 0 },
+  { beat: 160, lane: 2 },
+  { beat: 160.5, lane: 1 },
+  { beat: 161, lane: 2 },
+  { beat: 161.5, lane: 1 },
+  { beat: 162, lane: 3 },
+  { beat: 162.25, lane: 2 },
+  { beat: 162.5, lane: 1 },
+  { beat: 162.75, lane: 0 },
+  { beat: 163, lane: 2 },
+  { beat: 164, lane: 0 },
+  { beat: 165, lane: 2 },
+  { beat: 166, lane: 3 },
+  { beat: 167, lane: 1 },
+  { beat: 168, lane: 1 },
+  { beat: 168, lane: 3 },
+  { beat: 168.5, lane: 0 },
+  { beat: 169, lane: 1 },
+  { beat: 169.5, lane: 2 },
+  { beat: 170, lane: 3 },
+  { beat: 170.25, lane: 2 },
+  { beat: 170.5, lane: 1 },
+  { beat: 170.75, lane: 0 },
+  { beat: 171, lane: 2 },
+  { beat: 172, lane: 0 },
+  { beat: 172, lane: 2 },
+  { beat: 172.5, lane: 1 },
+  { beat: 173, lane: 0 },
+  { beat: 173.5, lane: 1 },
+  { beat: 174, lane: 0 },
+  { beat: 174.25, lane: 1 },
+  { beat: 174.5, lane: 2 },
+  { beat: 174.75, lane: 3 },
+  { beat: 175, lane: 2 },
+  { beat: 175.5, lane: 3 },
+
+  // [파이널 폭풍 1] 풀 오케스트라·팀파니 대격돌 (176~192박)
+  { beat: 176, lane: 0 },
+  { beat: 176, lane: 3 },
+  { beat: 177, lane: 1 },
+  { beat: 177.5, lane: 2 },
+  { beat: 178, lane: 1 },
+  { beat: 178.5, lane: 2 },
+  { beat: 179, lane: 3 },
+  { beat: 180, lane: 0 },
+  { beat: 180, lane: 3 },
+  { beat: 180.5, lane: 2 },
+  { beat: 181, lane: 1 },
+  { beat: 181.5, lane: 0 },
+  { beat: 182, lane: 3 },
+  { beat: 182.25, lane: 2 },
+  { beat: 182.5, lane: 1 },
+  { beat: 182.75, lane: 0 },
+  { beat: 183, lane: 1 },
+  { beat: 184, lane: 1 },
+  { beat: 184, lane: 3 },
+  { beat: 185, lane: 0 },
+  { beat: 186, lane: 2 },
+  { beat: 186.5, lane: 3 },
+  { beat: 187, lane: 2 },
+  { beat: 188, lane: 0 },
+  { beat: 188, lane: 3 },
+  { beat: 189, lane: 1 },
+  { beat: 190, lane: 2 },
+  { beat: 191, lane: 3 },
+
+  // [파이널 폭풍 2] 파가니니 대폭주 (192~208박)
+  { beat: 192, lane: 0 },
+  { beat: 192, lane: 3 },
+  { beat: 192.5, lane: 2 },
+  { beat: 193, lane: 1 },
+  { beat: 193.5, lane: 2 },
+  { beat: 194, lane: 0 },
+  { beat: 194.25, lane: 1 },
+  { beat: 194.5, lane: 2 },
+  { beat: 194.75, lane: 1 },
+  { beat: 195, lane: 0 },
+  { beat: 196, lane: 1 },
+  { beat: 196, lane: 3 },
+  { beat: 196.5, lane: 0 },
+  { beat: 197, lane: 2 },
+  { beat: 198, lane: 0 },
+  { beat: 198.25, lane: 1 },
+  { beat: 198.5, lane: 2 },
+  { beat: 198.75, lane: 3 },
+  { beat: 199, lane: 2 },
+  { beat: 200, lane: 0 },
+  { beat: 200, lane: 3 },
+  { beat: 201, lane: 1 },
+  { beat: 202, lane: 3 },
+  { beat: 202.5, lane: 2 },
+  { beat: 203, lane: 1 },
+  { beat: 204, lane: 0 },
+  { beat: 204, lane: 3 },
+  { beat: 204.5, lane: 2 },
+  { beat: 205, lane: 1 },
+  { beat: 205.5, lane: 0 },
+  { beat: 206, lane: 1 },
+  { beat: 206.5, lane: 2 },
+  { beat: 207, lane: 3 },
+
+  // [코다] 성스러운 승천 (208~224박)
+  { beat: 208, lane: 0 },
+  { beat: 208, lane: 3 },
+  { beat: 209, lane: 1 },
+  { beat: 210, lane: 3 },
+  { beat: 211, lane: 2 },
+  { beat: 212, lane: 0 },
+  { beat: 213, lane: 3 },
+  { beat: 214, lane: 1 },
+  { beat: 215, lane: 0 },
+  { beat: 216, lane: 1 },
+  { beat: 216, lane: 3 },
+  { beat: 217, lane: 2 },
+  { beat: 218, lane: 0 },
+  { beat: 218.5, lane: 1 },
+  { beat: 219, lane: 2 },
+  { beat: 220, lane: 3 },
+  { beat: 220.5, lane: 2 },
+  { beat: 221, lane: 1 },
+  { beat: 221.5, lane: 0 },
+  { beat: 222, lane: 3, length: 1.5 },
+
+  // [피날레] 찬란한 피카르디 D장조 대단원 (224~239박)
+  { beat: 224, lane: 0 },
+  { beat: 224, lane: 2 },
+  { beat: 224.5, lane: 1 },
+  { beat: 225, lane: 3 },
+  { beat: 225.5, lane: 2 },
+  { beat: 226, lane: 0 },
+  { beat: 226.5, lane: 1 },
+  { beat: 227, lane: 3 },
+  { beat: 228, lane: 0 },
+  { beat: 228, lane: 3 },
+  { beat: 229, lane: 1 },
+  { beat: 230, lane: 2 },
+  { beat: 231, lane: 3 },
+  { beat: 232, lane: 3 },
+  { beat: 232.25, lane: 2 },
+  { beat: 232.5, lane: 1 },
+  { beat: 232.75, lane: 0 },
+  { beat: 233, lane: 1 },
+  { beat: 233.25, lane: 2 },
+  { beat: 233.5, lane: 3 },
+  { beat: 233.75, lane: 2 },
+  { beat: 234, lane: 1 },
+  { beat: 235, lane: 3 },
+  { beat: 236, lane: 0, length: 3.0 },
+  { beat: 236, lane: 3, length: 3.0 },
 ];
 
 // 동시타 보조 화음 음정을 해당 마디 코드에서 선택
