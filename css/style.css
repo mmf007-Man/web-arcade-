@@ -62,6 +62,23 @@ body {
   }
 }
 
+/* 전체화면: 9:16 틀 제한을 풀어 화면을 꽉 채움 (js/main.js의 FULLSCREEN_STAGE_QUERY와 동일한 조건) */
+@media (min-width: 600px) and (min-height: 600px) {
+  html.is-fullscreen body {
+    padding: 0;
+  }
+
+  html.is-fullscreen .mobile-app-wrapper {
+    max-width: none;
+    min-height: 100dvh;
+    max-height: none;
+    height: 100dvh;
+    aspect-ratio: auto;
+    border: none;
+    border-radius: 0;
+  }
+}
+
 /* 상단 헤더 슬림화 (고정) */
 .arcade-header {
   flex-shrink: 0;
@@ -293,6 +310,48 @@ body {
   gap: 6px;
 }
 
+.modal-header-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.modal-fullscreen-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 2px 6px;
+  display: flex;
+  align-items: center;
+}
+
+/* display 지정이 hidden 속성을 덮어쓰지 않도록 따로 숨김 */
+.modal-fullscreen-btn[hidden] {
+  display: none;
+}
+
+.modal-fullscreen-btn svg {
+  width: 0.75em;
+  height: 0.75em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.modal-fullscreen-btn .modal-fs-icon-exit,
+html.is-fullscreen .modal-fullscreen-btn .modal-fs-icon-enter {
+  display: none;
+}
+
+html.is-fullscreen .modal-fullscreen-btn .modal-fs-icon-exit {
+  display: block;
+}
+
 .modal-close-btn {
   background: transparent;
   border: none;
@@ -312,12 +371,24 @@ body {
   flex: 1;
 }
 
-/* 태블릿용 게임 무대 (js/main.js가 생성, 확대는 transform으로만 처리) */
+/* 게임 무대 (js/main.js가 생성, 태블릿·전체화면에서만 켜고 확대는 transform으로만 처리) */
 .modal-content.has-stage {
   position: relative;
 }
 
+/* 꺼진 무대: 컨테이너와 같은 정렬로 안쪽을 채움 (게임 바깥 여백의 스와이프도 무대가 받도록) */
 .game-stage {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  min-height: min-content; /* 창보다 높은 게임의 아래쪽 여백 유지 */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-items: safe center;
+}
+
+.game-stage.is-active {
   position: absolute;
   top: 8px; /* .modal-content의 상단 padding과 동일 */
   left: 50%;
@@ -426,6 +497,7 @@ body {
     font-size: 1.15rem;
   }
 
+  .modal-fullscreen-btn,
   .modal-close-btn {
     font-size: 1.8rem;
     padding: 2px 10px;

@@ -143,3 +143,14 @@
   - 귤과 색이 비슷한 감을 빼서 11단계를 10단계(체리~수박)로 변경.
   - 단계만 줄이면 버티는 난이도가 그대로여서, 과일 크기도 조금씩 줄임. 자동 플레이 기준으로 약 40% 더 오래 진행됨.
 - **관련 파일**: [`games/fruit-merge/index.js`](../games/fruit-merge/index.js), [`games/fruit-merge/logic/world.js`](../games/fruit-merge/logic/world.js), [`games/fruit-merge/utils/sound.js`](../games/fruit-merge/utils/sound.js)
+
+---
+
+### 16. 🖥️ 게임 창 전체화면 버튼 추가
+- **배경**: 웹 브라우저에서 플레이할 때 전체화면을 쓸 수 있게 해 달라는 요청.
+- **조치 사항**:
+  - 게임 창 닫기 버튼 왼쪽에 전체화면 버튼 추가. 지원하지 않는 브라우저(아이폰 등)에서는 숨김.
+  - 큰 화면의 전체화면에서는 9:16 틀을 풀고 게임 무대를 켜서 확대. 전환해도 게임은 다시 시작되지 않음.
+  - 게임 창을 닫으면 전체화면도 해제. 전체화면 중 ESC는 전체화면만 해제.
+  - KBO 야구는 스스로 화면을 채우므로 `responsive: true` 지정.
+- **관련 파일**: [`index.html`](../index.html), [`js/main.js`](../js/main.js), [`css/style.css`](../css/style.css), [`games/baseball/index.js`](../games/baseball/index.js)

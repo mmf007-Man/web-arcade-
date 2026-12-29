@@ -2,8 +2,41 @@ import { gameRegistry } from './registry.js';
 
 // 태블릿 판정 (css/style.css의 태블릿 미디어 쿼리와 동일한 조건)
 const TABLET_QUERY = '(pointer: coarse) and (min-width: 600px) and (min-height: 600px)';
+// 전체화면에서 무대를 켜는 화면 크기 (css/style.css의 전체화면 미디어 쿼리와 동일한 조건)
+const FULLSCREEN_STAGE_QUERY = '(min-width: 600px) and (min-height: 600px)';
 const STAGE_WIDTH = 390; // 무대의 레이아웃 폭 (휴대폰 화면 기준)
 const STAGE_MAX_SCALE = 2.5;
+
+// 전체화면 API (구형 사파리는 webkit 접두어 사용)
+const getFullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+
+const isFullscreenSupported = () => {
+  const root = document.documentElement;
+  return Boolean(
+    (document.fullscreenEnabled && root.requestFullscreen) ||
+    (document.webkitFullscreenEnabled && root.webkitRequestFullscreen)
+  );
+};
+
+// 요청이 거절되어도 게임은 그대로 진행 (접두어판은 Promise를 돌려주지 않을 수 있음)
+const runFullscreenRequest = (request) => {
+  const warn = (e) => console.warn('전체화면 전환 실패:', e);
+  try {
+    const result = request();
+    if (result && result.catch) result.catch(warn);
+  } catch (e) {
+    warn(e);
+  }
+};
+
+const enterFullscreen = () => {
+  const root = document.documentElement;
+  runFullscreenRequest(() => (root.requestFullscreen || root.webkitRequestFullscreen).call(root));
+};
+
+const exitFullscreen = () => {
+  runFullscreenRequest(() => (document.exitFullscreen || document.webkitExitFullscreen).call(document));
+};
 
 class ArcadeLoungeApp {
   constructor() {
@@ -14,6 +47,7 @@ class ArcadeLoungeApp {
     this.modalGameContainer = document.getElementById('modal-game-container');
     this.modalGameName = document.getElementById('modal-game-name');
     this.modalCloseBtn = document.getElementById('modal-close-btn');
+    this.fullscreenBtn = document.getElementById('modal-fullscreen-btn');
 
     this.currentGameInstance = null;
     this.stageEl = null;
@@ -27,6 +61,7 @@ class ArcadeLoungeApp {
 
   async init() {
     this.bindEvents();
+    this.setupFullscreen();
     this.setupDragScroll();
     const games = await gameRegistry.loadAllGames();
     this.renderCatalog(games);
@@ -42,9 +77,44 @@ class ArcadeLoungeApp {
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.modalEl.classList.contains('active')) {
+        // 전체화면 중의 ESC는 전체화면 해제만 하고 게임 창은 유지
+        if (getFullscreenElement()) {
+          exitFullscreen();
+          return;
+        }
         this.closeGameModal();
       }
     });
+
+    // 창 크기 변경·화면 회전 때 무대 사용 여부를 다시 판단
+    window.addEventListener('resize', () => this.updateStage());
+  }
+
+  setupFullscreen() {
+    if (!isFullscreenSupported()) return; // 아이폰 등 미지원 브라우저는 버튼을 숨긴 채 둠
+
+    this.fullscreenBtn.hidden = false;
+    this.fullscreenBtn.addEventListener('click', () => {
+      // 게임 중 스페이스·엔터가 버튼을 다시 누르지 않도록 포커스 해제
+      this.fullscreenBtn.blur();
+      if (getFullscreenElement()) exitFullscreen();
+      else enterFullscreen();
+    });
+
+    // ESC 등 버튼 밖에서 풀리는 경우까지 반영하도록 상태는 이벤트에서 갱신
+    const onChange = () => this.syncFullscreenState();
+    document.addEventListener('fullscreenchange', onChange);
+    document.addEventListener('webkitfullscreenchange', onChange);
+  }
+
+  syncFullscreenState() {
+    const isFullscreen = Boolean(getFullscreenElement());
+    const label = isFullscreen ? '전체화면 해제' : '전체화면';
+
+    document.documentElement.classList.toggle('is-fullscreen', isFullscreen);
+    this.fullscreenBtn.setAttribute('aria-label', label);
+    this.fullscreenBtn.title = label;
+    this.updateStage();
   }
 
   // ⭐️ 카탈로그 영역 전용 마우스 드래그 스크롤
@@ -139,7 +209,7 @@ class ArcadeLoungeApp {
 
     this.currentGameInstance = new GameClass();
 
-    if (meta.responsive === true || !window.matchMedia(TABLET_QUERY).matches) {
+    if (meta.responsive === true) {
       this.currentGameInstance.mount(this.modalGameContainer);
       return;
     }
@@ -149,22 +219,67 @@ class ArcadeLoungeApp {
       this.currentGameInstance.mount(this.stageEl);
     } finally {
       // mount가 중간에 실패해도 이미 그려진 화면은 보이도록 맞춤 처리는 항상 수행
-      this.watchStage();
+      if (this.isStageActive()) this.watchStage();
     }
   }
 
-  // 태블릿: 고정 폭 '무대'에 게임을 올리고 transform으로만 확대
+  // 고정 폭 '무대'에 게임을 올리고, 필요할 때만 켜서 transform으로 확대
+  // (꺼진 무대는 컨테이너 안쪽을 그대로 채우기만 함. 게임을 다시 mount하지 않고 전환하기 위함)
   createStage() {
     this.modalGameContainer.innerHTML = '';
-    this.modalGameContainer.classList.add('has-stage');
     this.stageEl = document.createElement('div');
     this.stageEl.className = 'game-stage';
     this.modalGameContainer.appendChild(this.stageEl);
     // 게임이 mount 시점에 크기를 재므로 폭을 먼저 정해 둠
-    this.fitStage();
+    this.updateStage();
+  }
+
+  isStageNeeded() {
+    if (window.matchMedia(TABLET_QUERY).matches) return true;
+    return Boolean(getFullscreenElement()) && window.matchMedia(FULLSCREEN_STAGE_QUERY).matches;
+  }
+
+  isStageActive() {
+    return Boolean(this.stageEl && this.stageEl.classList.contains('is-active'));
+  }
+
+  updateStage() {
+    if (!this.stageEl) return;
+
+    if (!this.isStageNeeded()) {
+      this.deactivateStage();
+    } else if (this.isStageActive()) {
+      this.fitStage();
+    } else {
+      this.modalGameContainer.classList.add('has-stage');
+      this.stageEl.classList.add('is-active');
+      this.watchStage();
+    }
+  }
+
+  deactivateStage() {
+    this.unwatchStage();
+    this.modalGameContainer.classList.remove('has-stage');
+
+    const stage = this.stageEl;
+    if (!stage) return;
+    stage.classList.remove('is-active');
+    ['width', 'minHeight', 'transform'].forEach((prop) => {
+      stage.style[prop] = '';
+      delete stage.dataset[prop];
+    });
+  }
+
+  unwatchStage() {
+    if (this.stageObserver) {
+      this.stageObserver.disconnect();
+      this.stageObserver = null;
+    }
+    cancelAnimationFrame(this.stageFrame);
   }
 
   watchStage() {
+    this.unwatchStage();
     this.fitStage();
     if (!window.ResizeObserver) return;
 
@@ -211,16 +326,11 @@ class ArcadeLoungeApp {
   }
 
   destroyStage() {
-    if (this.stageObserver) {
-      this.stageObserver.disconnect();
-      this.stageObserver = null;
-    }
-    cancelAnimationFrame(this.stageFrame);
+    this.deactivateStage();
     if (this.stageEl) {
       this.stageEl.remove();
       this.stageEl = null;
     }
-    this.modalGameContainer.classList.remove('has-stage');
   }
 
   closeGameModal() {
@@ -231,6 +341,7 @@ class ArcadeLoungeApp {
     this.modalEl.classList.remove('active');
     this.destroyStage();
     this.modalGameContainer.innerHTML = '';
+    if (getFullscreenElement()) exitFullscreen();
   }
 }
 

@@ -39,7 +39,7 @@ export const meta = {
   icon: '🐤',                         // 이모지 아이콘
   thumbnailColor: 'linear-gradient(135deg, #f59e0b 0%, #b45309 100%)', // 카드 배경색
   version: '1.0.0',
-  // responsive: true  // (선택) 게임이 화면 크기에 스스로 맞출 때만 지정. 무대 없이 컨테이너에 직접 mount됨
+  // responsive: true  // (선택) 게임이 화면 크기에 스스로 맞출 때만 지정. 무대(태블릿·전체화면 확대) 없이 컨테이너에 직접 mount됨
 };
 
 export class Game {
@@ -94,8 +94,8 @@ npm run dev
 2. 카드를 클릭해 게임이 정상 플레이되는지, 닫기를 눌렀을 때 리소스 정돈이 잘 되는지 확인합니다.
 3. 확인 후 깃허브 저장소에 커밋/푸시하거나 Pull Request를 제출합니다.
 
-### 💡 태블릿 확대 시 좌표 주의
-- 태블릿에서는 게임이 390px 무대에 올라가 `transform: scale`로 확대됩니다. 그래서 canvas 안의 좌표를 마우스/터치 위치로 계산할 때는 `canvas.width`/`canvas.height`를 그대로 쓰지 말고, `getBoundingClientRect()`로 구한 실제 표시 크기와의 비율로 환산해야 합니다.
+### 💡 확대 시 좌표 주의
+- 태블릿과 PC 전체화면에서는 게임이 390px 무대에 올라가 `transform: scale`로 확대됩니다. 플레이 도중에도 켜지고 꺼질 수 있습니다. 그래서 canvas 안의 좌표를 마우스/터치 위치로 계산할 때는 `canvas.width`/`canvas.height`를 그대로 쓰지 말고, `getBoundingClientRect()`로 구한 실제 표시 크기와의 비율로 환산해야 합니다.
 - 예: `const rect = canvas.getBoundingClientRect(); const x = (e.clientX - rect.left) * (canvas.width / rect.width);`
 
 ### 💡 크기 어긋남 방지

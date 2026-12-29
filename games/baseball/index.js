@@ -28,7 +28,8 @@ export const meta = {
   author: 'Antigravity Team',
   category: '스포츠 / 시뮬레이션',
   icon: '⚾',
-  thumbnailColor: 'linear-gradient(135deg, #0284c7 0%, #1e3a8a 55%, #dc2626 100%)'
+  thumbnailColor: 'linear-gradient(135deg, #0284c7 0%, #1e3a8a 55%, #dc2626 100%)',
+  responsive: true // 화면 크기를 스스로 맞추므로 확대용 무대를 쓰지 않는다
 };
 
 const SAVE_KEY = 'kbo_allstar_baseball_save_v1';

@@ -58,8 +58,9 @@
 - **규약**:
   - `export const meta`: 타이틀, 아이콘, 카테고리, 저자 등 메타 정보.
   - `export class Game`: `mount(container)` 및 `unmount()` 생명주기 메서드 구현.
-  - `meta.responsive: true` (선택): 게임이 화면 크기에 스스로 맞춘다면 지정합니다. 지정하면 무대 없이 컨테이너에 직접 `mount`됩니다. 생략하면 태블릿에서 무대 방식으로 표시됩니다.
-- **태블릿 무대(`.game-stage`)**: 태블릿 조건(`(pointer: coarse) and (min-width: 600px) and (min-height: 600px)`)에서는 게임을 390px 폭의 무대에 올린 뒤 `transform: scale`로 확대합니다. 휴대폰과 PC의 화면은 그대로입니다.
+  - `meta.responsive: true` (선택): 게임이 화면 크기에 스스로 맞춘다면 지정합니다. 지정하면 무대 없이 컨테이너에 직접 `mount`됩니다. 생략하면 무대 안에 `mount`되어 태블릿과 큰 화면 전체화면에서 확대됩니다.
+- **게임 무대(`.game-stage`)**: `responsive`가 아닌 게임은 항상 무대 안에 `mount`됩니다. 태블릿 조건(`(pointer: coarse) and (min-width: 600px) and (min-height: 600px)`)이거나, 전체화면이면서 `(min-width: 600px) and (min-height: 600px)`일 때만 무대를 켜서(`is-active`) 390px 폭에 올린 뒤 `transform: scale`로 확대합니다. 그 밖에는 컨테이너 안쪽을 채우기만 하므로 휴대폰과 PC의 화면은 그대로입니다. DOM을 옮기지 않으므로 전환해도 게임 진행 상태가 유지됩니다.
+- **전체화면**: 게임 창의 버튼이 `document.documentElement`를 전체화면으로 전환하며(webkit 접두어 대체 지원), `fullscreenchange`에서 `html.is-fullscreen` 클래스와 무대를 갱신합니다. 게임 창을 닫으면 전체화면도 해제됩니다.
 
 ---
 

@@ -49,7 +49,18 @@
             <div class="modal-title" id="modal-title">
               <span>🎮</span> <span id="modal-game-name">게임 제목</span>
             </div>
-            <button class="modal-close-btn" id="modal-close-btn">&times;</button>
+            <div class="modal-header-actions">
+              <!-- 전체화면을 지원하는 브라우저에서만 js/main.js가 표시 -->
+              <button type="button" class="modal-fullscreen-btn" id="modal-fullscreen-btn" aria-label="전체화면" title="전체화면" hidden>
+                <svg class="modal-fs-icon-enter" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+                </svg>
+                <svg class="modal-fs-icon-exit" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />
+                </svg>
+              </button>
+              <button class="modal-close-btn" id="modal-close-btn">&times;</button>
+            </div>
           </div>
           <div class="modal-content" id="modal-game-container">
             <!-- 선택된 게임이 모바일 크기에 맞춰 mount 됩니다 -->
