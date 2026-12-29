@@ -1,0 +1,966 @@
+/**
+ * 🧪 water-sort/style.css
+ *
+ * 컬러 워터 소트 — 딥 슬레이트 아틀리에 테마, 유리병 질감, 액체 붓기 애니메이션, 반응형 스타일
+ */
+
+.ws-root {
+  --ws-bg-top: #0c1426;
+  --ws-bg-mid: #13213c;
+  --ws-bg-bot: #0b1120;
+  --ws-surface: rgba(255, 255, 255, 0.07);
+  --ws-surface-hover: rgba(255, 255, 255, 0.13);
+  --ws-border: rgba(148, 163, 184, 0.24);
+  --ws-text: #f1f5f9;
+  --ws-text-muted: #94a3b8;
+  --ws-accent: #38bdf8;
+  --ws-accent-soft: rgba(56, 189, 248, 0.24);
+  --ws-gold: #fbbf24;
+  --ws-danger: #f87171;
+  --ws-tube-w: 56px;
+  --ws-tube-h: 176px;
+  --ws-tube-gap: 18px;
+  --ws-row-gap: 28px;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--ws-text);
+  background:
+    radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.18), transparent 44%),
+    radial-gradient(circle at 82% 20%, rgba(129, 140, 248, 0.16), transparent 46%),
+    radial-gradient(circle at 50% 88%, rgba(244, 114, 182, 0.11), transparent 48%),
+    linear-gradient(180deg, var(--ws-bg-top) 0%, var(--ws-bg-mid) 52%, var(--ws-bg-bot) 100%);
+  box-sizing: border-box;
+}
+
+.ws-root *,
+.ws-root *::before,
+.ws-root *::after {
+  box-sizing: border-box;
+}
+
+/* ──────────────────────────────────────────
+   상단 헤더
+   ────────────────────────────────────────── */
+.ws-header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px 6px;
+  flex-shrink: 0;
+}
+
+.ws-header-left,
+.ws-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ws-level-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.16));
+  color: var(--ws-text);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.ws-level-btn:hover {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(129, 140, 248, 0.24));
+  border-color: rgba(56, 189, 248, 0.7);
+}
+
+.ws-level-btn:active {
+  transform: scale(0.96);
+}
+
+.ws-level-caret {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.ws-moves-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ws-border);
+  background: var(--ws-surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ws-text);
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.ws-moves-best {
+  color: var(--ws-gold);
+  font-weight: 700;
+}
+
+.ws-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--ws-border);
+  background: var(--ws-surface);
+  color: var(--ws-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease, color 0.15s ease;
+}
+
+.ws-icon-btn:hover {
+  background: var(--ws-surface-hover);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.ws-icon-btn:active {
+  transform: scale(0.95);
+}
+
+.ws-icon-btn.active {
+  border-color: rgba(56, 189, 248, 0.75);
+  background: rgba(56, 189, 248, 0.22);
+  color: #e0f2fe;
+}
+
+/* ──────────────────────────────────────────
+   안내 배너 / 막힘 알림 슬롯
+   ────────────────────────────────────────── */
+.ws-notice-slot {
+  position: relative;
+  z-index: 9;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 16px;
+  flex-shrink: 0;
+}
+
+.ws-toast {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ws-toast.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ws-stuck-banner {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(127, 29, 29, 0.82);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  max-width: calc(100% - 24px);
+  text-align: center;
+}
+
+.ws-stuck-banner.active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* ──────────────────────────────────────────
+   중앙 스테이지 & 유리병 그리드
+   ────────────────────────────────────────── */
+.ws-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 14px 12px;
+}
+
+.ws-board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ws-row-gap);
+  width: 100%;
+}
+
+.ws-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--ws-tube-gap);
+}
+
+/* ──────────────────────────────────────────
+   유리병 본체 (터치/클릭 판정 = 시각 크기)
+   ────────────────────────────────────────── */
+.ws-tube {
+  position: relative;
+  width: var(--ws-tube-w);
+  height: var(--ws-tube-h);
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+  transform-origin: center center;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ws-tube:hover:not(.ws-pouring):not(.ws-complete) {
+  transform: translateY(-4px);
+}
+
+.ws-tube:focus-visible .ws-glass {
+  box-shadow:
+    0 0 0 2.5px #38bdf8,
+    0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.ws-tube.ws-selected {
+  transform: translateY(-16px) scale(1.03);
+  z-index: 12;
+}
+
+.ws-tube.ws-selected .ws-glass {
+  border-color: rgba(125, 211, 252, 0.92);
+  box-shadow:
+    0 0 20px rgba(56, 189, 248, 0.45),
+    0 16px 28px rgba(0, 0, 0, 0.48),
+    inset 0 0 12px rgba(255, 255, 255, 0.14);
+}
+
+.ws-tube.ws-selected .ws-rim {
+  border-color: rgba(186, 230, 253, 0.95);
+}
+
+.ws-tube.ws-pouring {
+  z-index: 40;
+  pointer-events: none;
+}
+
+.ws-tube.ws-invalid {
+  animation: ws-shake 0.32s ease;
+}
+
+.ws-tube.ws-hint-from .ws-glass {
+  border-color: #fbbf24;
+  animation: ws-pulse-from 1.1s ease-in-out infinite;
+}
+
+.ws-tube.ws-hint-to .ws-glass {
+  border-color: #34d399;
+  animation: ws-pulse-to 1.1s ease-in-out infinite;
+}
+
+/* 유리병 입구 림 */
+.ws-rim {
+  position: absolute;
+  top: 0;
+  left: -3px;
+  right: -3px;
+  height: 9px;
+  border-radius: 6px;
+  border: 2px solid rgba(226, 232, 240, 0.56);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* 투명 유리 몸통 */
+.ws-glass {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 2px solid rgba(226, 232, 240, 0.42);
+  border-top: none;
+  border-radius: 2px 2px calc(var(--ws-tube-w) * 0.48) calc(var(--ws-tube-w) * 0.48);
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 40%,
+    rgba(15, 23, 42, 0.18) 100%
+  );
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  overflow: hidden;
+  box-shadow:
+    0 10px 22px rgba(2, 6, 23, 0.45),
+    inset 0 -4px 10px rgba(255, 255, 255, 0.08);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* 유리 반사광 (왼쪽 세로 광택) */
+.ws-glass::before {
+  content: '';
+  position: absolute;
+  top: 6%;
+  bottom: 10%;
+  left: 11%;
+  width: 14%;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.14) 55%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* 유리 반사광 (오른쪽 얇은 테두리 빛) */
+.ws-glass::after {
+  content: '';
+  position: absolute;
+  top: 12%;
+  bottom: 16%;
+  right: 8%;
+  width: 6%;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ──────────────────────────────────────────
+   액체 층
+   ────────────────────────────────────────── */
+.ws-liquids {
+  position: absolute;
+  inset: 12% 2px 2px 2px;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  border-radius: 0 0 calc(var(--ws-tube-w) * 0.44) calc(var(--ws-tube-w) * 0.44);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.ws-layer {
+  position: relative;
+  width: 100%;
+  height: 25%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    90deg,
+    var(--ws-c-light) 0%,
+    var(--ws-c-main) 28%,
+    var(--ws-c-main) 76%,
+    var(--ws-c-dark) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: height 0.18s ease-out, opacity 0.18s ease;
+}
+
+/* 맨 위 액체 층 수면 하이라이트 (메니스커스) */
+.ws-layer-top::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  border-radius: 50% / 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  pointer-events: none;
+}
+
+.ws-layer-draining {
+  height: 0% !important;
+  opacity: 0.4;
+}
+
+.ws-layer-filling {
+  height: 0%;
+}
+
+.ws-layer-filling.ws-layer-fill-active {
+  height: 25%;
+}
+
+/* 색약 보조 기호 */
+.ws-symbol {
+  display: none;
+  font-size: clamp(11px, calc(var(--ws-tube-w) * 0.28), 16px);
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ws-root.ws-colorblind .ws-symbol {
+  display: inline-block;
+}
+
+/* ──────────────────────────────────────────
+   완성 병 코르크 마개 & 반짝이 파티클
+   ────────────────────────────────────────── */
+.ws-cork {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 64%;
+  height: 16px;
+  transform: translateX(-50%) translateY(-16px) scale(0.75);
+  border-radius: 5px 5px 3px 3px;
+  background: linear-gradient(135deg, #e7b887 0%, #c68b59 55%, #8c5a32 100%);
+  border: 1px solid rgba(255, 237, 213, 0.45);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+}
+
+.ws-tube.ws-complete .ws-cork {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.ws-tube.ws-complete .ws-glass {
+  border-color: rgba(251, 191, 36, 0.65);
+  box-shadow:
+    0 0 18px rgba(251, 191, 36, 0.22),
+    0 10px 22px rgba(2, 6, 23, 0.45);
+}
+
+.ws-sparkles {
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.ws-sparkle {
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  font-size: 14px;
+  color: #fde68a;
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+  animation: ws-sparkle-pop 0.72s ease-out forwards;
+}
+
+/* ──────────────────────────────────────────
+   물 붓기 액체 줄기 오버레이
+   ────────────────────────────────────────── */
+.ws-stream-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+  overflow: hidden;
+}
+
+.ws-stream {
+  position: absolute;
+  width: 7px;
+  border-radius: 999px;
+  transform-origin: top center;
+  opacity: 0;
+  transition: opacity 0.08s ease;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+}
+
+.ws-stream.active {
+  opacity: 0.96;
+}
+
+.ws-splash {
+  position: absolute;
+  width: 18px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.4);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ws-splash.active {
+  animation: ws-splash-ripple 0.28s ease-out infinite;
+}
+
+/* ──────────────────────────────────────────
+   하단 컨트롤 바
+   ────────────────────────────────────────── */
+.ws-controls {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 8px 14px 14px;
+  flex-shrink: 0;
+}
+
+.ws-ctrl-btn {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  height: 52px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--ws-border);
+  background: rgba(15, 23, 42, 0.62);
+  color: var(--ws-text);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.ws-ctrl-btn:hover:not(:disabled) {
+  background: rgba(30, 41, 59, 0.85);
+  border-color: rgba(148, 163, 184, 0.55);
+  transform: translateY(-1px);
+}
+
+.ws-ctrl-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.ws-ctrl-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.ws-ctrl-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.ws-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* ──────────────────────────────────────────
+   모달 (클리어 & 레벨 선택)
+   ────────────────────────────────────────── */
+.ws-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.ws-modal.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ws-modal-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 24px 20px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98));
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+  text-align: center;
+  transform: translateY(12px) scale(0.96);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ws-modal.active .ws-modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.ws-modal-card-wide {
+  max-width: 440px;
+  max-height: 84%;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.ws-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.ws-modal-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ws-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--ws-border);
+  background: var(--ws-surface);
+  color: var(--ws-text);
+  font-size: 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ws-modal-close:hover {
+  background: var(--ws-surface-hover);
+}
+
+.ws-clear-emoji {
+  font-size: 46px;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.ws-clear-sub {
+  margin: 6px 0 16px;
+  font-size: 14px;
+  color: var(--ws-text-muted);
+}
+
+.ws-clear-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.ws-stat-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ws-new-record {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.ws-new-record.hidden {
+  display: none;
+}
+
+.ws-modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.ws-btn-secondary,
+.ws-btn-primary {
+  flex: 1;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.14s ease, filter 0.15s ease;
+}
+
+.ws-btn-secondary {
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  color: var(--ws-text);
+}
+
+.ws-btn-primary {
+  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+  color: #0b1120;
+}
+
+.ws-btn-secondary:hover,
+.ws-btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.ws-btn-secondary:active,
+.ws-btn-primary:active {
+  transform: scale(0.97);
+}
+
+/* 레벨 선택 그리드 */
+.ws-level-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  overflow-y: auto;
+  padding: 2px 2px 6px;
+}
+
+.ws-lvl-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 62px;
+  border-radius: 12px;
+  border: 1px solid var(--ws-border);
+  background: var(--ws-surface);
+  color: var(--ws-text);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.ws-lvl-item:hover:not(:disabled) {
+  background: var(--ws-surface-hover);
+  transform: translateY(-2px);
+}
+
+.ws-lvl-item.ws-lvl-current {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.22);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+}
+
+.ws-lvl-item.ws-lvl-cleared {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.ws-lvl-item.ws-lvl-locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ws-lvl-num {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.ws-lvl-meta {
+  font-size: 11px;
+  color: var(--ws-text-muted);
+  line-height: 1;
+}
+
+.ws-lvl-item.ws-lvl-cleared .ws-lvl-meta {
+  color: #6ee7b7;
+}
+
+/* ──────────────────────────────────────────
+   애니메이션 키프레임
+   ────────────────────────────────────────── */
+@keyframes ws-shake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-6px); }
+  45% { transform: translateX(6px); }
+  68% { transform: translateX(-4px); }
+  88% { transform: translateX(3px); }
+}
+
+@keyframes ws-pulse-from {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.8), 0 0 18px rgba(251, 191, 36, 0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.95), 0 0 28px rgba(251, 191, 36, 0.72); }
+}
+
+@keyframes ws-pulse-to {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.8), 0 0 18px rgba(52, 211, 153, 0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.95), 0 0 28px rgba(52, 211, 153, 0.72); }
+}
+
+@keyframes ws-sparkle-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--ws-sx)), calc(-50% + var(--ws-sy))) scale(1.15);
+  }
+}
+
+@keyframes ws-splash-ripple {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.6);
+  }
+}
+
+/* ──────────────────────────────────────────
+   모바일 반응형 (폭 480px 이하)
+   ────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .ws-header {
+    padding: 10px 10px 4px;
+    gap: 6px;
+  }
+
+  .ws-level-btn {
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+
+  .ws-moves-chip {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+
+  .ws-icon-btn {
+    height: 31px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .ws-controls {
+    gap: 6px;
+    padding: 6px 8px 12px;
+  }
+
+  .ws-ctrl-btn {
+    height: 48px;
+    padding: 4px 2px;
+    font-size: 11.5px;
+    gap: 2px;
+  }
+
+  .ws-level-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 움직임 줄이기 설정 존중 */
+@media (prefers-reduced-motion: reduce) {
+  .ws-tube,
+  .ws-layer,
+  .ws-cork,
+  .ws-modal,
+  .ws-modal-card {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
