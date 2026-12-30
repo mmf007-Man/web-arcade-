@@ -13,10 +13,12 @@ const SOUNDFONT_CDN_PRIMARY = 'https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundf
 const SOUNDFONT_CDN_FALLBACK = 'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM';
 const SOUNDFONT_PREPARE_TIMEOUT_MS = 5000;
 const DRUM_DEFAULT_NOTE = 'G2';
+const TAIKO_DEFAULT_NOTE = 'G2';
 const SOUNDFONT_ENTRY_REGEX = /["']([A-G]b?\d)["']\s*:\s*["']data:audio\/[^;]+;base64,([^"']+)["']/g;
 
-// 게임 악기명 -> FluidR3_GM 사운드폰트 매핑 (kick/snare/hat은 0ms 펀치감을 위해 Web Audio 합성 유지)
+// 게임 악기명 -> FluidR3_GM 사운드폰트 매핑 (타악기·칩튠·슈퍼소우·이펙트는 0ms 펀치감을 위해 Web Audio 합성 전용 유지)
 const SOUNDFONT_MAP = {
+  // 기존 9종
   epiano: 'acoustic_grand_piano',
   bell: 'celesta',
   strings: 'string_ensemble_1',
@@ -26,6 +28,26 @@ const SOUNDFONT_MAP = {
   lead: 'lead_2_sawtooth',
   bass: 'electric_bass_finger',
   drum: 'timpani',
+  // 신규 19종
+  koto: 'koto',
+  shakuhachi: 'shakuhachi',
+  taiko: 'taiko_drum',
+  rhodes: 'electric_piano_1',
+  nylonGuitar: 'acoustic_guitar_nylon',
+  funkGuitar: 'electric_guitar_clean',
+  rockGuitar: 'overdriven_guitar',
+  slapBass: 'slap_bass_1',
+  acousticBass: 'acoustic_bass',
+  synthBass: 'synth_bass_1',
+  brass: 'brass_section',
+  synthBrass: 'synth_brass_1',
+  sax: 'alto_sax',
+  choir: 'choir_aahs',
+  harpsichord: 'harpsichord',
+  vibraphone: 'vibraphone',
+  organ: 'church_organ',
+  horn: 'french_horn',
+  pizzicato: 'pizzicato_strings',
 };
 
 // 실제 샘플 악기별 볼륨 보정 계수 (파형 대비 넓은 다이나믹 레인지 보정)
@@ -39,6 +61,25 @@ const SAMPLE_GAIN_SCALE = {
   lead: 1.45,
   bass: 1.75,
   drum: 2.1,
+  koto: 1.85,
+  shakuhachi: 1.85,
+  taiko: 2.15,
+  rhodes: 1.8,
+  nylonGuitar: 1.85,
+  funkGuitar: 1.7,
+  rockGuitar: 1.55,
+  slapBass: 1.8,
+  acousticBass: 1.85,
+  synthBass: 1.6,
+  brass: 1.6,
+  synthBrass: 1.55,
+  sax: 1.75,
+  choir: 1.6,
+  harpsichord: 1.75,
+  vibraphone: 1.85,
+  organ: 1.5,
+  horn: 1.75,
+  pizzicato: 1.9,
 };
 
 // 키음 연주 시 반주 위로 멜로디가 또렷하게 들리도록 추가 보정
@@ -55,6 +96,25 @@ const SAMPLE_RELEASE_SEC = {
   lead: 0.22,
   bass: 0.24,
   drum: 0.45,
+  koto: 0.32,
+  shakuhachi: 0.32,
+  taiko: 0.48,
+  rhodes: 0.36,
+  nylonGuitar: 0.34,
+  funkGuitar: 0.14,
+  rockGuitar: 0.24,
+  slapBass: 0.18,
+  acousticBass: 0.26,
+  synthBass: 0.18,
+  brass: 0.24,
+  synthBrass: 0.24,
+  sax: 0.26,
+  choir: 0.48,
+  harpsichord: 0.16,
+  vibraphone: 0.52,
+  organ: 0.42,
+  horn: 0.36,
+  pizzicato: 0.16,
 };
 
 const DEFAULT_MASTER_GAIN = 0.95;
@@ -63,14 +123,15 @@ const DEFAULT_SFX_GAIN = 0.95;
 const TAP_SFX_GAIN = 0.07;
 const TAP_SFX_DURATION_SEC = 0.04;
 
-// 마스터 EQ 및 프로시저럴 스테레오 리버브 상수
+// 마스터 EQ, 컴프레서 및 프로시저럴 스테레오 리버브 기본 상수
 const MASTER_LOW_SHELF_FREQ = 110;
 const MASTER_LOW_SHELF_GAIN_DB = 3.5;
 const MASTER_HIGH_SHELF_FREQ = 4800;
 const MASTER_HIGH_SHELF_GAIN_DB = 1.8;
+const MASTER_COMP_THRESHOLD_DB = -8;
 const REVERB_DURATION_SEC = 1.7;
 const REVERB_DECAY_POWER = 2.6;
-const REVERB_RETURN_GAIN = 0.34;
+const REVERB_RETURN_GAIN = 0.30;
 const REVERB_HP_CUTOFF_HZ = 210;
 
 // 4개 레인별 미세 스테레오 패닝 위치
@@ -88,6 +149,12 @@ const REVERB_SEND_BASS = 0.04;
 const REVERB_SEND_DRUM = 0.36;
 const REVERB_SEND_SNARE = 0.16;
 const REVERB_SEND_CLEAR = 0.32;
+const REVERB_SEND_CHIPTUNE = 0.04;
+const REVERB_SEND_SUPERSAW = 0.28;
+const REVERB_SEND_CRASH = 0.36;
+const REVERB_SEND_CLAP = 0.22;
+const REVERB_SEND_IMPACT = 0.45;
+const REVERB_SEND_GONG = 0.48;
 
 // 샘플 악기별 리버브 센드 비율 매핑
 const SAMPLE_REVERB_SEND = {
@@ -100,6 +167,25 @@ const SAMPLE_REVERB_SEND = {
   lead: REVERB_SEND_LEAD,
   bass: REVERB_SEND_BASS,
   drum: REVERB_SEND_DRUM,
+  koto: 0.28,
+  shakuhachi: 0.42,
+  taiko: 0.12,
+  rhodes: 0.28,
+  nylonGuitar: 0.26,
+  funkGuitar: 0.14,
+  rockGuitar: 0.18,
+  slapBass: 0.04,
+  acousticBass: 0.08,
+  synthBass: 0.04,
+  brass: 0.32,
+  synthBrass: 0.26,
+  sax: 0.32,
+  choir: 0.48,
+  harpsichord: 0.22,
+  vibraphone: 0.38,
+  organ: 0.46,
+  horn: 0.44,
+  pizzicato: 0.28,
 };
 
 // 악기별 음색 및 엔벨로프 조절 상수
@@ -343,11 +429,13 @@ export class RhythmAudio {
     this.reverbSend = null;
     this.reverbNode = null;
     this.reverbReturn = null;
+    this.reverbReturnGain = null;
     this.masterGain = null;
     this.musicGain = null;
     this.sfxGain = null;
     this.noiseBuffer = null;
     this.reverbBuffer = null;
+    this._distortionCurve = null;
 
     this.muted = false;
     this.schedulerTimer = null;
@@ -408,7 +496,12 @@ export class RhythmAudio {
       if (!sfName) {
         return;
       }
-      const resolvedNote = noteName || (instrument === 'drum' ? DRUM_DEFAULT_NOTE : null);
+      const defaultNote = instrument === 'drum'
+        ? DRUM_DEFAULT_NOTE
+        : instrument === 'taiko'
+          ? TAIKO_DEFAULT_NOTE
+          : null;
+      const resolvedNote = noteName || defaultNote;
       const noteKey = toSoundfontKey(resolvedNote);
       if (!noteKey) {
         return;
@@ -428,14 +521,14 @@ export class RhythmAudio {
       }
     }
 
-    // 채보 노트 키음에서 실제 사용하는 (악기, 음정) 쌍 수집
+    // 채보 노트 키음에서 실제 사용하는 (악기, 음정) 쌍 수집 (순수 Web Audio 합성 악기는 제외)
     if (Array.isArray(song.notes)) {
       for (const note of song.notes) {
         if (note && note.sound && note.sound.note) {
-          const keyInstrument = SOUNDFONT_MAP[note.sound.instrument]
-            ? note.sound.instrument
-            : 'epiano';
-          collectNote(keyInstrument, note.sound.note);
+          const keyInstrument = note.sound.instrument || 'epiano';
+          if (SOUNDFONT_MAP[keyInstrument]) {
+            collectNote(keyInstrument, note.sound.note);
+          }
         }
       }
     }
@@ -513,6 +606,7 @@ export class RhythmAudio {
   start(song, leadInSec = DEFAULT_LEAD_IN_SEC) {
     this.stop();
     this._ensureContext();
+    this._applyAudioProfile(song);
 
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
@@ -548,10 +642,11 @@ export class RhythmAudio {
     );
   }
 
-  // 로비 곡 미리 듣기: 반주와 메인 멜로디 키음을 합쳐 완성곡 형태로 일정 시간 재생한다
+  // 로비 곡 미리 듣기: 반주와 메인 멜로디 키음을 합쳐 완성곡 형태로 하이라이트 구간을 일정 시간 재생한다
   startPreview(song, { durationSec = DEFAULT_PREVIEW_DURATION_SEC, onEnded = null } = {}) {
     this.stop();
     this._ensureContext();
+    this._applyAudioProfile(song);
 
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
@@ -569,9 +664,13 @@ export class RhythmAudio {
     const bpm = song.bpm ? song.bpm : 120;
     const secPerBeat = 60 / bpm;
     const maxDurationSec = Math.max(0.5, Number(durationSec) || DEFAULT_PREVIEW_DURATION_SEC);
+    const previewStartBeat = typeof song.previewStartBeat === 'number' && song.previewStartBeat > 0
+      ? song.previewStartBeat
+      : 0;
+    const previewOffsetSec = previewStartBeat * secPerBeat;
     const mergedEvents = [];
 
-    // 1. 배경 반주 이벤트 수집
+    // 1. 배경 반주 이벤트 수집 (하이라이트 시작 박자 기준 시프트)
     const rawSynthEvents = song.synthData && Array.isArray(song.synthData.events)
       ? song.synthData.events
       : [];
@@ -579,13 +678,13 @@ export class RhythmAudio {
       if (!event || typeof event.beat !== 'number') {
         continue;
       }
-      const timeSec = event.beat * secPerBeat;
-      if (timeSec < 0 || timeSec >= maxDurationSec) {
+      const shiftedTimeSec = event.beat * secPerBeat - previewOffsetSec;
+      if (shiftedTimeSec < 0 || shiftedTimeSec >= maxDurationSec) {
         continue;
       }
       mergedEvents.push({
         beat: event.beat,
-        timeSec,
+        timeSec: shiftedTimeSec,
         durationSec: Math.max(0.05, (event.duration || 0.5) * secPerBeat),
         note: event.note || null,
         instrument: event.instrument,
@@ -594,14 +693,14 @@ export class RhythmAudio {
       });
     }
 
-    // 2. 채보 노트의 메인 멜로디 키음 이벤트 수집
+    // 2. 채보 노트의 메인 멜로디 키음 이벤트 수집 (하이라이트 시작 박자 기준 시프트)
     const rawNotes = Array.isArray(song.notes) ? song.notes : [];
     for (const note of rawNotes) {
       if (!note || typeof note.beat !== 'number' || !note.sound || !note.sound.note) {
         continue;
       }
-      const timeSec = note.beat * secPerBeat;
-      if (timeSec < 0 || timeSec >= maxDurationSec) {
+      const shiftedTimeSec = note.beat * secPerBeat - previewOffsetSec;
+      if (shiftedTimeSec < 0 || shiftedTimeSec >= maxDurationSec) {
         continue;
       }
       const keyDurationSec = Math.max(
@@ -610,7 +709,7 @@ export class RhythmAudio {
       );
       mergedEvents.push({
         beat: note.beat,
-        timeSec,
+        timeSec: shiftedTimeSec,
         durationSec: keyDurationSec,
         note: note.sound.note,
         instrument: note.sound.instrument || 'epiano',
@@ -619,8 +718,8 @@ export class RhythmAudio {
       });
     }
 
-    // beat 순으로 정렬하여 하나의 완성곡 타임라인 구성
-    this._scheduledEvents = mergedEvents.sort((a, b) => a.beat - b.beat);
+    // 시간 순으로 정렬하여 하나의 완성곡 타임라인 구성
+    this._scheduledEvents = mergedEvents.sort((a, b) => a.timeSec - b.timeSec);
     this._nextEventIndex = 0;
     this._scheduleSynthEvents();
     this.schedulerTimer = setInterval(
@@ -771,34 +870,34 @@ export class RhythmAudio {
         keySound.durationSec || (keySound.durationBeat ? keySound.durationBeat * (60 / bpm) : 0.45)
       );
       const level = (typeof keySound.gain === 'number' ? keySound.gain : 0.34) * judgeScale;
-      const keyInstrument = SOUNDFONT_MAP[keySound.instrument] ? keySound.instrument : 'epiano';
+      const keyInstrument = keySound.instrument || 'epiano';
 
-      // FluidR3_GM 실제 악기 샘플 우선 재생, 미준비·실패 시 내장 신스로 자동 폴백
-      const playedSample = this._playSample(
-        keyInstrument,
-        keySound.note,
-        now,
-        durationSec,
-        level,
-        this.sfxGain,
-        lanePan,
-        true
-      );
+      // FluidR3_GM 샘플이 있는 악기는 샘플 우선 재생, 없거나 미준비 시 내장 신스로 자동 폴백
+      let playedSample = false;
+      if (SOUNDFONT_MAP[keyInstrument]) {
+        playedSample = this._playSample(
+          keyInstrument,
+          keySound.note,
+          now,
+          durationSec,
+          level,
+          this.sfxGain,
+          lanePan,
+          true
+        );
+      }
 
       if (!playedSample) {
-        if (keySound.instrument === 'bell') {
-          this._playBell(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
-        } else if (keySound.instrument === 'pluck') {
-          this._playPluck(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
-        } else if (keySound.instrument === 'lead') {
-          this._playLead(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
-        } else if (keySound.instrument === 'strings') {
-          this._playStrings(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
-        } else if (keySound.instrument === 'violin') {
-          this._playViolin(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
-        } else if (keySound.instrument === 'flute') {
-          this._playFlute(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
-        } else {
+        const playedFallback = this._playSynthFallback(
+          keyInstrument,
+          keyFreq,
+          now,
+          durationSec,
+          level,
+          this.sfxGain,
+          lanePan
+        );
+        if (!playedFallback) {
           this._playEpiano(keyFreq, now, durationSec, level, this.sfxGain, lanePan);
         }
       }
@@ -984,11 +1083,13 @@ export class RhythmAudio {
     this.reverbSend = null;
     this.reverbNode = null;
     this.reverbReturn = null;
+    this.reverbReturnGain = null;
     this.masterGain = null;
     this.musicGain = null;
     this.sfxGain = null;
     this.noiseBuffer = null;
     this.reverbBuffer = null;
+    this._distortionCurve = null;
     this.currentSong = null;
   }
 
@@ -1009,9 +1110,9 @@ export class RhythmAudio {
     this.masterGain.gain.value = this.muted ? 0 : DEFAULT_MASTER_GAIN;
     this.masterGain.connect(this.ctx.destination);
 
-    // 마스터 게인 앞단에 컴프레서를 연결해 클리핑 없이 묵직한 음압을 확보한다
+    // 마스터 게인 앞단에 컴프레서를 연결해 클리핑 없이 묵직한 음압과 다이나믹 대비를 확보한다
     this.compressor = this.ctx.createDynamicsCompressor();
-    this.compressor.threshold.setValueAtTime(-12, now);
+    this.compressor.threshold.setValueAtTime(MASTER_COMP_THRESHOLD_DB, now);
     this.compressor.knee.setValueAtTime(16, now);
     this.compressor.ratio.setValueAtTime(4, now);
     this.compressor.attack.setValueAtTime(0.003, now);
@@ -1047,17 +1148,54 @@ export class RhythmAudio {
     this.reverbSend = this.ctx.createGain();
     this.reverbSend.gain.value = 1.0;
 
-    this.reverbReturn = this.ctx.createGain();
-    this.reverbReturn.gain.value = REVERB_RETURN_GAIN;
-    this.reverbReturn.connect(this.lowShelf);
+    this.reverbReturnGain = this.ctx.createGain();
+    this.reverbReturnGain.gain.value = REVERB_RETURN_GAIN;
+    this.reverbReturnGain.connect(this.lowShelf);
+    this.reverbReturn = this.reverbReturnGain;
 
     if (typeof this.ctx.createConvolver === 'function' && this.reverbBuffer) {
       this.reverbNode = this.ctx.createConvolver();
       this.reverbNode.buffer = this.reverbBuffer;
       this.reverbSend.connect(this.reverbNode);
-      this.reverbNode.connect(this.reverbReturn);
+      this.reverbNode.connect(this.reverbReturnGain);
     } else {
       this.reverbNode = null;
+    }
+  }
+
+  // 곡별 오디오 프로파일(리버브, 저역/고역 EQ, 컴프레서 임계값)을 마스터 체인에 적용한다
+  _applyAudioProfile(song) {
+    if (!this.ctx) {
+      return;
+    }
+
+    const now = this.ctx.currentTime;
+    const profile = song && song.audioProfile ? song.audioProfile : {};
+
+    const reverbReturn = typeof profile.reverbReturn === 'number'
+      ? profile.reverbReturn
+      : REVERB_RETURN_GAIN;
+    const lowShelfGainDb = typeof profile.lowShelfGainDb === 'number'
+      ? profile.lowShelfGainDb
+      : MASTER_LOW_SHELF_GAIN_DB;
+    const highShelfGainDb = typeof profile.highShelfGainDb === 'number'
+      ? profile.highShelfGainDb
+      : MASTER_HIGH_SHELF_GAIN_DB;
+    const compThreshold = typeof profile.compThreshold === 'number'
+      ? profile.compThreshold
+      : MASTER_COMP_THRESHOLD_DB;
+
+    if (this.reverbReturnGain) {
+      this.reverbReturnGain.gain.setTargetAtTime(reverbReturn, now, 0.02);
+    }
+    if (this.lowShelf) {
+      this.lowShelf.gain.setTargetAtTime(lowShelfGainDb, now, 0.02);
+    }
+    if (this.highShelf) {
+      this.highShelf.gain.setTargetAtTime(highShelfGainDb, now, 0.02);
+    }
+    if (this.compressor) {
+      this.compressor.threshold.setTargetAtTime(compThreshold, now, 0.02);
     }
   }
 
@@ -1226,7 +1364,12 @@ export class RhythmAudio {
       return false;
     }
 
-    const resolvedNote = noteName || (instrument === 'drum' ? DRUM_DEFAULT_NOTE : null);
+    const defaultNote = instrument === 'drum'
+      ? DRUM_DEFAULT_NOTE
+      : instrument === 'taiko'
+        ? TAIKO_DEFAULT_NOTE
+        : null;
+    const resolvedNote = noteName || defaultNote;
     const noteKey = toSoundfontKey(resolvedNote);
     if (!noteKey) {
       return false;
@@ -1291,7 +1434,7 @@ export class RhythmAudio {
     let resolvedPan = 0;
     if (typeof pan === 'number') {
       resolvedPan = pan;
-    } else if (instrument === 'epiano') {
+    } else if (instrument === 'epiano' || instrument === 'rhodes') {
       const midi = noteNameToMidi(noteKey);
       if (midi !== null) {
         resolvedPan = clampPan(((midi - 69) / 36) * 0.22);
@@ -1319,10 +1462,10 @@ export class RhythmAudio {
     const freq = noteNameToFreq(note);
     const targetGain = isKeySound && this.sfxGain ? this.sfxGain : this.musicGain;
     const synthGain = isKeySound ? gain * SAMPLE_KEY_GAIN_BOOST : gain;
+    const defaultPan = instrument === 'epiano' || instrument === 'rhodes' ? null : 0;
 
     // FluidR3_GM 실제 악기 샘플 우선 재생 (미준비·오프라인 시 아래 Web Audio 신스로 자동 폴백)
-    if (SOUNDFONT_MAP[instrument] && (freq || instrument === 'drum')) {
-      const samplePan = instrument === 'epiano' ? null : 0;
+    if (SOUNDFONT_MAP[instrument] && (freq || instrument === 'drum' || instrument === 'taiko')) {
       if (
         this._playSample(
           instrument,
@@ -1331,7 +1474,7 @@ export class RhythmAudio {
           durationSec,
           gain,
           targetGain,
-          samplePan,
+          defaultPan,
           Boolean(isKeySound)
         )
       ) {
@@ -1339,30 +1482,194 @@ export class RhythmAudio {
       }
     }
 
-    if (instrument === 'epiano' && freq) {
-      this._playEpiano(freq, startTime, durationSec, synthGain, targetGain);
-    } else if (instrument === 'bell' && freq) {
-      this._playBell(freq, startTime, durationSec, synthGain, targetGain);
-    } else if (instrument === 'bass' && freq) {
-      this._playBass(freq, startTime, durationSec, synthGain);
-    } else if (instrument === 'strings' && freq) {
-      this._playStrings(freq, startTime, durationSec, synthGain, targetGain);
-    } else if (instrument === 'pluck' && freq) {
-      this._playPluck(freq, startTime, durationSec, synthGain, targetGain);
-    } else if (instrument === 'lead' && freq) {
-      this._playLead(freq, startTime, durationSec, synthGain, targetGain);
-    } else if (instrument === 'violin' && freq) {
-      this._playViolin(freq, startTime, durationSec, synthGain, targetGain);
-    } else if (instrument === 'flute' && freq) {
-      this._playFlute(freq, startTime, durationSec, synthGain, targetGain);
-    } else if (instrument === 'drum') {
-      this._playDrum(freq, startTime, durationSec, synthGain);
-    } else if (instrument === 'kick') {
-      this._playKick(startTime, synthGain);
-    } else if (instrument === 'snare') {
-      this._playSnare(startTime, synthGain);
-    } else if (instrument === 'hat') {
-      this._playHat(startTime, synthGain);
+    this._playSynthFallback(instrument, freq, startTime, durationSec, synthGain, targetGain, defaultPan);
+  }
+
+  // 모든 샘플 악기의 내장 Web Audio 폴백 신스 및 순수 합성 전용 악기/타악기/이펙트 공통 디스패처
+  _playSynthFallback(instrument, freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    if (!this.ctx || !targetGain) {
+      return false;
+    }
+
+    const safePan = typeof pan === 'number' ? pan : 0;
+
+    switch (instrument) {
+      // 기존 멜로디·반주 악기
+      case 'epiano':
+        if (!freq) return false;
+        this._playEpiano(freq, startTime, durationSec, level, targetGain, pan);
+        return true;
+      case 'rhodes':
+        if (!freq) return false;
+        this._playRhodes(freq, startTime, durationSec, level, targetGain, pan);
+        return true;
+      case 'bell':
+        if (!freq) return false;
+        this._playBell(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'bass':
+        if (!freq) return false;
+        this._playBass(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'strings':
+        if (!freq) return false;
+        this._playStrings(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'pluck':
+        if (!freq) return false;
+        this._playPluck(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'lead':
+        if (!freq) return false;
+        this._playLead(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'violin':
+        if (!freq) return false;
+        this._playViolin(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'flute':
+        if (!freq) return false;
+        this._playFlute(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'drum':
+        this._playDrum(freq, startTime, durationSec, level, targetGain);
+        return true;
+
+      // 신규 19종 샘플 악기 내장 폴백 신스
+      case 'koto':
+        if (!freq) return false;
+        this._playKoto(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'shakuhachi':
+        if (!freq) return false;
+        this._playShakuhachi(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'taiko':
+        this._playTaiko(freq, startTime, durationSec, level, targetGain);
+        return true;
+      case 'nylonGuitar':
+        if (!freq) return false;
+        this._playNylonGuitar(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'funkGuitar':
+        if (!freq) return false;
+        this._playFunkGuitar(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'rockGuitar':
+        if (!freq) return false;
+        this._playRockGuitar(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'slapBass':
+        if (!freq) return false;
+        this._playSlapBass(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'acousticBass':
+        if (!freq) return false;
+        this._playAcousticBass(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'synthBass':
+        if (!freq) return false;
+        this._playSynthBass(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'brass':
+        if (!freq) return false;
+        this._playBrass(freq, startTime, durationSec, level, targetGain, safePan, false);
+        return true;
+      case 'synthBrass':
+        if (!freq) return false;
+        this._playBrass(freq, startTime, durationSec, level, targetGain, safePan, true);
+        return true;
+      case 'sax':
+        if (!freq) return false;
+        this._playSax(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'choir':
+        if (!freq) return false;
+        this._playChoir(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'harpsichord':
+        if (!freq) return false;
+        this._playHarpsichord(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'vibraphone':
+        if (!freq) return false;
+        this._playVibraphone(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'organ':
+        if (!freq) return false;
+        this._playOrgan(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'horn':
+        if (!freq) return false;
+        this._playHorn(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'pizzicato':
+        if (!freq) return false;
+        this._playPizzicato(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+
+      // 순수 Web Audio 합성 전용 멜로디·베이스 악기
+      case 'chiptuneLead':
+        if (!freq) return false;
+        this._playChiptuneLead(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'chiptuneBass':
+        if (!freq) return false;
+        this._playChiptuneBass(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+      case 'supersaw':
+        if (!freq) return false;
+        this._playSupersaw(freq, startTime, durationSec, level, targetGain, safePan);
+        return true;
+
+      // 기존 및 신규 타악기·전환 이펙트 (음정 불필요)
+      case 'kick':
+        this._playKick(startTime, level, targetGain);
+        return true;
+      case 'snare':
+        this._playSnare(startTime, level, targetGain);
+        return true;
+      case 'hat':
+        this._playHat(startTime, level, targetGain);
+        return true;
+      case 'chiptuneKick':
+        this._playChiptuneKick(startTime, level, targetGain);
+        return true;
+      case 'chiptuneSnare':
+        this._playChiptuneSnare(startTime, level, targetGain);
+        return true;
+      case 'chiptuneHat':
+        this._playChiptuneHat(startTime, level, targetGain);
+        return true;
+      case 'crash':
+        this._playCrash(startTime, durationSec, level, targetGain);
+        return true;
+      case 'openHat':
+        this._playOpenHat(startTime, level, targetGain);
+        return true;
+      case 'clap':
+        this._playClap(startTime, level, targetGain);
+        return true;
+      case 'rimshot':
+        this._playRimshot(startTime, level, targetGain);
+        return true;
+      case 'shaker':
+        this._playShaker(startTime, level, targetGain);
+        return true;
+      case 'subDrop':
+        this._playSubDrop(startTime, durationSec, level, targetGain);
+        return true;
+      case 'riser':
+        this._playRiser(startTime, durationSec, level, targetGain);
+        return true;
+      case 'impact':
+        this._playImpact(startTime, durationSec, level, targetGain);
+        return true;
+      case 'gong':
+        this._playGong(startTime, durationSec, level, targetGain);
+        return true;
+      default:
+        return false;
     }
   }
 
@@ -1460,7 +1767,7 @@ export class RhythmAudio {
   }
 
   // 중앙에서 단단히 받쳐주는 묵직한 베이스 (triangle 본체 + 1옥타브 아래 sine 서브)
-  _playBass(freq, startTime, durationSec, level) {
+  _playBass(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
     const bodyOsc = this.ctx.createOscillator();
     const subOsc = this.ctx.createOscillator();
     const bodyGain = this.ctx.createGain();
@@ -1492,7 +1799,7 @@ export class RhythmAudio {
     subGain.connect(filter);
     filter.connect(env);
 
-    this._connectOutput(env, this.musicGain, REVERB_SEND_BASS, 0);
+    this._connectOutput(env, targetGain, REVERB_SEND_BASS, pan);
 
     bodyOsc.start(startTime);
     subOsc.start(startTime);
@@ -1501,7 +1808,7 @@ export class RhythmAudio {
   }
 
   // 펀치감 있는 킥 드럼 (강한 저음 피치 드롭 + 짧은 클릭 어택, 중앙 드라이)
-  _playKick(startTime, level) {
+  _playKick(startTime, level, targetGain = this.musicGain) {
     const bodyOsc = this.ctx.createOscillator();
     const bodyEnv = this.ctx.createGain();
 
@@ -1514,7 +1821,7 @@ export class RhythmAudio {
     bodyEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.17);
 
     bodyOsc.connect(bodyEnv);
-    bodyEnv.connect(this.musicGain);
+    bodyEnv.connect(targetGain);
 
     bodyOsc.start(startTime);
     bodyOsc.stop(startTime + 0.19);
@@ -1531,14 +1838,14 @@ export class RhythmAudio {
     clickEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + KICK_CLICK_DURATION_SEC);
 
     clickOsc.connect(clickEnv);
-    clickEnv.connect(this.musicGain);
+    clickEnv.connect(targetGain);
 
     clickOsc.start(startTime);
     clickOsc.stop(startTime + KICK_CLICK_DURATION_SEC + 0.01);
   }
 
   // 스내피한 밴드패스 노이즈 + 단단한 바디 + 은은한 리버브 스네어
-  _playSnare(startTime, level) {
+  _playSnare(startTime, level, targetGain = this.musicGain) {
     const bus = this.ctx.createGain();
     bus.gain.setValueAtTime(1, startTime);
 
@@ -1577,14 +1884,14 @@ export class RhythmAudio {
     osc.connect(bodyEnv);
     bodyEnv.connect(bus);
 
-    this._connectOutput(bus, this.musicGain, REVERB_SEND_SNARE, 0);
+    this._connectOutput(bus, targetGain, REVERB_SEND_SNARE, 0);
 
     osc.start(startTime);
     osc.stop(startTime + 0.095);
   }
 
   // 살짝 우측 패닝의 선명한 하이패스 심벌
-  _playHat(startTime, level) {
+  _playHat(startTime, level, targetGain = this.musicGain) {
     if (!this.noiseBuffer) {
       return;
     }
@@ -1602,7 +1909,7 @@ export class RhythmAudio {
 
     noise.connect(filter);
     filter.connect(env);
-    this._connectOutput(env, this.musicGain, 0.05, HAT_PAN_POSITION);
+    this._connectOutput(env, targetGain, 0.05, HAT_PAN_POSITION);
 
     noise.start(startTime);
     noise.stop(startTime + 0.055);
@@ -1957,7 +2264,7 @@ export class RhythmAudio {
   }
 
   // 가슴 울리는 웅장한 오케스트라 팀파니 및 대북 타격음
-  _playDrum(freq, startTime, durationSec, level) {
+  _playDrum(freq, startTime, durationSec, level, targetGain = this.musicGain) {
     const bus = this.ctx.createGain();
     bus.gain.setValueAtTime(1, startTime);
 
@@ -2024,7 +2331,1409 @@ export class RhythmAudio {
       noise.stop(startTime + DRUM_NOISE_DURATION_SEC + 0.01);
     }
 
-    this._connectOutput(bus, this.musicGain, REVERB_SEND_DRUM, 0);
+    this._connectOutput(bus, targetGain, REVERB_SEND_DRUM, 0);
+  }
+
+  // 소프트 클리핑 디스토션 커브를 1회 생성해 캐싱한다 (록 기타용)
+  _getDistortionCurve() {
+    if (this._distortionCurve) {
+      return this._distortionCurve;
+    }
+    const samples = 512;
+    const curve = new Float32Array(samples);
+    const drive = 3.2;
+    for (let i = 0; i < samples; i += 1) {
+      const x = (i * 2) / samples - 1;
+      curve[i] = Math.tanh(x * drive);
+    }
+    this._distortionCurve = curve;
+    return curve;
+  }
+
+  // 동양 현악기 코토 (날카로운 고역 배음 + 빠른 감쇠 플럭)
+  _playKoto(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const bodyOsc = this.ctx.createOscillator();
+    const brightOsc = this.ctx.createOscillator();
+    const harmOsc = this.ctx.createOscillator();
+    const brightGain = this.ctx.createGain();
+    const harmGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    bodyOsc.type = 'triangle';
+    bodyOsc.frequency.setValueAtTime(freq, startTime);
+
+    brightOsc.type = 'sawtooth';
+    brightOsc.frequency.setValueAtTime(freq * 1.001, startTime);
+    brightGain.gain.setValueAtTime(0.36, startTime);
+
+    harmOsc.type = 'sine';
+    harmOsc.frequency.setValueAtTime(freq * 3, startTime);
+    harmGain.gain.setValueAtTime(0.24, startTime);
+
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(2.0, startTime);
+    filter.frequency.setValueAtTime(Math.min(5400, this.ctx.sampleRate * 0.45), startTime);
+    filter.frequency.exponentialRampToValueAtTime(1100, startTime + 0.14);
+
+    const endTime = startTime + Math.min(0.45, Math.max(0.22, durationSec + 0.12));
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level, startTime + 0.003);
+    env.gain.exponentialRampToValueAtTime(level * 0.25, startTime + 0.1);
+    env.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    bodyOsc.connect(filter);
+    brightOsc.connect(brightGain);
+    brightGain.connect(filter);
+    harmOsc.connect(harmGain);
+    harmGain.connect(filter);
+    filter.connect(env);
+
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.koto, pan);
+
+    bodyOsc.start(startTime);
+    brightOsc.start(startTime);
+    harmOsc.start(startTime);
+    bodyOsc.stop(endTime + 0.02);
+    brightOsc.stop(endTime + 0.02);
+    harmOsc.stop(endTime + 0.02);
+
+    // 손톱(츠메)으로 현을 튕기는 날카로운 고역 틱
+    if (this.noiseBuffer) {
+      const tick = this.ctx.createBufferSource();
+      const tickFilter = this.ctx.createBiquadFilter();
+      const tickEnv = this.ctx.createGain();
+
+      tick.buffer = this.noiseBuffer;
+      tickFilter.type = 'bandpass';
+      tickFilter.frequency.setValueAtTime(3800, startTime);
+      tickFilter.Q.setValueAtTime(1.6, startTime);
+
+      tickEnv.gain.setValueAtTime(level * 0.34, startTime);
+      tickEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.018);
+
+      tick.connect(tickFilter);
+      tickFilter.connect(tickEnv);
+      this._connectOutput(tickEnv, targetGain, SAMPLE_REVERB_SEND.koto * 0.5, pan);
+
+      tick.start(startTime);
+      tick.stop(startTime + 0.025);
+    }
+  }
+
+  // 샤쿠하치·대금 목관 (숨결 노이즈 비중을 높이고 약간 어두운 대나무 목관 음색)
+  _playShakuhachi(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const mainOsc = this.ctx.createOscillator();
+    const harmOsc = this.ctx.createOscillator();
+    const harmGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+    const lfo = this.ctx.createOscillator();
+    const lfoGain = this.ctx.createGain();
+
+    mainOsc.type = 'sine';
+    mainOsc.frequency.setValueAtTime(freq * 0.985, startTime);
+    mainOsc.frequency.exponentialRampToValueAtTime(freq, startTime + 0.055);
+
+    harmOsc.type = 'triangle';
+    harmOsc.frequency.setValueAtTime(freq * 2, startTime);
+    harmGain.gain.setValueAtTime(0.11, startTime);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1950, startTime);
+    filter.Q.setValueAtTime(0.9, startTime);
+
+    const attackSec = Math.max(0.02, Math.min(0.085, durationSec * 0.25));
+    const attackEnd = startTime + attackSec;
+    const sustainEnd = Math.max(attackEnd + 0.02, startTime + durationSec);
+    const releaseEnd = sustainEnd + 0.22;
+
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(4.6, startTime);
+    lfoGain.gain.setValueAtTime(0, startTime);
+    lfoGain.gain.linearRampToValueAtTime(freq * 0.006, attackEnd);
+    lfo.connect(lfoGain);
+    lfoGain.connect(mainOsc.frequency);
+    lfoGain.connect(harmOsc.frequency);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 0.92, attackEnd);
+    env.gain.linearRampToValueAtTime(level * 0.8, sustainEnd);
+    env.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+    mainOsc.connect(filter);
+    harmOsc.connect(harmGain);
+    harmGain.connect(filter);
+    filter.connect(env);
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.shakuhachi, pan);
+
+    mainOsc.start(startTime);
+    harmOsc.start(startTime);
+    lfo.start(startTime);
+    mainOsc.stop(releaseEnd + 0.02);
+    harmOsc.stop(releaseEnd + 0.02);
+    lfo.stop(releaseEnd + 0.02);
+
+    // 대나무 관을 스치는 짙은 숨결 노이즈
+    if (this.noiseBuffer) {
+      const breath = this.ctx.createBufferSource();
+      const breathFilter = this.ctx.createBiquadFilter();
+      const breathEnv = this.ctx.createGain();
+
+      breath.buffer = this.noiseBuffer;
+      breath.loop = true;
+      breathFilter.type = 'bandpass';
+      breathFilter.frequency.setValueAtTime(Math.min(freq * 1.6, this.ctx.sampleRate * 0.45), startTime);
+      breathFilter.Q.setValueAtTime(2.6, startTime);
+
+      breathEnv.gain.setValueAtTime(0.0001, startTime);
+      breathEnv.gain.linearRampToValueAtTime(level * 0.24, attackEnd);
+      breathEnv.gain.exponentialRampToValueAtTime(level * 0.08, sustainEnd);
+      breathEnv.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+      breath.connect(breathFilter);
+      breathFilter.connect(breathEnv);
+      this._connectOutput(breathEnv, targetGain, SAMPLE_REVERB_SEND.shakuhachi * 0.8, pan);
+
+      breath.start(startTime);
+      breath.stop(releaseEnd + 0.02);
+    }
+  }
+
+  // 타이코 대북 (저역 110Hz→52Hz 웅장한 북울림 + 가죽 어택 노이즈)
+  _playTaiko(freq, startTime, durationSec, level, targetGain = this.musicGain) {
+    const bus = this.ctx.createGain();
+    bus.gain.setValueAtTime(1, startTime);
+
+    const osc = this.ctx.createOscillator();
+    const subOsc = this.ctx.createOscillator();
+    const subGain = this.ctx.createGain();
+    const env = this.ctx.createGain();
+
+    const startPitch = freq ? Math.max(80, freq * 1.35) : 110;
+    const endPitch = freq ? Math.max(42, freq * 0.65) : 52;
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(startPitch, startTime);
+    osc.frequency.exponentialRampToValueAtTime(endPitch, startTime + 0.16);
+
+    subOsc.type = 'triangle';
+    subOsc.frequency.setValueAtTime(startPitch * 0.75, startTime);
+    subOsc.frequency.exponentialRampToValueAtTime(endPitch * 0.8, startTime + 0.14);
+    subGain.gain.setValueAtTime(0.32, startTime);
+
+    const endTime = startTime + Math.max(0.46, durationSec);
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 1.15, startTime + 0.005);
+    env.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    osc.connect(env);
+    subOsc.connect(subGain);
+    subGain.connect(env);
+    env.connect(bus);
+
+    osc.start(startTime);
+    subOsc.start(startTime);
+    osc.stop(endTime + 0.02);
+    subOsc.stop(endTime + 0.02);
+
+    // 가죽 면을 강하게 두드리는 어택 노이즈
+    if (this.noiseBuffer) {
+      const skin = this.ctx.createBufferSource();
+      const skinFilter = this.ctx.createBiquadFilter();
+      const skinEnv = this.ctx.createGain();
+
+      skin.buffer = this.noiseBuffer;
+      skinFilter.type = 'bandpass';
+      skinFilter.frequency.setValueAtTime(620, startTime);
+      skinFilter.Q.setValueAtTime(0.9, startTime);
+
+      skinEnv.gain.setValueAtTime(level * 0.62, startTime);
+      skinEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.065);
+
+      skin.connect(skinFilter);
+      skinFilter.connect(skinEnv);
+      skinEnv.connect(bus);
+
+      skin.start(startTime);
+      skin.stop(startTime + 0.075);
+    }
+
+    this._connectOutput(bus, targetGain, SAMPLE_REVERB_SEND.taiko, 0);
+  }
+
+  // 따뜻한 로즈 일렉피아노 (기존 일렉피아노 기반)
+  _playRhodes(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = null) {
+    this._playEpiano(freq, startTime, durationSec, level, targetGain, pan);
+  }
+
+  // 나일론 기타 (따뜻한 삼각+사인 핑거 플럭 + 로우패스 2200Hz→700Hz)
+  _playNylonGuitar(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const triOsc = this.ctx.createOscillator();
+    const sineOsc = this.ctx.createOscillator();
+    const sineGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    triOsc.type = 'triangle';
+    triOsc.frequency.setValueAtTime(freq, startTime);
+
+    sineOsc.type = 'sine';
+    sineOsc.frequency.setValueAtTime(freq * 2, startTime);
+    sineGain.gain.setValueAtTime(0.22, startTime);
+
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(0.9, startTime);
+    filter.frequency.setValueAtTime(2200, startTime);
+    filter.frequency.exponentialRampToValueAtTime(700, startTime + 0.22);
+
+    const endTime = startTime + Math.max(0.32, durationSec + 0.18);
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level, startTime + 0.006);
+    env.gain.exponentialRampToValueAtTime(level * 0.42, startTime + Math.min(0.18, durationSec));
+    env.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    triOsc.connect(filter);
+    sineOsc.connect(sineGain);
+    sineGain.connect(filter);
+    filter.connect(env);
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.nylonGuitar, pan);
+
+    triOsc.start(startTime);
+    sineOsc.start(startTime);
+    triOsc.stop(endTime + 0.02);
+    sineOsc.stop(endTime + 0.02);
+  }
+
+  // 펑크 클린 기타 (밝고 짧은 쏘우+트라이앵글 컷팅 플럭 + 밴드패스 1800Hz)
+  _playFunkGuitar(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const sawOsc = this.ctx.createOscillator();
+    const triOsc = this.ctx.createOscillator();
+    const sawGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    sawOsc.type = 'sawtooth';
+    sawOsc.frequency.setValueAtTime(freq, startTime);
+    sawGain.gain.setValueAtTime(0.55, startTime);
+
+    triOsc.type = 'triangle';
+    triOsc.frequency.setValueAtTime(freq, startTime);
+
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1800, startTime);
+    filter.Q.setValueAtTime(1.1, startTime);
+
+    const endTime = startTime + Math.min(0.24, Math.max(0.1, durationSec * 0.7));
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 1.1, startTime + 0.004);
+    env.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    sawOsc.connect(sawGain);
+    sawGain.connect(filter);
+    triOsc.connect(filter);
+    filter.connect(env);
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.funkGuitar, pan);
+
+    sawOsc.start(startTime);
+    triOsc.start(startTime);
+    sawOsc.stop(endTime + 0.02);
+    triOsc.stop(endTime + 0.02);
+  }
+
+  // 록 오버드라이브 기타 (WaveShaperNode 소프트 클리핑 디스토션 쏘우투스 + 캐비닛 로우패스 2800Hz)
+  _playRockGuitar(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const saw1 = this.ctx.createOscillator();
+    const saw2 = this.ctx.createOscillator();
+    const saw2Gain = this.ctx.createGain();
+    const shaper = this.ctx.createWaveShaper();
+    const cabFilter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    saw1.type = 'sawtooth';
+    saw1.frequency.setValueAtTime(freq, startTime);
+
+    saw2.type = 'sawtooth';
+    saw2.frequency.setValueAtTime(freq * 1.003, startTime);
+    saw2Gain.gain.setValueAtTime(0.45, startTime);
+
+    shaper.curve = this._getDistortionCurve();
+    shaper.oversample = '2x';
+
+    cabFilter.type = 'lowpass';
+    cabFilter.frequency.setValueAtTime(2800, startTime);
+    cabFilter.Q.setValueAtTime(1.1, startTime);
+
+    const sustainEnd = Math.max(startTime + 0.04, startTime + durationSec);
+    const releaseEnd = sustainEnd + 0.16;
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 0.78, startTime + 0.008);
+    env.gain.linearRampToValueAtTime(level * 0.62, sustainEnd);
+    env.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+    saw1.connect(shaper);
+    saw2.connect(saw2Gain);
+    saw2Gain.connect(shaper);
+    shaper.connect(cabFilter);
+    cabFilter.connect(env);
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.rockGuitar, pan);
+
+    saw1.start(startTime);
+    saw2.start(startTime);
+    saw1.stop(releaseEnd + 0.02);
+    saw2.stop(releaseEnd + 0.02);
+  }
+
+  // 슬랩 베이스 (펀치감 있는 팝 어택 1800Hz 스윕 + 묵직한 베이스)
+  _playSlapBass(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const bodyOsc = this.ctx.createOscillator();
+    const subOsc = this.ctx.createOscillator();
+    const subGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    bodyOsc.type = 'sawtooth';
+    bodyOsc.frequency.setValueAtTime(freq, startTime);
+
+    subOsc.type = 'sine';
+    subOsc.frequency.setValueAtTime(freq * 0.5, startTime);
+    subGain.gain.setValueAtTime(0.55, startTime);
+
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(2.6, startTime);
+    filter.frequency.setValueAtTime(1800, startTime);
+    filter.frequency.exponentialRampToValueAtTime(360, startTime + 0.09);
+
+    const endTime = startTime + Math.max(0.18, durationSec + 0.06);
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 1.05, startTime + 0.005);
+    env.gain.exponentialRampToValueAtTime(level * 0.48, startTime + 0.08);
+    env.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    bodyOsc.connect(filter);
+    subOsc.connect(subGain);
+    subGain.connect(filter);
+    filter.connect(env);
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.slapBass, pan);
+
+    bodyOsc.start(startTime);
+    subOsc.start(startTime);
+    bodyOsc.stop(endTime + 0.02);
+    subOsc.stop(endTime + 0.02);
+  }
+
+  // 어쿠스틱 콘트라베이스 (짧은 나무 울림 사인+삼각파)
+  _playAcousticBass(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const sineOsc = this.ctx.createOscillator();
+    const triOsc = this.ctx.createOscillator();
+    const triGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    sineOsc.type = 'sine';
+    sineOsc.frequency.setValueAtTime(freq, startTime);
+
+    triOsc.type = 'triangle';
+    triOsc.frequency.setValueAtTime(freq, startTime);
+    triGain.gain.setValueAtTime(0.42, startTime);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(520, startTime);
+    filter.Q.setValueAtTime(0.9, startTime);
+
+    const endTime = startTime + Math.max(0.24, durationSec + 0.1);
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 1.05, startTime + 0.012);
+    env.gain.exponentialRampToValueAtTime(level * 0.38, startTime + Math.min(0.18, durationSec));
+    env.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    sineOsc.connect(filter);
+    triOsc.connect(triGain);
+    triGain.connect(filter);
+    filter.connect(env);
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.acousticBass, pan);
+
+    sineOsc.start(startTime);
+    triOsc.start(startTime);
+    sineOsc.stop(endTime + 0.02);
+    triOsc.stop(endTime + 0.02);
+  }
+
+  // 신스 베이스 (쏘우+서브 스퀘어 -> 레조넌트 로우패스 스윕 1800Hz→260Hz, Q=4)
+  _playSynthBass(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const sawOsc = this.ctx.createOscillator();
+    const subOsc = this.ctx.createOscillator();
+    const subGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    sawOsc.type = 'sawtooth';
+    sawOsc.frequency.setValueAtTime(freq, startTime);
+
+    subOsc.type = 'square';
+    subOsc.frequency.setValueAtTime(freq * 0.5, startTime);
+    subGain.gain.setValueAtTime(0.35, startTime);
+
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(4.0, startTime);
+    filter.frequency.setValueAtTime(1800, startTime);
+    filter.frequency.exponentialRampToValueAtTime(260, startTime + Math.min(0.18, durationSec));
+
+    const endTime = startTime + durationSec + 0.08;
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 0.92, startTime + 0.008);
+    env.gain.exponentialRampToValueAtTime(level * 0.6, startTime + durationSec * 0.75);
+    env.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    sawOsc.connect(filter);
+    subOsc.connect(subGain);
+    subGain.connect(filter);
+    filter.connect(env);
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.synthBass, pan);
+
+    sawOsc.start(startTime);
+    subOsc.start(startTime);
+    sawOsc.stop(endTime + 0.02);
+    subOsc.stop(endTime + 0.02);
+  }
+
+  // 브라스 섹션 / 신스 브라스 (디튠 쏘우투스 3보이스 + 브라스 특유 필터 어택 스웰 600Hz→3400Hz)
+  _playBrass(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0, isSynth = false) {
+    const detunes = isSynth ? [0.994, 1.0, 1.006] : [0.996, 1.0, 1.004];
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    const attackSec = isSynth ? 0.032 : 0.045;
+    const attackEnd = startTime + Math.min(attackSec, durationSec * 0.35);
+    const sustainEnd = Math.max(attackEnd + 0.02, startTime + durationSec);
+    const releaseEnd = sustainEnd + 0.16;
+
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(isSynth ? 1.8 : 1.1, startTime);
+    filter.frequency.setValueAtTime(600, startTime);
+    filter.frequency.exponentialRampToValueAtTime(3400, attackEnd);
+    filter.frequency.exponentialRampToValueAtTime(isSynth ? 2400 : 1900, sustainEnd);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 0.85, attackEnd);
+    env.gain.linearRampToValueAtTime(level * 0.72, sustainEnd);
+    env.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+    const oscs = detunes.map((ratio) => {
+      const osc = this.ctx.createOscillator();
+      const oscGain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq * ratio, startTime);
+      oscGain.gain.setValueAtTime(0.32, startTime);
+      osc.connect(oscGain);
+      oscGain.connect(filter);
+      return osc;
+    });
+
+    filter.connect(env);
+    const reverbSend = isSynth ? SAMPLE_REVERB_SEND.synthBrass : SAMPLE_REVERB_SEND.brass;
+    this._connectOutput(env, targetGain, reverbSend, pan);
+
+    for (const osc of oscs) {
+      osc.start(startTime);
+      osc.stop(releaseEnd + 0.02);
+    }
+  }
+
+  // 알토 색소폰 (쏘우+트라이앵글 + 5.2Hz 비브라토 + 포먼트 피킹 1100Hz)
+  _playSax(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const sawOsc = this.ctx.createOscillator();
+    const triOsc = this.ctx.createOscillator();
+    const triGain = this.ctx.createGain();
+    const formant = this.ctx.createBiquadFilter();
+    const lp = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+    const lfo = this.ctx.createOscillator();
+    const lfoGain = this.ctx.createGain();
+
+    sawOsc.type = 'sawtooth';
+    sawOsc.frequency.setValueAtTime(freq, startTime);
+
+    triOsc.type = 'triangle';
+    triOsc.frequency.setValueAtTime(freq, startTime);
+    triGain.gain.setValueAtTime(0.45, startTime);
+
+    const attackSec = Math.max(0.015, Math.min(0.05, durationSec * 0.2));
+    const attackEnd = startTime + attackSec;
+    const sustainEnd = Math.max(attackEnd + 0.02, startTime + durationSec);
+    const releaseEnd = sustainEnd + 0.16;
+
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(5.2, startTime);
+    lfoGain.gain.setValueAtTime(0, startTime);
+    lfoGain.gain.linearRampToValueAtTime(freq * 0.007, attackEnd + 0.04);
+    lfo.connect(lfoGain);
+    lfoGain.connect(sawOsc.frequency);
+    lfoGain.connect(triOsc.frequency);
+
+    formant.type = 'peaking';
+    formant.frequency.setValueAtTime(1100, startTime);
+    formant.Q.setValueAtTime(1.8, startTime);
+    formant.gain.setValueAtTime(5.5, startTime);
+
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(2400, startTime);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 0.85, attackEnd);
+    env.gain.linearRampToValueAtTime(level * 0.75, sustainEnd);
+    env.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+    sawOsc.connect(formant);
+    triOsc.connect(triGain);
+    triGain.connect(formant);
+    formant.connect(lp);
+    lp.connect(env);
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.sax, pan);
+
+    sawOsc.start(startTime);
+    triOsc.start(startTime);
+    lfo.start(startTime);
+    sawOsc.stop(releaseEnd + 0.02);
+    triOsc.stop(releaseEnd + 0.02);
+    lfo.stop(releaseEnd + 0.02);
+  }
+
+  // 합창 콰이어 (디튠 쏘우/트라이앵글 + 모음 포먼트 700Hz/1200Hz + 부드러운 어택 0.18초)
+  _playChoir(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const saw1 = this.ctx.createOscillator();
+    const saw2 = this.ctx.createOscillator();
+    const tri = this.ctx.createOscillator();
+    const mix = this.ctx.createGain();
+    const formant1 = this.ctx.createBiquadFilter();
+    const formant2 = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    saw1.type = 'sawtooth';
+    saw1.frequency.setValueAtTime(freq * 0.996, startTime);
+    saw2.type = 'sawtooth';
+    saw2.frequency.setValueAtTime(freq * 1.004, startTime);
+    tri.type = 'triangle';
+    tri.frequency.setValueAtTime(freq, startTime);
+    mix.gain.setValueAtTime(0.32, startTime);
+
+    // 모음 '아(Ah)' 포먼트 대역 강조
+    formant1.type = 'bandpass';
+    formant1.frequency.setValueAtTime(700, startTime);
+    formant1.Q.setValueAtTime(2.4, startTime);
+
+    formant2.type = 'peaking';
+    formant2.frequency.setValueAtTime(1200, startTime);
+    formant2.Q.setValueAtTime(2.0, startTime);
+    formant2.gain.setValueAtTime(6.0, startTime);
+
+    const attackSec = Math.min(0.18, Math.max(0.03, durationSec * 0.35));
+    const attackEnd = startTime + attackSec;
+    const sustainEnd = Math.max(attackEnd + 0.02, startTime + durationSec);
+    const releaseEnd = sustainEnd + 0.36;
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 1.15, attackEnd);
+    env.gain.linearRampToValueAtTime(level * 0.95, sustainEnd);
+    env.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+    saw1.connect(mix);
+    saw2.connect(mix);
+    tri.connect(mix);
+    mix.connect(formant1);
+    formant1.connect(formant2);
+    formant2.connect(env);
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.choir, pan);
+
+    saw1.start(startTime);
+    saw2.start(startTime);
+    tri.start(startTime);
+    saw1.stop(releaseEnd + 0.02);
+    saw2.stop(releaseEnd + 0.02);
+    tri.stop(releaseEnd + 0.02);
+  }
+
+  // 하프시코드 (날카로운 쏘우+스퀘어 플럭 + 매우 짧은 어택과 찰랑이는 고역)
+  _playHarpsichord(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const sawOsc = this.ctx.createOscillator();
+    const sqOsc = this.ctx.createOscillator();
+    const sqGain = this.ctx.createGain();
+    const hp = this.ctx.createBiquadFilter();
+    const lp = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    sawOsc.type = 'sawtooth';
+    sawOsc.frequency.setValueAtTime(freq, startTime);
+
+    sqOsc.type = 'square';
+    sqOsc.frequency.setValueAtTime(freq * 2, startTime);
+    sqGain.gain.setValueAtTime(0.28, startTime);
+
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(280, startTime);
+
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(Math.min(6200, this.ctx.sampleRate * 0.45), startTime);
+    lp.frequency.exponentialRampToValueAtTime(2200, startTime + Math.max(0.12, durationSec));
+
+    const endTime = startTime + Math.max(0.18, durationSec + 0.12);
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 0.78, startTime + 0.002);
+    env.gain.exponentialRampToValueAtTime(level * 0.34, startTime + 0.08);
+    env.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    sawOsc.connect(hp);
+    sqOsc.connect(sqGain);
+    sqGain.connect(hp);
+    hp.connect(lp);
+    lp.connect(env);
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.harpsichord, pan);
+
+    sawOsc.start(startTime);
+    sqOsc.start(startTime);
+    sawOsc.stop(endTime + 0.02);
+    sqOsc.stop(endTime + 0.02);
+  }
+
+  // 비브라폰 (사인+4배음 금속 공명 + 5.8Hz 트레몰로 진폭 변조)
+  _playVibraphone(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const mainOsc = this.ctx.createOscillator();
+    const metalOsc = this.ctx.createOscillator();
+    const metalGain = this.ctx.createGain();
+    const tremoloGain = this.ctx.createGain();
+    const tremoloLfo = this.ctx.createOscillator();
+    const tremoloDepth = this.ctx.createGain();
+    const env = this.ctx.createGain();
+
+    mainOsc.type = 'sine';
+    mainOsc.frequency.setValueAtTime(freq, startTime);
+
+    metalOsc.type = 'sine';
+    metalOsc.frequency.setValueAtTime(freq * 4, startTime);
+    metalGain.gain.setValueAtTime(0.18, startTime);
+    metalGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.16);
+
+    const endTime = startTime + Math.max(0.55, durationSec + 0.42);
+    tremoloGain.gain.setValueAtTime(0.84, startTime);
+    tremoloLfo.type = 'sine';
+    tremoloLfo.frequency.setValueAtTime(5.8, startTime);
+    tremoloDepth.gain.setValueAtTime(0.16, startTime);
+    tremoloLfo.connect(tremoloDepth);
+    tremoloDepth.connect(tremoloGain.gain);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level, startTime + 0.005);
+    env.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    mainOsc.connect(tremoloGain);
+    metalOsc.connect(metalGain);
+    metalGain.connect(tremoloGain);
+    tremoloGain.connect(env);
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.vibraphone, pan);
+
+    mainOsc.start(startTime);
+    metalOsc.start(startTime);
+    tremoloLfo.start(startTime);
+    mainOsc.stop(endTime + 0.02);
+    metalOsc.stop(startTime + 0.18);
+    tremoloLfo.stop(endTime + 0.02);
+  }
+
+  // 파이프 오르간 (1/2/3/4배음 드로바 가산 합성 + 플랫 서스테인)
+  _playOrgan(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const harmonics = [
+      { ratio: 1, gain: 0.46 },
+      { ratio: 2, gain: 0.28 },
+      { ratio: 3, gain: 0.16 },
+      { ratio: 4, gain: 0.1 },
+    ];
+    const env = this.ctx.createGain();
+    const attackEnd = startTime + 0.015;
+    const sustainEnd = Math.max(attackEnd + 0.02, startTime + durationSec);
+    const releaseEnd = sustainEnd + 0.24;
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 0.9, attackEnd);
+    env.gain.setValueAtTime(level * 0.9, sustainEnd);
+    env.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+    const oscs = harmonics.map(({ ratio, gain: hGain }) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq * ratio, startTime);
+      g.gain.setValueAtTime(hGain, startTime);
+      osc.connect(g);
+      g.connect(env);
+      return osc;
+    });
+
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.organ, pan);
+
+    for (const osc of oscs) {
+      osc.start(startTime);
+      osc.stop(releaseEnd + 0.02);
+    }
+  }
+
+  // 프렌치 호른 (따뜻한 쏘우+트라이앵글 로우패스 1200Hz + 0.08초 부드러운 어택)
+  _playHorn(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const sawOsc = this.ctx.createOscillator();
+    const triOsc = this.ctx.createOscillator();
+    const sawGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    sawOsc.type = 'sawtooth';
+    sawOsc.frequency.setValueAtTime(freq, startTime);
+    sawGain.gain.setValueAtTime(0.55, startTime);
+
+    triOsc.type = 'triangle';
+    triOsc.frequency.setValueAtTime(freq, startTime);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1200, startTime);
+    filter.Q.setValueAtTime(0.9, startTime);
+
+    const attackSec = Math.min(0.08, Math.max(0.02, durationSec * 0.3));
+    const attackEnd = startTime + attackSec;
+    const sustainEnd = Math.max(attackEnd + 0.02, startTime + durationSec);
+    const releaseEnd = sustainEnd + 0.24;
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 0.95, attackEnd);
+    env.gain.linearRampToValueAtTime(level * 0.82, sustainEnd);
+    env.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+    sawOsc.connect(sawGain);
+    sawGain.connect(filter);
+    triOsc.connect(filter);
+    filter.connect(env);
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.horn, pan);
+
+    sawOsc.start(startTime);
+    triOsc.start(startTime);
+    sawOsc.stop(releaseEnd + 0.02);
+    triOsc.stop(releaseEnd + 0.02);
+  }
+
+  // 피치카토 현악 (매우 짧은 플럭, 감쇠 0.16초)
+  _playPizzicato(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const triOsc = this.ctx.createOscillator();
+    const sineOsc = this.ctx.createOscillator();
+    const sineGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    triOsc.type = 'triangle';
+    triOsc.frequency.setValueAtTime(freq, startTime);
+
+    sineOsc.type = 'sine';
+    sineOsc.frequency.setValueAtTime(freq * 2, startTime);
+    sineGain.gain.setValueAtTime(0.25, startTime);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(2400, startTime);
+    filter.frequency.exponentialRampToValueAtTime(650, startTime + 0.12);
+
+    const endTime = startTime + 0.16;
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 1.05, startTime + 0.004);
+    env.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    triOsc.connect(filter);
+    sineOsc.connect(sineGain);
+    sineGain.connect(filter);
+    filter.connect(env);
+    this._connectOutput(env, targetGain, SAMPLE_REVERB_SEND.pizzicato, pan);
+
+    triOsc.start(startTime);
+    sineOsc.start(startTime);
+    triOsc.stop(endTime + 0.02);
+    sineOsc.stop(endTime + 0.02);
+  }
+
+  // 8비트 레트로 스퀘어파 리드 (빠른 미세 피치 어택 + 비브라토, 리버브 거의 없음)
+  _playChiptuneLead(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const osc = this.ctx.createOscillator();
+    const env = this.ctx.createGain();
+    const lfo = this.ctx.createOscillator();
+    const lfoGain = this.ctx.createGain();
+
+    osc.type = 'square';
+    // 8비트 특유의 빠른 미세 피치 어택
+    osc.frequency.setValueAtTime(freq * 1.03, startTime);
+    osc.frequency.exponentialRampToValueAtTime(freq, startTime + 0.015);
+
+    const sustainEnd = Math.max(startTime + 0.04, startTime + durationSec);
+    const releaseEnd = sustainEnd + 0.045;
+
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(6.8, startTime);
+    lfoGain.gain.setValueAtTime(0, startTime);
+    lfoGain.gain.linearRampToValueAtTime(freq * 0.006, startTime + Math.min(0.08, durationSec * 0.4));
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 0.62, startTime + 0.004);
+    env.gain.setValueAtTime(level * 0.56, sustainEnd);
+    env.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+    osc.connect(env);
+    this._connectOutput(env, targetGain, REVERB_SEND_CHIPTUNE, pan);
+
+    osc.start(startTime);
+    lfo.start(startTime);
+    osc.stop(releaseEnd + 0.02);
+    lfo.stop(releaseEnd + 0.02);
+  }
+
+  // NES 스타일 8비트 삼각파 베이스 (드라이)
+  _playChiptuneBass(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const osc = this.ctx.createOscillator();
+    const env = this.ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    const sustainEnd = Math.max(startTime + 0.04, startTime + durationSec);
+    const releaseEnd = sustainEnd + 0.03;
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 0.95, startTime + 0.004);
+    env.gain.setValueAtTime(level * 0.9, sustainEnd);
+    env.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+    osc.connect(env);
+    this._connectOutput(env, targetGain, 0, pan);
+
+    osc.start(startTime);
+    osc.stop(releaseEnd + 0.02);
+  }
+
+  // EDM/유로비트 드롭용 5보이스 디튠 슈퍼소우 (스테레오 스프레드 + 로우패스 스윕 5200Hz→2200Hz + 서브 옥타브)
+  _playSupersaw(freq, startTime, durationSec, level, targetGain = this.musicGain, pan = 0) {
+    const voices = [
+      { detune: -24, panOffset: -0.45, gain: 0.24 },
+      { detune: -11, panOffset: -0.22, gain: 0.28 },
+      { detune: 0, panOffset: 0, gain: 0.34 },
+      { detune: 11, panOffset: 0.22, gain: 0.28 },
+      { detune: 24, panOffset: 0.45, gain: 0.24 },
+    ];
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    const attackEnd = startTime + 0.01;
+    const sustainEnd = Math.max(attackEnd + 0.03, startTime + durationSec);
+    const releaseEnd = sustainEnd + 0.2;
+
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(1.4, startTime);
+    filter.frequency.setValueAtTime(Math.min(5200, this.ctx.sampleRate * 0.45), startTime);
+    filter.frequency.exponentialRampToValueAtTime(2200, Math.min(sustainEnd, startTime + 0.26));
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 0.85, attackEnd);
+    env.gain.linearRampToValueAtTime(level * 0.72, sustainEnd);
+    env.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+    const oscs = [];
+    for (const voice of voices) {
+      const osc = this.ctx.createOscillator();
+      const vGain = this.ctx.createGain();
+      const vPan = this._createPanner(clampPan(voice.panOffset + pan * 0.5));
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, startTime);
+      osc.detune.setValueAtTime(voice.detune, startTime);
+      vGain.gain.setValueAtTime(voice.gain, startTime);
+      osc.connect(vGain);
+      if (vPan) {
+        vGain.connect(vPan);
+        vPan.connect(filter);
+      } else {
+        vGain.connect(filter);
+      }
+      oscs.push(osc);
+    }
+
+    // 1옥타브 아래 서브 보강
+    const subOsc = this.ctx.createOscillator();
+    const subGain = this.ctx.createGain();
+    subOsc.type = 'sawtooth';
+    subOsc.frequency.setValueAtTime(freq * 0.5, startTime);
+    subGain.gain.setValueAtTime(0.28, startTime);
+    subOsc.connect(subGain);
+    subGain.connect(filter);
+    oscs.push(subOsc);
+
+    filter.connect(env);
+    this._connectOutput(env, targetGain, REVERB_SEND_SUPERSAW, 0);
+
+    for (const osc of oscs) {
+      osc.start(startTime);
+      osc.stop(releaseEnd + 0.02);
+    }
+  }
+
+  // 8비트 피치 드롭 사인/삼각파 킥
+  _playChiptuneKick(startTime, level, targetGain = this.musicGain) {
+    const osc = this.ctx.createOscillator();
+    const env = this.ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(210, startTime);
+    osc.frequency.exponentialRampToValueAtTime(48, startTime + 0.075);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 1.05, startTime + 0.002);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.11);
+
+    osc.connect(env);
+    env.connect(targetGain);
+
+    osc.start(startTime);
+    osc.stop(startTime + 0.12);
+  }
+
+  // 8비트 짧은 크런치 노이즈 스네어
+  _playChiptuneSnare(startTime, level, targetGain = this.musicGain) {
+    if (!this.noiseBuffer) {
+      return;
+    }
+
+    const noise = this.ctx.createBufferSource();
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    noise.buffer = this.noiseBuffer;
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1600, startTime);
+    filter.Q.setValueAtTime(0.7, startTime);
+
+    env.gain.setValueAtTime(level * 0.85, startTime);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.085);
+
+    noise.connect(filter);
+    filter.connect(env);
+    this._connectOutput(env, targetGain, REVERB_SEND_CHIPTUNE, 0);
+
+    noise.start(startTime);
+    noise.stop(startTime + 0.095);
+  }
+
+  // 8비트 초단기 하이패스 노이즈 햇
+  _playChiptuneHat(startTime, level, targetGain = this.musicGain) {
+    if (!this.noiseBuffer) {
+      return;
+    }
+
+    const noise = this.ctx.createBufferSource();
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    noise.buffer = this.noiseBuffer;
+    filter.type = 'highpass';
+    filter.frequency.setValueAtTime(8400, startTime);
+
+    env.gain.setValueAtTime(level * 0.72, startTime);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.028);
+
+    noise.connect(filter);
+    filter.connect(env);
+    this._connectOutput(env, targetGain, 0, HAT_PAN_POSITION);
+
+    noise.start(startTime);
+    noise.stop(startTime + 0.035);
+  }
+
+  // 화려한 크래시 심벌 (멀티 밴드 노이즈 + 메탈릭 링, 최소 1.4초 감쇠 + 리버브)
+  _playCrash(startTime, durationSec, level, targetGain = this.musicGain) {
+    const decaySec = Math.max(1.4, durationSec || 1.4);
+    const endTime = startTime + decaySec;
+    const bus = this.ctx.createGain();
+    bus.gain.setValueAtTime(1, startTime);
+
+    if (this.noiseBuffer) {
+      // 고역 쉬머 노이즈 레이어
+      const hpNoise = this.ctx.createBufferSource();
+      const hpFilter = this.ctx.createBiquadFilter();
+      const hpEnv = this.ctx.createGain();
+      hpNoise.buffer = this.noiseBuffer;
+      hpNoise.loop = true;
+      hpFilter.type = 'highpass';
+      hpFilter.frequency.setValueAtTime(5200, startTime);
+
+      hpEnv.gain.setValueAtTime(0.0001, startTime);
+      hpEnv.gain.linearRampToValueAtTime(level * 0.72, startTime + 0.008);
+      hpEnv.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+      hpNoise.connect(hpFilter);
+      hpFilter.connect(hpEnv);
+      hpEnv.connect(bus);
+      hpNoise.start(startTime);
+      hpNoise.stop(endTime + 0.02);
+
+      // 중역 밴드패스 심벌 바디 레이어
+      const bpNoise = this.ctx.createBufferSource();
+      const bpFilter = this.ctx.createBiquadFilter();
+      const bpEnv = this.ctx.createGain();
+      bpNoise.buffer = this.noiseBuffer;
+      bpNoise.loop = true;
+      bpFilter.type = 'bandpass';
+      bpFilter.frequency.setValueAtTime(3200, startTime);
+      bpFilter.Q.setValueAtTime(0.8, startTime);
+
+      bpEnv.gain.setValueAtTime(level * 0.42, startTime);
+      bpEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + decaySec * 0.7);
+
+      bpNoise.connect(bpFilter);
+      bpFilter.connect(bpEnv);
+      bpEnv.connect(bus);
+      bpNoise.start(startTime);
+      bpNoise.stop(startTime + decaySec * 0.7 + 0.02);
+    }
+
+    // 비정수 배음 메탈릭 링 성분
+    const metalFreqs = [3420, 4680, 6190];
+    for (const mf of metalFreqs) {
+      const osc = this.ctx.createOscillator();
+      const mEnv = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(mf, startTime);
+      mEnv.gain.setValueAtTime(level * 0.05, startTime);
+      mEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + decaySec * 0.45);
+      osc.connect(mEnv);
+      mEnv.connect(bus);
+      osc.start(startTime);
+      osc.stop(startTime + decaySec * 0.45 + 0.02);
+    }
+
+    this._connectOutput(bus, targetGain, REVERB_SEND_CRASH, -0.18);
+  }
+
+  // 찰랑거리는 오픈 하이햇 (하이패스 6800Hz 노이즈 0.24초 감쇠, 우측 패닝)
+  _playOpenHat(startTime, level, targetGain = this.musicGain) {
+    if (!this.noiseBuffer) {
+      return;
+    }
+
+    const noise = this.ctx.createBufferSource();
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    noise.buffer = this.noiseBuffer;
+    filter.type = 'highpass';
+    filter.frequency.setValueAtTime(6800, startTime);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 0.9, startTime + 0.004);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.24);
+
+    noise.connect(filter);
+    filter.connect(env);
+    this._connectOutput(env, targetGain, 0.12, HAT_PAN_POSITION);
+
+    noise.start(startTime);
+    noise.stop(startTime + 0.26);
+  }
+
+  // 두툼한 3연타 마이크로 딜레이 핸드클랩 (밴드패스 1400Hz 노이즈 3겹 + 테일 + 리버브)
+  _playClap(startTime, level, targetGain = this.musicGain) {
+    if (!this.noiseBuffer) {
+      return;
+    }
+
+    const bus = this.ctx.createGain();
+    bus.gain.setValueAtTime(1, startTime);
+
+    const offsets = [0, 0.011, 0.022];
+    offsets.forEach((offset, idx) => {
+      const noise = this.ctx.createBufferSource();
+      const filter = this.ctx.createBiquadFilter();
+      const env = this.ctx.createGain();
+      const hitStart = startTime + offset;
+      const isLast = idx === offsets.length - 1;
+      const hitEnd = hitStart + (isLast ? 0.16 : 0.028);
+
+      noise.buffer = this.noiseBuffer;
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1400, hitStart);
+      filter.Q.setValueAtTime(1.1, hitStart);
+
+      env.gain.setValueAtTime(level * (isLast ? 0.85 : 0.65), hitStart);
+      env.gain.exponentialRampToValueAtTime(0.0001, hitEnd);
+
+      noise.connect(filter);
+      filter.connect(env);
+      env.connect(bus);
+
+      noise.start(hitStart);
+      noise.stop(hitEnd + 0.01);
+    });
+
+    this._connectOutput(bus, targetGain, REVERB_SEND_CLAP, 0);
+  }
+
+  // 경쾌한 우드 림샷/사이드스틱 (밴드패스 1800Hz 짧은 클릭 + 420Hz 바디 35ms)
+  _playRimshot(startTime, level, targetGain = this.musicGain) {
+    const bus = this.ctx.createGain();
+    bus.gain.setValueAtTime(1, startTime);
+
+    if (this.noiseBuffer) {
+      const click = this.ctx.createBufferSource();
+      const clickFilter = this.ctx.createBiquadFilter();
+      const clickEnv = this.ctx.createGain();
+
+      click.buffer = this.noiseBuffer;
+      clickFilter.type = 'bandpass';
+      clickFilter.frequency.setValueAtTime(1800, startTime);
+      clickFilter.Q.setValueAtTime(2.2, startTime);
+
+      clickEnv.gain.setValueAtTime(level * 0.8, startTime);
+      clickEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.022);
+
+      click.connect(clickFilter);
+      clickFilter.connect(clickEnv);
+      clickEnv.connect(bus);
+
+      click.start(startTime);
+      click.stop(startTime + 0.03);
+    }
+
+    const bodyOsc = this.ctx.createOscillator();
+    const bodyEnv = this.ctx.createGain();
+    bodyOsc.type = 'triangle';
+    bodyOsc.frequency.setValueAtTime(420, startTime);
+    bodyOsc.frequency.exponentialRampToValueAtTime(320, startTime + 0.035);
+
+    bodyEnv.gain.setValueAtTime(level * 0.65, startTime);
+    bodyEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.035);
+
+    bodyOsc.connect(bodyEnv);
+    bodyEnv.connect(bus);
+    this._connectOutput(bus, targetGain, 0.12, -0.1);
+
+    bodyOsc.start(startTime);
+    bodyOsc.stop(startTime + 0.045);
+  }
+
+  // 부드러운 셰이커 (하이패스 5500Hz 짧은 스웰-감쇠 노이즈 65ms)
+  _playShaker(startTime, level, targetGain = this.musicGain) {
+    if (!this.noiseBuffer) {
+      return;
+    }
+
+    const noise = this.ctx.createBufferSource();
+    const filter = this.ctx.createBiquadFilter();
+    const env = this.ctx.createGain();
+
+    noise.buffer = this.noiseBuffer;
+    filter.type = 'highpass';
+    filter.frequency.setValueAtTime(5500, startTime);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 0.58, startTime + 0.018);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.065);
+
+    noise.connect(filter);
+    filter.connect(env);
+    this._connectOutput(env, targetGain, 0.08, -0.16);
+
+    noise.start(startTime);
+    noise.stop(startTime + 0.075);
+  }
+
+  // 묵직한 808 서브 베이스 드롭 (130Hz→36Hz 지수 피치 드롭)
+  _playSubDrop(startTime, durationSec, level, targetGain = this.musicGain) {
+    const dropSec = Math.max(0.85, durationSec || 0.85);
+    const endTime = startTime + dropSec;
+
+    const osc = this.ctx.createOscillator();
+    const env = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(130, startTime);
+    osc.frequency.exponentialRampToValueAtTime(36, endTime);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(level * 1.15, startTime + 0.01);
+    env.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    osc.connect(env);
+    this._connectOutput(env, targetGain, 0.04, 0);
+
+    osc.start(startTime);
+    osc.stop(endTime + 0.02);
+  }
+
+  // 클라이막스 빌드업 라이저 (화이트 노이즈 밴드패스 260Hz→6400Hz + 상승 쏘우투스 180Hz→1100Hz, 끝에서 딱 끊김)
+  _playRiser(startTime, durationSec, level, targetGain = this.musicGain) {
+    const riseSec = Math.max(0.25, durationSec || 1.5);
+    const endTime = startTime + riseSec;
+    const cutoffEnd = Math.min(6400, this.ctx.sampleRate * 0.45);
+    const bus = this.ctx.createGain();
+    bus.gain.setValueAtTime(1, startTime);
+
+    // 상승 밴드패스 노이즈 스윕
+    if (this.noiseBuffer) {
+      const noise = this.ctx.createBufferSource();
+      const filter = this.ctx.createBiquadFilter();
+      const env = this.ctx.createGain();
+
+      noise.buffer = this.noiseBuffer;
+      noise.loop = true;
+
+      filter.type = 'bandpass';
+      filter.Q.setValueAtTime(2.2, startTime);
+      filter.frequency.setValueAtTime(260, startTime);
+      filter.frequency.exponentialRampToValueAtTime(cutoffEnd, endTime);
+
+      env.gain.setValueAtTime(0.0001, startTime);
+      env.gain.exponentialRampToValueAtTime(Math.max(0.001, level * 0.78), endTime - 0.012);
+      env.gain.linearRampToValueAtTime(0.0001, endTime);
+
+      noise.connect(filter);
+      filter.connect(env);
+      env.connect(bus);
+
+      noise.start(startTime);
+      noise.stop(endTime + 0.01);
+    }
+
+    // 상승 쏘우투스 신스 스윕
+    const saw = this.ctx.createOscillator();
+    const sawFilter = this.ctx.createBiquadFilter();
+    const sawEnv = this.ctx.createGain();
+
+    saw.type = 'sawtooth';
+    saw.frequency.setValueAtTime(180, startTime);
+    saw.frequency.exponentialRampToValueAtTime(1100, endTime);
+
+    sawFilter.type = 'lowpass';
+    sawFilter.frequency.setValueAtTime(520, startTime);
+    sawFilter.frequency.exponentialRampToValueAtTime(cutoffEnd, endTime);
+
+    sawEnv.gain.setValueAtTime(0.0001, startTime);
+    sawEnv.gain.exponentialRampToValueAtTime(Math.max(0.001, level * 0.45), endTime - 0.012);
+    sawEnv.gain.linearRampToValueAtTime(0.0001, endTime);
+
+    saw.connect(sawFilter);
+    sawFilter.connect(sawEnv);
+    sawEnv.connect(bus);
+
+    this._connectOutput(bus, targetGain, 0.24, 0);
+
+    saw.start(startTime);
+    saw.stop(endTime + 0.01);
+  }
+
+  // 시네마틱 임팩트 붐 (초저역 95Hz→32Hz 펀치 + 로우패스 노이즈 폭발 + 리버브 0.45)
+  _playImpact(startTime, durationSec, level, targetGain = this.musicGain) {
+    const tailSec = Math.max(0.95, durationSec || 0.95);
+    const endTime = startTime + tailSec;
+    const bus = this.ctx.createGain();
+    bus.gain.setValueAtTime(1, startTime);
+
+    const boomOsc = this.ctx.createOscillator();
+    const boomEnv = this.ctx.createGain();
+    boomOsc.type = 'sine';
+    boomOsc.frequency.setValueAtTime(95, startTime);
+    boomOsc.frequency.exponentialRampToValueAtTime(32, startTime + 0.32);
+
+    boomEnv.gain.setValueAtTime(0.0001, startTime);
+    boomEnv.gain.linearRampToValueAtTime(level * 1.2, startTime + 0.006);
+    boomEnv.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    boomOsc.connect(boomEnv);
+    boomEnv.connect(bus);
+    boomOsc.start(startTime);
+    boomOsc.stop(endTime + 0.02);
+
+    if (this.noiseBuffer) {
+      const blast = this.ctx.createBufferSource();
+      const filter = this.ctx.createBiquadFilter();
+      const blastEnv = this.ctx.createGain();
+
+      blast.buffer = this.noiseBuffer;
+      blast.loop = true;
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1600, startTime);
+      filter.frequency.exponentialRampToValueAtTime(140, endTime);
+
+      blastEnv.gain.setValueAtTime(level * 0.85, startTime);
+      blastEnv.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+      blast.connect(filter);
+      filter.connect(blastEnv);
+      blastEnv.connect(bus);
+
+      blast.start(startTime);
+      blast.stop(endTime + 0.02);
+    }
+
+    this._connectOutput(bus, targetGain, REVERB_SEND_IMPACT, 0);
+  }
+
+  // 동양 징/꽹과리 공명 (비정수 배음 사인/삼각파 클러스터 + 밴드패스 노이즈 쉬머, 2.2초 긴 감쇠 + 리버브 0.48)
+  _playGong(startTime, durationSec, level, targetGain = this.musicGain) {
+    const decaySec = Math.max(2.2, durationSec || 2.2);
+    const endTime = startTime + decaySec;
+    const bus = this.ctx.createGain();
+    bus.gain.setValueAtTime(1, startTime);
+
+    const partials = [
+      { freq: 112, type: 'sine', gain: 0.55 },
+      { freq: 171, type: 'triangle', gain: 0.34 },
+      { freq: 247, type: 'sine', gain: 0.26 },
+      { freq: 369, type: 'triangle', gain: 0.18 },
+      { freq: 523, type: 'sine', gain: 0.12 },
+    ];
+
+    for (const partial of partials) {
+      const osc = this.ctx.createOscillator();
+      const pEnv = this.ctx.createGain();
+      osc.type = partial.type;
+      osc.frequency.setValueAtTime(partial.freq, startTime);
+      osc.frequency.exponentialRampToValueAtTime(partial.freq * 0.985, endTime);
+
+      pEnv.gain.setValueAtTime(0.0001, startTime);
+      pEnv.gain.linearRampToValueAtTime(level * partial.gain, startTime + 0.014);
+      pEnv.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+      osc.connect(pEnv);
+      pEnv.connect(bus);
+      osc.start(startTime);
+      osc.stop(endTime + 0.02);
+    }
+
+    if (this.noiseBuffer) {
+      const shimmer = this.ctx.createBufferSource();
+      const filter = this.ctx.createBiquadFilter();
+      const sEnv = this.ctx.createGain();
+
+      shimmer.buffer = this.noiseBuffer;
+      shimmer.loop = true;
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2200, startTime);
+      filter.Q.setValueAtTime(1.4, startTime);
+
+      sEnv.gain.setValueAtTime(0.0001, startTime);
+      sEnv.gain.linearRampToValueAtTime(level * 0.32, startTime + 0.025);
+      sEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + decaySec * 0.8);
+
+      shimmer.connect(filter);
+      filter.connect(sEnv);
+      sEnv.connect(bus);
+
+      shimmer.start(startTime);
+      shimmer.stop(startTime + decaySec * 0.8 + 0.02);
+    }
+
+    this._connectOutput(bus, targetGain, REVERB_SEND_GONG, 0);
   }
 
   _clearTimers() {
