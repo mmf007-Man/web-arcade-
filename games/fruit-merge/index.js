@@ -8,7 +8,7 @@
  * 잎과 꼭지는 원 안쪽에 그려서, 닿아 보이면 실제로 닿은 것이 되게 한다.
  */
 
-import { World, WIDTH, HEIGHT, LINE_Y, DROP_Y, RADII } from './logic/world.js';
+import { World, WIDTH, HEIGHT, LINE_Y, DROP_Y, RADII, ANTIGRAV_TIME } from './logic/world.js';
 import { FruitSound } from './utils/sound.js';
 
 export const meta = {
@@ -46,8 +46,13 @@ const RESTART_GUARD_MS = 600;     // 게임 오버 직후 실수로 다시 시�
 const SHAKE_START = 1;
 const SHAKE_MAX = 3;
 const SHAKE_CHARGE = 1000;        // 이만큼 점수를 얻을 때마다 1개
-const SHAKE_QUAKE = { amp: 6, time: 0.6 }; // 물리의 흔들기와 같은 길이
+const SHAKE_QUAKE = { amp: 10, time: 0.85 }; // 물리의 흔들기와 같은 길이
 const QUAKE_HZ = 5;               // 1초에 좌우로 오가는 횟수
+
+// 반중력
+const ANTIGRAV_START = 1;
+const ANTIGRAV_MAX = 2;
+const ANTIGRAV_CHARGE = 1500;     // 이만큼 점수를 얻을 때마다 1개
 
 // 키보드 조준 (단위: 논리 px/초)
 const KEY_SPEED_MIN = 130;
@@ -741,6 +746,7 @@ export class Game {
     this.handleBlur = this.handleBlur.bind(this);
     this.handleVisibility = this.handleVisibility.bind(this);
     this.handlePageHide = this.handlePageHide.bind(this);
+    this.useAntiGravity = this.useAntiGravity.bind(this);
   }
 
   resetProgress() {
@@ -755,6 +761,8 @@ export class Game {
     this.comboLeft = 0;
     this.shakes = SHAKE_START;
     this.charge = 0;
+    this.antiGravs = ANTIGRAV_START;
+    this.antiGravCharge = 0;
 
     this.aimX = WIDTH / 2;
     this.dropWait = 0;       // 0보다 크면 다음 과일을 기다리는 중
@@ -883,12 +891,23 @@ export class Game {
             <span class="fm-gauge"><span class="fm-gauge-bar" id="fm-gauge-bar"></span></span>
             <span class="fm-badge" id="fm-badge">0</span>
           </button>
+          <button type="button" class="fm-antigrav" id="fm-antigrav" title="반중력 (G)">
+            <svg class="fm-antigrav-icon" viewBox="0 0 32 24" aria-hidden="true">
+              <circle cx="16" cy="16.5" r="3.8"/>
+              <ellipse cx="16" cy="16.5" rx="7.5" ry="2.2" transform="rotate(-12 16 16.5)"/>
+              <path d="M16 10.5 V3.5 M12 7 L16 3 L20 7"/>
+              <path d="M5.5 17 V9.5 M3.5 11.5 L5.5 9.5 L7.5 11.5 M26.5 17 V9.5 M24.5 11.5 L26.5 9.5 L28.5 11.5"/>
+            </svg>
+            <span class="fm-antigrav-label">반중력</span>
+            <span class="fm-gauge"><span class="fm-gauge-bar" id="fm-antigrav-bar"></span></span>
+            <span class="fm-badge" id="fm-antigrav-badge">0</span>
+          </button>
           <button type="button" class="fm-mute" id="fm-mute" aria-label="소리 끄기"><span class="fm-mute-icon">🔊</span></button>
         </header>
 
         <main class="fm-stage" id="fm-stage">
           <canvas class="fm-canvas" id="fm-canvas" tabindex="-1" role="application"
-            aria-label="과일 상자. 좌우 방향키로 조준하고 스페이스로 떨어뜨립니다. S는 흔들기입니다."></canvas>
+            aria-label="과일 상자. 좌우 방향키로 조준하고 스페이스로 떨어뜨립니다. S는 흔들기, G는 반중력입니다."></canvas>
           <div class="fm-toast" id="fm-toast" role="status" aria-live="polite"></div>
 
           <div class="fm-overlay" id="fm-start-screen">
@@ -897,7 +916,7 @@ export class Game {
               <ul class="fm-rules">
                 <li><b>같은 과일</b>끼리 닿으면 더 큰 과일이 돼요</li>
                 <li>누른 채 좌우로 <b>조준</b>하고, 떼면 떨어져요</li>
-                <li>막히면 <b>흔들기</b>! 점수를 모으면 또 받아요</li>
+                <li>막히면 <b>흔들기</b>·<b>반중력</b>! 점수를 모으면 충전돼요</li>
                 <li>과일이 위쪽 <b>선</b>을 넘은 채 머물면 끝나요</li>
               </ul>
               <button type="button" class="fm-main-btn" id="fm-resume" hidden>이어하기</button>
@@ -937,6 +956,9 @@ export class Game {
     this.shakeBtn = $('fm-shake');
     this.gaugeBarEl = $('fm-gauge-bar');
     this.badgeEl = $('fm-badge');
+    this.antiGravBtn = $('fm-antigrav');
+    this.antiGravBarEl = $('fm-antigrav-bar');
+    this.antiGravBadgeEl = $('fm-antigrav-badge');
     this.muteBtn = $('fm-mute');
     this.stageEl = $('fm-stage');
     this.canvas = $('fm-canvas');
@@ -971,6 +993,7 @@ export class Game {
       if (performance.now() - this.overAt >= RESTART_GUARD_MS) this.startGame(false);
     });
     this.shakeBtn.addEventListener('click', () => this.useShake());
+    this.antiGravBtn.addEventListener('click', this.useAntiGravity);
     this.muteBtn.addEventListener('click', (e) => this.toggleMute(e));
 
     if (typeof ResizeObserver === 'function') {
@@ -981,6 +1004,7 @@ export class Game {
 
   unbindEvents() {
     if (this.canvas) this.canvas.removeEventListener('pointerdown', this.handlePointerDown);
+    if (this.antiGravBtn) this.antiGravBtn.removeEventListener('click', this.useAntiGravity);
     window.removeEventListener('pointermove', this.handlePointerMove);
     window.removeEventListener('pointerup', this.handlePointerUp);
     window.removeEventListener('pointercancel', this.handlePointerCancel);
@@ -1172,7 +1196,9 @@ export class Game {
         made: this.made,
         maxCombo: this.maxCombo,
         shakes: this.shakes,
-        charge: this.charge
+        charge: this.charge,
+        antiGravs: this.antiGravs,
+        antiGravCharge: this.antiGravCharge
       }));
     } catch (e) {
       console.error('과일 합치기 진행 상태를 저장하지 못했습니다.', e);
@@ -1220,6 +1246,8 @@ export class Game {
     this.maxCombo = asCount(data.maxCombo);
     this.shakes = Math.min(SHAKE_MAX, asCount(data.shakes, SHAKE_START));
     this.charge = Math.min(SHAKE_CHARGE - 1, asCount(data.charge));
+    this.antiGravs = Math.min(ANTIGRAV_MAX, asCount(data.antiGravs, ANTIGRAV_START));
+    this.antiGravCharge = Math.min(ANTIGRAV_CHARGE - 1, asCount(data.antiGravCharge));
   }
 
   saveBest() {
@@ -1348,6 +1376,12 @@ export class Game {
       this.sfx('playHit', event.speed, event.level);
       return;
     }
+    if (event.type === 'antiGravEnd') {
+      this.sfx('playAntiGravityEnd');
+      this.addRing(WIDTH / 2, LINE_Y, 20, WIDTH * 0.55, '#a78bfa', 0.45);
+      this.updateHud();
+      return;
+    }
     if (event.type !== 'merge' && event.type !== 'vanish') return;
 
     this.combo++;
@@ -1391,6 +1425,10 @@ export class Game {
   drop() {
     this.queued = false;
     if (this.state !== 'playing' || this.pause > 0) return;
+    if (this.world.isAntiGravity) {
+      this.showToast('반중력 중에는 떨어뜨릴 수 없어요');
+      return;
+    }
     if (this.dropWait > 0) {
       this.queued = this.dropWait <= DROP_BUFFER;
       return;
@@ -1409,21 +1447,41 @@ export class Game {
     return clamp(RADII[level], this.aimX, WIDTH - RADII[level]);
   }
 
-  /* ────────────── 흔들기 ────────────── */
+  /* ────────────── 흔들기 · 반중력 ────────────── */
 
   addCharge(points) {
-    if (this.shakes >= SHAKE_MAX) return;
-    this.charge += points;
-    let gained = 0;
-    while (this.charge >= SHAKE_CHARGE && this.shakes < SHAKE_MAX) {
-      this.charge -= SHAKE_CHARGE;
-      this.shakes++;
-      gained++;
+    let gainedShake = 0;
+    if (this.shakes < SHAKE_MAX) {
+      this.charge += points;
+      while (this.charge >= SHAKE_CHARGE && this.shakes < SHAKE_MAX) {
+        this.charge -= SHAKE_CHARGE;
+        this.shakes++;
+        gainedShake++;
+      }
+      if (this.shakes >= SHAKE_MAX) this.charge = 0; // 가득 차면 더 모으지 않는다
     }
-    if (this.shakes >= SHAKE_MAX) this.charge = 0; // 가득 차면 더 모으지 않는다
-    if (gained) {
+
+    let gainedAnti = 0;
+    if (this.antiGravs < ANTIGRAV_MAX) {
+      this.antiGravCharge += points;
+      while (this.antiGravCharge >= ANTIGRAV_CHARGE && this.antiGravs < ANTIGRAV_MAX) {
+        this.antiGravCharge -= ANTIGRAV_CHARGE;
+        this.antiGravs++;
+        gainedAnti++;
+      }
+      if (this.antiGravs >= ANTIGRAV_MAX) this.antiGravCharge = 0;
+    }
+
+    if (gainedShake && gainedAnti) {
+      this.showToast('흔들기와 반중력을 받았어요!');
+      this.pulse(this.shakeBtn);
+      this.pulse(this.antiGravBtn);
+    } else if (gainedShake) {
       this.showToast('흔들기를 1개 받았어요!');
       this.pulse(this.shakeBtn);
+    } else if (gainedAnti) {
+      this.showToast('반중력을 1개 받았어요!');
+      this.pulse(this.antiGravBtn);
     }
   }
 
@@ -1431,6 +1489,10 @@ export class Game {
     if (this.state !== 'playing') return;
     this.focusBoard();
     if (this.pause > 0 || this.world.isShaking) return;
+    if (this.world.isAntiGravity) {
+      this.showToast('반중력 중에는 흔들 수 없어요');
+      return;
+    }
     if (this.shakes <= 0) {
       this.showToast('흔들기가 없어요. 점수를 모으면 충전돼요!');
       return;
@@ -1443,6 +1505,38 @@ export class Game {
     this.sfx('playShake');
     this.startQuake(SHAKE_QUAKE.amp, SHAKE_QUAKE.time);
     this.updateHud();
+  }
+
+  useAntiGravity() {
+    if (this.state !== 'playing') return;
+    this.focusBoard();
+    if (this.pause > 0 || this.world.isAntiGravity) return;
+    if (this.world.isShaking) {
+      this.showToast('흔드는 중에는 쓸 수 없어요');
+      return;
+    }
+    if (this.antiGravs <= 0) {
+      this.showToast('반중력이 없어요. 점수를 모으면 충전돼요!');
+      return;
+    }
+    if (!this.world.antiGravity()) {
+      this.showToast('띄울 과일이 없어요');
+      return;
+    }
+    this.antiGravs--;
+    this.sfx('playAntiGravity');
+    this.addRing(WIDTH / 2, HEIGHT / 2, 24, WIDTH * 0.65, '#38bdf8', 0.55);
+    this.addPopup({
+      text: '⬆ 반중력!',
+      x: WIDTH / 2,
+      y: HEIGHT * 0.45,
+      size: 28,
+      color: '#67e8f9',
+      life: 1.0,
+      kind: 'first'
+    });
+    this.updateHud();
+    this.saveProgress();
   }
 
   /* ────────────── 효과 ────────────── */
@@ -1542,9 +1636,10 @@ export class Game {
     this.popups = this.popups.filter(alive);
     this.particles = this.particles.filter(alive);
     const drag = Math.exp(-2.6 * dt);
+    const particleGravity = this.world && this.world.isAntiGravity ? -160 : 160;
     this.particles.forEach((p) => {
       p.vx *= drag;
-      p.vy = p.vy * drag + 160 * dt;
+      p.vy = p.vy * drag + particleGravity * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
     });
@@ -1579,10 +1674,13 @@ export class Game {
     c.globalAlpha = 1;
     c.drawImage(this.sprites.background, 0, 0);
     this.useLogical(c);
+
+    const isAntiGrav = this.world.isAntiGravity;
+    if (isAntiGrav) this.drawAntiGravityField(c);
     this.drawLine(c);
 
     const bodies = this.world.bodies;
-    const isHolding = this.state === 'playing' && this.dropWait <= 0;
+    const isHolding = this.state === 'playing' && this.dropWait <= 0 && !isAntiGrav;
     if (isHolding) this.drawGuide(c, bodies);
 
     // 빛을 모두 깐 다음 몸통을 그려, 옆 과일의 빛이 몸통 윤곽을 가리지 않게 한다
@@ -1595,6 +1693,113 @@ export class Game {
       this.drawBody(c, this.current, x, DROP_Y, 0, scale);
     }
     this.drawEffects(c);
+    if (isAntiGrav) this.drawAntiGravityHud(c);
+  }
+
+  /** 반중력장 배경 효과: 은은한 시안·인디고 틴트, 상승 에너지 선, 천장 네온 배리어 */
+  drawAntiGravityField(c) {
+    const calm = this.isReducedMotion();
+    const pulse = calm ? 1 : 0.8 + 0.2 * Math.sin(this.clock * TAU * 2);
+    c.save();
+
+    const tint = c.createLinearGradient(0, 0, 0, HEIGHT);
+    tint.addColorStop(0, `rgba(56, 189, 248, ${0.22 * pulse})`);
+    tint.addColorStop(0.5, `rgba(99, 102, 241, ${0.1 * pulse})`);
+    tint.addColorStop(1, `rgba(34, 211, 238, ${0.16 * pulse})`);
+    c.fillStyle = tint;
+    c.fillRect(0, 0, WIDTH, HEIGHT);
+
+    c.beginPath();
+    c.rect(0, 0, WIDTH, HEIGHT);
+    c.clip();
+    c.lineCap = 'round';
+    const lineCount = 12;
+    for (let i = 0; i < lineCount; i++) {
+      const x = ((i + 0.5) / lineCount) * WIDTH + Math.sin(i * 3.7) * 10;
+      const len = 34 + (i % 3) * 18;
+      const speed = 150 + (i % 4) * 35;
+      const offset = calm ? (i * 47) % HEIGHT : (this.clock * speed + i * 73) % (HEIGHT + len);
+      const y = HEIGHT - offset;
+      const grad = c.createLinearGradient(x, y, x, y + len);
+      grad.addColorStop(0, 'rgba(103, 232, 249, 0.45)');
+      grad.addColorStop(1, 'rgba(103, 232, 249, 0)');
+      c.strokeStyle = grad;
+      c.lineWidth = 1.6 + (i % 2) * 0.8;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x, y + len);
+      c.stroke();
+    }
+    c.restore();
+
+    // 천장(y = 0) 네온 배리어 선
+    c.save();
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(WIDTH, 0);
+    c.strokeStyle = `rgba(56, 189, 248, ${0.38 * pulse})`;
+    c.lineWidth = 8;
+    c.stroke();
+    c.strokeStyle = `rgba(103, 232, 249, ${0.9 * pulse})`;
+    c.lineWidth = 2.5;
+    c.stroke();
+    c.restore();
+  }
+
+  /** 반중력 남은 시간과 진행 바를 상자 하단 알약형 배지로 그린다 */
+  drawAntiGravityHud(c) {
+    const left = Math.max(0, this.world.antiGravLeft);
+    const ratio = clamp(0, left / ANTIGRAV_TIME, 1);
+    const w = 176;
+    const h = 38;
+    const x = (WIDTH - w) / 2;
+    const y = HEIGHT - 34 - h / 2;
+    const r = h / 2;
+
+    c.save();
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2);
+    c.lineTo(x + r, y + h);
+    c.arc(x + r, y + r, r, Math.PI / 2, -Math.PI / 2);
+    c.closePath();
+    c.fillStyle = 'rgba(10, 16, 44, 0.82)';
+    c.fill();
+    c.strokeStyle = 'rgba(103, 232, 249, 0.78)';
+    c.lineWidth = 1.6;
+    c.stroke();
+
+    c.font = `800 13px ${FONT}`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillStyle = '#e0f2fe';
+    c.fillText(`⬆ 반중력 ${left.toFixed(1)}s`, WIDTH / 2, y + 13);
+
+    const barW = w - 34;
+    const barH = 5;
+    const barX = (WIDTH - barW) / 2;
+    const barY = y + 25;
+    const barR = barH / 2;
+    const fillPill = (px, py, pw, ph, fill) => {
+      if (pw <= 0) return;
+      const pr = Math.min(barR, pw / 2);
+      c.beginPath();
+      c.moveTo(px + pr, py);
+      c.lineTo(px + pw - pr, py);
+      c.arc(px + pw - pr, py + ph / 2, pr, -Math.PI / 2, Math.PI / 2);
+      c.lineTo(px + pr, py + ph);
+      c.arc(px + pr, py + ph / 2, pr, Math.PI / 2, -Math.PI / 2);
+      c.closePath();
+      c.fillStyle = fill;
+      c.fill();
+    };
+    fillPill(barX, barY, barW, barH, 'rgba(148, 163, 184, 0.25)');
+    const barGrad = c.createLinearGradient(barX, 0, barX + barW, 0);
+    barGrad.addColorStop(0, '#38bdf8');
+    barGrad.addColorStop(1, '#a78bfa');
+    fillPill(barX, barY, barW * ratio, barH, barGrad);
+    c.restore();
   }
 
   useLogical(c) {
@@ -1794,7 +1999,7 @@ export class Game {
     }
     if (e.defaultPrevented || this.state !== 'playing') return;
     const code = e.code || (e.key === ' ' ? 'Space' : e.key);
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowDown', 'Space', 'KeyS'].includes(code)) return;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowDown', 'Space', 'KeyS', 'KeyG'].includes(code)) return;
 
     // 버튼에 포커스가 있으면 Space는 그 버튼의 몫이다
     const target = e.target instanceof Element ? e.target : null;
@@ -1813,6 +2018,10 @@ export class Game {
     if (e.repeat) return;
     if (code === 'KeyS') {
       this.useShake();
+      return;
+    }
+    if (code === 'KeyG') {
+      this.useAntiGravity();
       return;
     }
     this.focusBoard();
@@ -1845,16 +2054,31 @@ export class Game {
   /* ────────────── 정보 표시 ────────────── */
 
   updateHud() {
+    const isAntiGrav = Boolean(this.world && this.world.isAntiGravity);
     this.scoreEl.textContent = format(this.score);
     this.bestEl.textContent = format(Math.max(this.bestScore, this.score));
     this.badgeEl.textContent = this.shakes;
     const ratio = this.shakes >= SHAKE_MAX ? 1 : clamp(0, this.charge / SHAKE_CHARGE, 1);
     this.gaugeBarEl.style.transform = `translateX(${(ratio - 1) * 100}%)`;
     // disabled 속성은 포커스를 잃게 하므로 모양과 aria 속성으로만 알린다
-    const isUsable = this.state === 'playing' && this.shakes > 0;
+    const isUsable = this.state === 'playing' && this.shakes > 0 && !isAntiGrav;
     this.shakeBtn.classList.toggle('fm-off', !isUsable);
     this.shakeBtn.setAttribute('aria-disabled', String(!isUsable));
     this.shakeBtn.setAttribute('aria-label', `흔들기 ${this.shakes}개, 충전 ${Math.floor(ratio * 100)}%`);
+
+    this.antiGravBadgeEl.textContent = this.antiGravs;
+    const antiRatio = this.antiGravs >= ANTIGRAV_MAX ? 1 : clamp(0, this.antiGravCharge / ANTIGRAV_CHARGE, 1);
+    this.antiGravBarEl.style.transform = `translateX(${(antiRatio - 1) * 100}%)`;
+    const antiUsable = this.state === 'playing' && this.antiGravs > 0 && !isAntiGrav;
+    this.antiGravBtn.classList.toggle('fm-off', !antiUsable && !isAntiGrav);
+    this.antiGravBtn.classList.toggle('fm-active', isAntiGrav);
+    this.antiGravBtn.setAttribute('aria-disabled', String(!antiUsable));
+    this.antiGravBtn.setAttribute(
+      'aria-label',
+      isAntiGrav
+        ? `반중력 작동 중, 남은 개수 ${this.antiGravs}개`
+        : `반중력 ${this.antiGravs}개, 충전 ${Math.floor(antiRatio * 100)}%`
+    );
   }
 
   showToast(text) {

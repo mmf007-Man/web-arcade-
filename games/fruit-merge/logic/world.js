@@ -51,22 +51,29 @@ const OVERFLOW_TIME = 2;
 const OVERFLOW_RECOVER_TIME = 0.4;
 
 // 흔들기
-const SHAKE_TIME = 0.6;
-const SHAKE_CYCLES = 3; // 그동안 좌우로 오가는 횟수
-const SHAKE_SIDE = 9000; // 옆으로 미는 가속도
-const SHAKE_LIFT = 3200; // 위로 띄우는 가속도(중력보다 커야 떠오른다)
+const SHAKE_TIME = 0.85;
+const SHAKE_CYCLES = 4; // 그동안 좌우로 오가는 횟수
+const SHAKE_SIDE = 14500; // 옆으로 미는 가속도
+const SHAKE_LIFT = 6200; // 위로 띄우는 가속도(중력보다 커야 떠오른다)
 const SHAKE_TWIST = Math.PI; // 바닥과 위쪽이 엇갈려 밀리는 정도. 그래야 더미가 통째로 움직이지 않고 섞인다
-const SHAKE_GRACE = 1; // 끝난 뒤 선 넘침을 세지 않는 시간
+const SHAKE_GRACE = 1.3; // 끝난 뒤 선 넘침을 세지 않는 시간
 const MAX_GRACE_STREAK = 3; // 선 넘침을 해결하지 못한 채 잇달아 봐주는 횟수
+
+// 반중력
+export const ANTIGRAV_TIME = 4; // 반중력 지속 시간(초)
+const ANTIGRAV_SCALE = -0.9; // 반중력 중 중력 배율(음수 = 위쪽)
+const ANTIGRAV_GRACE = 2.5; // 반중력 종료 후 바닥에 가라앉을 때까지 데드라인 유예 시간(초)
+const ANTIGRAV_DRIFT = 45; // 반중력 시작 시 수평으로 살짝 흩어지는 속도
 
 // 충돌 소리
 const HIT_MIN_SPEED = 110;
 const MAX_HITS_PER_STEP = 4;
 
-/** 벽과 바닥. 질량이 무한한 물체로 다뤄 과일끼리의 접촉과 같은 식으로 푼다. */
+/** 벽·천장과 바닥. 질량이 무한한 물체로 다뤄 과일끼리의 접촉과 같은 식으로 푼다. */
 function createFixed(id, x, y) {
   return { id, level: -1, r: 0, x, y, vx: 0, vy: 0, omega: 0, invMass: 0, speedBefore: 0, speedLimit: 0 };
 }
+const CEILING = createFixed(-4, 0, 0);
 const LEFT_WALL = createFixed(-3, 0, 0);
 const RIGHT_WALL = createFixed(-2, WIDTH, 0);
 const FLOOR = createFixed(-1, 0, HEIGHT);
@@ -124,6 +131,8 @@ export class World {
     this._shakeLeft = 0;
     this._graceLeft = 0;
     this._graceStreak = 0;
+    this._antiGravLeft = 0;
+    this._antiGravGraceLeft = 0;
     this._clearContacts();
   }
 
@@ -145,14 +154,35 @@ export class World {
     return this._shakeLeft > 0;
   }
 
-  /** 상자를 흔든다. 흔드는 중이거나 과일이 없거나 끝난 판이면 false를 준다. */
+  get isAntiGravity() {
+    return this._antiGravLeft > 0;
+  }
+
+  get antiGravLeft() {
+    return this._antiGravLeft;
+  }
+
+  /** 상자를 흔든다. 흔드는 중이거나 반중력 중이거나 과일이 없거나 끝난 판이면 false를 준다. */
   shake() {
-    if (this.isOver || this.isShaking || this.bodies.length === 0) return false;
+    if (this.isOver || this.isShaking || this.isAntiGravity || this.bodies.length === 0) return false;
     this._shakeLeft = SHAKE_TIME;
     // 선을 넘긴 채 흔들기만 되풀이해 게임 오버를 끝없이 미루지는 못하게 한다
     if (this._graceStreak < MAX_GRACE_STREAK) {
       this._graceStreak++;
       this._graceLeft = SHAKE_TIME + SHAKE_GRACE;
+    }
+    return true;
+  }
+
+  /** 반중력을 발동한다. 이미 발동 중이거나 흔드는 중이거나 과일이 없거나 끝난 판이면 false를 준다. */
+  antiGravity() {
+    if (this.isOver || this.isAntiGravity || this.isShaking || this.bodies.length === 0) return false;
+    this._antiGravLeft = ANTIGRAV_TIME;
+    this._antiGravGraceLeft = 0;
+    // 수직으로만 딱 붙지 않고 자연스럽게 섞이도록 수평 속도를 살짝 더한다
+    for (const b of this.bodies) {
+      const drift = this._rng() - 0.5;
+      b.vx += (Number.isFinite(drift) ? clamp(drift, -0.5, 0.5) : 0) * ANTIGRAV_DRIFT;
     }
     return true;
   }
@@ -183,6 +213,8 @@ export class World {
       shakeLeft: round(this._shakeLeft, 4),
       graceLeft: round(this._graceLeft, 4),
       graceStreak: this._graceStreak,
+      antiGravLeft: round(this._antiGravLeft, 4),
+      antiGravGraceLeft: round(this._antiGravGraceLeft, 4),
       bodies: this.bodies.map((b) => ({
         id: b.id,
         level: b.level,
@@ -214,6 +246,8 @@ export class World {
     this._shakeLeft = data.shakeLeft;
     this._graceLeft = data.graceLeft;
     this._graceStreak = data.graceStreak;
+    this._antiGravLeft = data.antiGravLeft ?? 0;
+    this._antiGravGraceLeft = data.antiGravGraceLeft ?? 0;
     this._clearContacts();
     this._restoreContacts(parsed.impulses);
     return true;
@@ -228,9 +262,10 @@ export class World {
     if (this._mergeTouching(events)) this._findContacts();
 
     const { bodies, _contacts: contacts } = this;
+    const gravity = this.isAntiGravity ? GRAVITY * ANTIGRAV_SCALE : GRAVITY;
     for (const b of bodies) {
       b.vx *= 1 - LINEAR_DAMPING * TICK;
-      b.vy = b.vy * (1 - LINEAR_DAMPING * TICK) + GRAVITY * TICK;
+      b.vy = b.vy * (1 - LINEAR_DAMPING * TICK) + gravity * TICK;
       b.omega *= 1 - ANGULAR_DAMPING * TICK;
     }
     if (this.isShaking) this._pushByShake();
@@ -251,13 +286,13 @@ export class World {
     for (let i = 0; i < SOLVE_ITERATIONS; i++) {
       for (const c of contacts) solveContact(c, true);
     }
-    for (const b of bodies) moveBody(b);
+    for (const b of bodies) moveBody(b, this.isAntiGravity);
     for (let i = 0; i < RELAX_ITERATIONS; i++) {
       for (const c of contacts) solveContact(c, false);
     }
     this._bounce(hits);
     for (const b of bodies) limitSpeed(b, b.speedLimit);
-    this._updateTimers();
+    this._updateTimers(events);
   }
 
   /**
@@ -276,6 +311,8 @@ export class World {
     for (let i = 0; i < count; i++) {
       const a = bodies[i];
       const { x, y, r } = a;
+      // CEILING(-4)은 LEFT_WALL(-3)보다 id가 작으므로 반드시 먼저 검사해 오름차순을 유지한다
+      if (this.isAntiGravity && y - r < CONTACT_MARGIN) this._addContact(a, CEILING, 0, -1, y - r);
       if (x - r < CONTACT_MARGIN) this._addContact(a, LEFT_WALL, -1, 0, x - r);
       if (WIDTH - x - r < CONTACT_MARGIN) this._addContact(a, RIGHT_WALL, 1, 0, WIDTH - x - r);
       if (HEIGHT - y - r < CONTACT_MARGIN) this._addContact(a, FLOOR, 0, 1, HEIGHT - y - r);
@@ -384,9 +421,8 @@ export class World {
     }
     const level = a.level + 1;
     const r = RADII[level];
-    const body = createBody(
-      this._nextId++, level, clamp(x, r, WIDTH - r), Math.min(y, HEIGHT - r),
-    );
+    const yClamped = this.isAntiGravity ? clamp(y, r, HEIGHT - r) : Math.min(y, HEIGHT - r);
+    const body = createBody(this._nextId++, level, clamp(x, r, WIDTH - r), yClamped);
     body.vx = (a.vx + b.vx) / 2;
     body.vy = (a.vy + b.vy) / 2;
     body.angle = a.angle;
@@ -434,7 +470,7 @@ export class World {
     }
   }
 
-  _updateTimers() {
+  _updateTimers(events) {
     let isAbove = false;
     for (const b of this.bodies) {
       b.age += TICK;
@@ -444,9 +480,20 @@ export class World {
         isAbove = true;
       }
     }
-    if (!isAbove) {
+    if (this._antiGravLeft > 0) {
+      if (this._antiGravLeft > TICK + 1e-9) {
+        this._antiGravLeft -= TICK;
+      } else {
+        this._antiGravLeft = 0;
+        this._antiGravGraceLeft = ANTIGRAV_GRACE;
+        events.push({ type: 'antiGravEnd' });
+      }
+    } else if (this._antiGravGraceLeft > 0) {
+      this._antiGravGraceLeft = Math.max(0, this._antiGravGraceLeft - TICK);
+    }
+    if (!isAbove || this.isAntiGravity) {
       this.overflow = Math.max(0, this.overflow - TICK / OVERFLOW_RECOVER_TIME);
-    } else if (this._graceLeft <= 0) {
+    } else if (this._graceLeft <= 0 && this._antiGravGraceLeft <= 0) {
       this.overflow += TICK / OVERFLOW_TIME;
       if (this.overflow > 1 - 1e-9) {
         this.overflow = 1;
@@ -548,11 +595,11 @@ function limitSpeed(b, limit) {
   }
 }
 
-function moveBody(b) {
+function moveBody(b, hasCeiling) {
   limitSpeed(b, MAX_SPEED);
   b.omega = clamp(b.omega, -MAX_SPIN, MAX_SPIN);
   b.x = clamp(b.x + b.vx * TICK, b.r, WIDTH - b.r);
-  b.y = clamp(b.y + b.vy * TICK, -HEIGHT, HEIGHT - b.r);
+  b.y = clamp(b.y + b.vy * TICK, hasCeiling ? b.r : -HEIGHT, HEIGHT - b.r);
   b.angle = (b.angle + b.omega * TICK) % (2 * Math.PI);
 }
 
@@ -601,7 +648,9 @@ function parseSave(data) {
     && isInRange(data.shakeLeft, 0, SHAKE_TIME)
     && isInRange(data.graceLeft, 0, SHAKE_TIME + SHAKE_GRACE)
     && Number.isInteger(data.graceStreak)
-    && isInRange(data.graceStreak, 0, MAX_GRACE_STREAK);
+    && isInRange(data.graceStreak, 0, MAX_GRACE_STREAK)
+    && (data.antiGravLeft === undefined || isInRange(data.antiGravLeft, 0, ANTIGRAV_TIME))
+    && (data.antiGravGraceLeft === undefined || isInRange(data.antiGravGraceLeft, 0, ANTIGRAV_GRACE));
   if (!isValid) return null;
 
   const bodies = [];

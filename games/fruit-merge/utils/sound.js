@@ -235,17 +235,46 @@ export class FruitSound {
     });
   }
 
-  // 흔들기: 좌우로 번갈아 덜그럭거리는 약 0.5초
+  // 흔들기: 좌우로 힘 있게 덜그럭거리는 약 0.75초
   playShake() {
     this._sfx((t, bus) => {
-      for (let i = 0; i < 7; i++) {
-        const at = t + i * 0.068 + (i % 3) * 0.006;
+      // 시작할 때 묵직한 저음 울림으로 타격감을 더한다
+      this._tone(bus, t, { type: 'sine', freq: 130, endFreq: 65, dur: 0.22, peak: 0.18 });
+      for (let i = 0; i < 10; i++) {
+        const at = t + i * 0.072 + (i % 3) * 0.006;
         const high = i % 2 === 0;
-        this._hiss(bus, at, { filter: 'bandpass', freq: high ? 1700 : 1100, dur: 0.05, peak: 0.2 });
+        this._hiss(bus, at, { filter: 'bandpass', freq: high ? 1600 : 980, dur: 0.055, peak: 0.23 });
         this._tone(bus, at, {
-          type: 'triangle', freq: high ? 210 : 165, endFreq: high ? 130 : 100, dur: 0.06, peak: 0.16
+          type: 'triangle', freq: high ? 195 : 145, endFreq: high ? 115 : 85, dur: 0.07, peak: 0.2
         });
       }
+    });
+  }
+
+  // 반중력 발동: 몽환적으로 솟아오르는 스윕과 상승 화음, 가벼운 상승 노이즈(약 0.5초)
+  playAntiGravity() {
+    this._sfx((t, bus) => {
+      // 저음에서 고음으로 부드럽게 솟아오르는 사인·트라이앵글 스윕
+      this._tone(bus, t, { type: 'sine', freq: 180, endFreq: 760, dur: 0.44, peak: 0.16, attack: 0.04 });
+      this._tone(bus, t + 0.02, {
+        type: 'triangle', freq: 270, endFreq: 1140, dur: 0.42, peak: 0.09, attack: 0.06, detune: 8
+      });
+      // 반짝이는 상승 화음
+      ['C5', 'G5', 'C6'].forEach((name, i) => {
+        this._tone(bus, t + 0.08 + i * 0.085, {
+          type: 'sine', freq: hz(name), dur: 0.24, peak: 0.11, attack: 0.015
+        });
+      });
+      // 시원하게 떠오르는 밴드패스 노이즈
+      this._hiss(bus, t, { filter: 'bandpass', freq: 700, endFreq: 3800, dur: 0.42, peak: 0.08 });
+    });
+  }
+
+  // 반중력 종료: 중력이 다시 아래로 돌아올 때의 짧은 하강 스윕(약 0.27초)
+  playAntiGravityEnd() {
+    this._sfx((t, bus) => {
+      this._tone(bus, t, { type: 'sine', freq: 620, endFreq: 165, dur: 0.27, peak: 0.14, attack: 0.01 });
+      this._tone(bus, t, { type: 'triangle', freq: 440, endFreq: 120, dur: 0.24, peak: 0.08, attack: 0.015 });
     });
   }
 
