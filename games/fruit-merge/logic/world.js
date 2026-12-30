@@ -61,9 +61,10 @@ const MAX_GRACE_STREAK = 3; // 선 넘침을 해결하지 못한 채 잇달아 �
 
 // 반중력
 export const ANTIGRAV_TIME = 4; // 반중력 지속 시간(초)
-const ANTIGRAV_SCALE = -0.9; // 반중력 중 중력 배율(음수 = 위쪽)
+const ANTIGRAV_MIN_SCALE = -0.06; // 가장 작은 과일(0단계)은 거의 무중력처럼 아주 천천히 뜸
+const ANTIGRAV_MAX_SCALE = -2.0; // 가장 큰 과일(최고 단계)은 강하게 위로 파고듦
 const ANTIGRAV_GRACE = 2.5; // 반중력 종료 후 바닥에 가라앉을 때까지 데드라인 유예 시간(초)
-const ANTIGRAV_DRIFT = 45; // 반중력 시작 시 수평으로 살짝 흩어지는 속도
+const ANTIGRAV_DRIFT = 75; // 반중력 시작 시 수평으로 흩어지는 속도(큰 과일이 틈을 비집고 올라가기 쉽게)
 
 // 충돌 소리
 const HIT_MIN_SPEED = 110;
@@ -262,8 +263,12 @@ export class World {
     if (this._mergeTouching(events)) this._findContacts();
 
     const { bodies, _contacts: contacts } = this;
-    const gravity = this.isAntiGravity ? GRAVITY * ANTIGRAV_SCALE : GRAVITY;
+    const isAntiGrav = this.isAntiGravity;
     for (const b of bodies) {
+      const ratio = (b.level / MAX_LEVEL) ** 1.3;
+      const gravity = isAntiGrav
+        ? GRAVITY * (ANTIGRAV_MIN_SCALE + (ANTIGRAV_MAX_SCALE - ANTIGRAV_MIN_SCALE) * ratio)
+        : GRAVITY;
       b.vx *= 1 - LINEAR_DAMPING * TICK;
       b.vy = b.vy * (1 - LINEAR_DAMPING * TICK) + gravity * TICK;
       b.omega *= 1 - ANGULAR_DAMPING * TICK;
