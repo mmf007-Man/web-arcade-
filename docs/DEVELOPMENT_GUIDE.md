@@ -95,7 +95,7 @@ npm run dev
 3. 확인 후 깃허브 저장소에 커밋/푸시하거나 Pull Request를 제출합니다.
 
 ### 💡 확대 시 좌표 주의
-- 태블릿과 PC 전체화면에서는 게임이 390px 무대에 올라가 `transform: scale`로 확대됩니다. 플레이 도중에도 켜지고 꺼질 수 있습니다. 그래서 canvas 안의 좌표를 마우스/터치 위치로 계산할 때는 `canvas.width`/`canvas.height`를 그대로 쓰지 말고, `getBoundingClientRect()`로 구한 실제 표시 크기와의 비율로 환산해야 합니다.
+- 태블릿과 PC 전체화면에서는 게임이 390px 무대에 올라가 `transform: scale`로 확대됩니다. 휴대폰 세로 전체화면에서는 무대 폭이 300px 이상에서 화면에 맞춰 정해지고, 게임 루트(세로 flex)가 화면 높이만큼 늘어나 요소 사이 간격이 벌어집니다. 플레이 도중에도 켜지고 꺼질 수 있습니다. 그래서 canvas 안의 좌표를 마우스/터치 위치로 계산할 때는 `canvas.width`/`canvas.height`를 그대로 쓰지 말고, `getBoundingClientRect()`로 구한 실제 표시 크기와의 비율로 환산해야 합니다.
 - 예: `const rect = canvas.getBoundingClientRect(); const x = (e.clientX - rect.left) * (canvas.width / rect.width);`
 
 ### 💡 크기 어긋남 방지

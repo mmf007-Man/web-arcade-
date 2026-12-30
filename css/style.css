@@ -79,6 +79,33 @@ body {
   }
 }
 
+/* 휴대폰 세로 전체화면: 틀과 여백을 없애 게임 창이 화면 끝까지 닿게 함 (js/main.js의 PHONE_FILL_QUERY와 동일한 조건) */
+@media (max-width: 599px) and (orientation: portrait) {
+  html.is-fullscreen body {
+    padding: 0;
+  }
+
+  html.is-fullscreen .mobile-app-wrapper {
+    max-width: none;
+    min-height: 100dvh;
+    max-height: none;
+    height: 100dvh;
+    aspect-ratio: auto;
+    border: none;
+    border-radius: 0;
+  }
+
+  html.is-fullscreen .modal-overlay {
+    padding: 0;
+  }
+
+  html.is-fullscreen .modal-window {
+    max-height: 100%;
+    border: none;
+    border-radius: 0;
+  }
+}
+
 /* 상단 헤더 슬림화 (고정) */
 .arcade-header {
   flex-shrink: 0;
@@ -407,6 +434,15 @@ html.is-fullscreen .fullscreen-btn .fs-icon-exit {
   align-items: center;
   transform-origin: top center;
   transform: translateX(-50%);
+}
+
+/* 휴대폰 세로 전체화면의 채우기: 게임 루트를 무대 높이만큼 늘리고 남는 높이를 요소 사이에 고르게 나눔 */
+.game-stage.is-active.is-fill {
+  align-items: stretch;
+}
+
+.game-stage.is-active.is-fill > * {
+  justify-content: space-evenly;
 }
 
 /* 태블릿: 휴대폰 틀 없이 화면 전체 사용 (js/main.js의 TABLET_QUERY와 동일한 조건) */

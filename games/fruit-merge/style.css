@@ -28,6 +28,13 @@
   -webkit-touch-callout: none;
 }
 
+/* 휴대폰 세로 전체화면: 남는 높이를 영역 사이에 고르게 나눔 (js/main.js의 PHONE_FILL_QUERY와 동일한 조건) */
+@media (max-width: 599px) and (orientation: portrait) {
+  html.is-fullscreen .fm-root {
+    align-content: space-evenly;
+  }
+}
+
 .fm-root [hidden] {
   display: none !important;
 }

@@ -33,6 +33,22 @@
   background: #060911 !important;
 }
 
+/* 휴대폰 세로 전체화면: 게임 창이 화면 끝까지 닿게 함 (js/main.js의 PHONE_FILL_QUERY와 동일한 조건) */
+@media (max-width: 599px) and (orientation: portrait) {
+  html.is-fullscreen .modal-overlay.bb-landscape-modal {
+    padding: 0 !important;
+  }
+
+  html.is-fullscreen .modal-overlay.bb-landscape-modal .modal-window {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    aspect-ratio: auto;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+}
+
 /* 메인 게임 루트 컨테이너 (가로형) */
 .bb-root {
   position: relative;

@@ -4,8 +4,13 @@ import { gameRegistry } from './registry.js';
 const TABLET_QUERY = '(pointer: coarse) and (min-width: 600px) and (min-height: 600px)';
 // 전체화면에서 무대를 켜는 화면 크기 (css/style.css의 전체화면 미디어 쿼리와 동일한 조건)
 const FULLSCREEN_STAGE_QUERY = '(min-width: 600px) and (min-height: 600px)';
+// 휴대폰 세로 전체화면에서 무대를 화면에 맞춰 채우는 조건
+// (css/style.css, games/fruit-merge/style.css의 휴대폰 전체화면 미디어 쿼리와 동일한 조건)
+const PHONE_FILL_QUERY = '(max-width: 599px) and (orientation: portrait)';
 const STAGE_WIDTH = 390; // 무대의 레이아웃 폭 (휴대폰 화면 기준)
 const STAGE_MAX_SCALE = 2.5;
+const STAGE_MIN_FILL_WIDTH = 300; // 채우기 확대 때 무대 폭의 하한
+const STAGE_FIT_STEPS = 7; // 채우기 확대율의 이분 탐색 횟수
 
 // 전체화면 API (구형 사파리는 webkit 접두어 사용)
 const getFullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
@@ -239,8 +244,12 @@ class ArcadeLoungeApp {
     this.updateStage();
   }
 
+  isFillNeeded() {
+    return Boolean(getFullscreenElement()) && window.matchMedia(PHONE_FILL_QUERY).matches;
+  }
+
   isStageNeeded() {
-    if (window.matchMedia(TABLET_QUERY).matches) return true;
+    if (window.matchMedia(TABLET_QUERY).matches || this.isFillNeeded()) return true;
     return Boolean(getFullscreenElement()) && window.matchMedia(FULLSCREEN_STAGE_QUERY).matches;
   }
 
@@ -253,7 +262,11 @@ class ArcadeLoungeApp {
 
     if (!this.isStageNeeded()) {
       this.deactivateStage();
-    } else if (this.isStageActive()) {
+      return;
+    }
+
+    this.stageEl.classList.toggle('is-fill', this.isFillNeeded());
+    if (this.isStageActive()) {
       this.fitStage();
     } else {
       this.modalGameContainer.classList.add('has-stage');
@@ -268,7 +281,7 @@ class ArcadeLoungeApp {
 
     const stage = this.stageEl;
     if (!stage) return;
-    stage.classList.remove('is-active');
+    stage.classList.remove('is-active', 'is-fill');
     ['width', 'minHeight', 'transform'].forEach((prop) => {
       stage.style[prop] = '';
       delete stage.dataset[prop];
@@ -294,7 +307,10 @@ class ArcadeLoungeApp {
     });
     this.stageObserver.observe(this.modalGameContainer); // 화면 회전·크기 변경
     const gameEl = this.stageEl.firstElementChild;
-    if (gameEl) this.stageObserver.observe(gameEl); // 게임 CSS 지연 로드 등 높이 변화
+    if (!gameEl) return;
+    this.stageObserver.observe(gameEl); // 게임 CSS 지연 로드 등 높이 변화
+    // 채우기 상태의 게임 루트는 늘어나 있어 내용 높이가 바뀌어도 크기가 그대로이므로 안쪽 요소도 관찰
+    Array.from(gameEl.children).forEach((child) => this.stageObserver.observe(child));
   }
 
   fitStage() {
@@ -315,19 +331,59 @@ class ArcadeLoungeApp {
       }
     };
 
-    const width = Math.min(STAGE_WIDTH, availW);
-    setStyle('width', `${width}px`);
-
     // offsetWidth/Height는 transform의 영향을 받지 않는 레이아웃 값
     const gameEl = stage.firstElementChild;
     let scale = 1;
-    if (gameEl && gameEl.offsetHeight > 0) {
-      const fit = Math.min(availW / Math.max(width, gameEl.offsetWidth), availH / gameEl.offsetHeight);
-      scale = Math.max(1, Math.min(fit, STAGE_MAX_SCALE));
+    if (stage.classList.contains('is-fill')) {
+      scale = this._findFillScale(gameEl, availW, availH, setStyle);
+    } else {
+      const width = Math.min(STAGE_WIDTH, availW);
+      setStyle('width', `${width}px`);
+      if (gameEl && gameEl.offsetHeight > 0) {
+        const fit = Math.min(availW / Math.max(width, gameEl.offsetWidth), availH / gameEl.offsetHeight);
+        scale = Math.max(1, Math.min(fit, STAGE_MAX_SCALE));
+      }
     }
 
     setStyle('minHeight', `${Math.floor(availH / scale)}px`);
     setStyle('transform', `translateX(-50%) scale(${scale.toFixed(4)})`);
+  }
+
+  // 휴대폰 채우기: 무대 폭을 availW / s로 다시 배치했을 때 높이가 넘치지 않는 가장 큰 s를 찾고 그 폭을 적용
+  _findFillScale(gameEl, availW, availH, setStyle) {
+    const stage = this.stageEl;
+    const applyWidth = (scale) => setStyle('width', `${(availW / scale).toFixed(2)}px`);
+    const maxScale = Math.max(1, availW / STAGE_MIN_FILL_WIDTH);
+    if (!gameEl) {
+      applyWidth(1);
+      return 1;
+    }
+
+    // 늘어난 상태의 높이는 자연 높이가 아니므로 재는 동안만 늘리기를 풂 (스크롤 위치는 유지)
+    const container = this.modalGameContainer;
+    const scrollTop = container.scrollTop;
+    stage.classList.remove('is-fill');
+    const fits = (scale) => {
+      applyWidth(scale);
+      return gameEl.offsetHeight * scale <= availH && gameEl.offsetWidth <= availW / scale + 1;
+    };
+
+    let best = 1;
+    if (fits(maxScale)) {
+      best = maxScale;
+    } else if (fits(1)) {
+      let high = maxScale;
+      for (let i = 0; i < STAGE_FIT_STEPS; i += 1) {
+        const mid = (best + high) / 2;
+        if (fits(mid)) best = mid;
+        else high = mid;
+      }
+    }
+
+    applyWidth(best);
+    stage.classList.add('is-fill');
+    container.scrollTop = scrollTop;
+    return best;
   }
 
   destroyStage() {

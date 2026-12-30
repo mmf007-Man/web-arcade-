@@ -58,9 +58,9 @@
 - **규약**:
   - `export const meta`: 타이틀, 아이콘, 카테고리, 저자 등 메타 정보.
   - `export class Game`: `mount(container)` 및 `unmount()` 생명주기 메서드 구현.
-  - `meta.responsive: true` (선택): 게임이 화면 크기에 스스로 맞춘다면 지정합니다. 지정하면 무대 없이 컨테이너에 직접 `mount`됩니다. 생략하면 무대 안에 `mount`되어 태블릿과 큰 화면 전체화면에서 확대됩니다.
-- **게임 무대(`.game-stage`)**: `responsive`가 아닌 게임은 항상 무대 안에 `mount`됩니다. 태블릿 조건(`(pointer: coarse) and (min-width: 600px) and (min-height: 600px)`)이거나, 전체화면이면서 `(min-width: 600px) and (min-height: 600px)`일 때만 무대를 켜서(`is-active`) 390px 폭에 올린 뒤 `transform: scale`로 확대합니다. 그 밖에는 컨테이너 안쪽을 채우기만 하므로 휴대폰과 PC의 화면은 그대로입니다. DOM을 옮기지 않으므로 전환해도 게임 진행 상태가 유지됩니다.
-- **전체화면**: 라운지 헤더와 게임 창의 버튼(`.fullscreen-btn`)이 `document.documentElement`를 전체화면으로 전환하며(webkit 접두어 대체 지원), `fullscreenchange`에서 `html.is-fullscreen` 클래스, 두 버튼의 라벨, 무대를 갱신합니다. 게임을 열고 닫아도 전체화면은 유지되고, 버튼이나 ESC로만 해제합니다. `(min-width: 600px) and (min-height: 600px)`인 전체화면에서는 9:16 틀을 풀고 라운지를 태블릿과 같은 모습(여러 열 카탈로그)으로 표시합니다.
+  - `meta.responsive: true` (선택): 게임이 화면 크기에 스스로 맞춘다면 지정합니다. 지정하면 무대 없이 컨테이너에 직접 `mount`됩니다. 생략하면 무대 안에 `mount`되어 태블릿과 전체화면(큰 화면, 휴대폰 세로)에서 확대됩니다.
+- **게임 무대(`.game-stage`)**: `responsive`가 아닌 게임은 항상 무대 안에 `mount`됩니다. 태블릿 조건(`(pointer: coarse) and (min-width: 600px) and (min-height: 600px)`)이거나, 전체화면이면서 `(min-width: 600px) and (min-height: 600px)`일 때만 무대를 켜서(`is-active`) 390px 폭에 올린 뒤 `transform: scale`로 확대합니다. 휴대폰 세로 전체화면(`(max-width: 599px) and (orientation: portrait)`)에서도 무대를 켜고 `is-fill` 클래스를 붙입니다. 이때는 390px로 고정하지 않고, 게임의 높이가 넘치지 않는 가장 큰 확대율 `s`를 찾아 무대 폭을 `사용 가능한 폭 / s`(300px 이상)로 다시 배치하며, 게임 루트를 무대 높이만큼 늘려 남는 높이를 요소 사이에 고르게 나눕니다. 그 밖에는 컨테이너 안쪽을 채우기만 하므로 휴대폰과 PC의 화면은 그대로입니다. DOM을 옮기지 않으므로 전환해도 게임 진행 상태가 유지됩니다.
+- **전체화면**: 라운지 헤더와 게임 창의 버튼(`.fullscreen-btn`)이 `document.documentElement`를 전체화면으로 전환하며(webkit 접두어 대체 지원), `fullscreenchange`에서 `html.is-fullscreen` 클래스, 두 버튼의 라벨, 무대를 갱신합니다. 게임을 열고 닫아도 전체화면은 유지되고, 버튼이나 ESC로만 해제합니다. `(min-width: 600px) and (min-height: 600px)`인 전체화면에서는 9:16 틀을 풀고 라운지를 태블릿과 같은 모습(여러 열 카탈로그)으로 표시합니다. 휴대폰 세로 전체화면에서는 틀과 게임 창의 여백·테두리를 없애 화면 끝까지 채웁니다.
 
 ---
 
