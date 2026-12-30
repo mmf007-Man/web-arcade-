@@ -1,0 +1,56 @@
+/**
+ * 도트 서바이벌 - 여러 규칙 파일이 함께 쓰는 값
+ */
+
+// 보이는 몸통과 같은 반지름(도트)
+export const HERO_RADIUS = 5;
+export const SLIME_RADIUS = 7;
+export const BAT_RADIUS = 5;          // 날개를 뺀 몸통
+export const BOSS_RADIUS = 20;
+export const MAX_ENEMY_RADIUS = Math.max(SLIME_RADIUS, BAT_RADIUS); // 공간 격자에 넣는 적만. 보스는 따로 살핀다
+
+// 적의 종류
+export const SLIME = 0;
+export const BAT = 1;
+export const KING = 2;                // 보스: 슬라임 대왕
+export const GOLEM = 3;               // 보스: 고대 탑의 거인
+export const isBoss = (kind) => kind >= KING;
+
+// 보스가 지금 하는 일
+export const PHASE_WALK = 0;
+export const PHASE_AIM = 1;           // 바닥에 예고를 띄우고 겨눔
+export const PHASE_AIR = 2;           // 뛰어올라 떠 있음. 슬라임 대왕만
+export const PHASE_LAND = 3;          // 내리친 뒤 숨 고르기
+
+export const TAU = Math.PI * 2;
+
+// 화면에 알리는 사건
+export const EVENT_HIT = 0;
+export const EVENT_KILL = 1;
+export const EVENT_HURT = 2;
+export const EVENT_DUST = 3;          // 시련의 원 자리에서 나무·바위를 치울 때
+export const EVENT_BLAST = 4;         // 불덩이가 터질 때
+export const EVENT_SHIELD_HIT = 5;    // 보호막이 피해를 모두 막았을 때
+export const EVENT_SHIELD_BREAK = 6;
+export const EVENT_TRIAL_APPEAR = 7;
+export const EVENT_TRIAL_START = 8;
+export const EVENT_TRIAL_CLEAR = 9;
+export const EVENT_TRIAL_FAIL = 10;
+export const EVENT_TRIAL_EXPIRE = 11;
+export const EVENT_BATS_COME = 12;    // 이 판의 첫 박쥐 무리를 예고할 때
+export const EVENT_WAVE = 13;         // 새 웨이브가 시작될 때
+export const EVENT_LEVEL_UP = 14;     // 별 조각으로 레벨이 올랐을 때
+export const EVENT_BOSS_COME = 15;
+export const EVENT_BOSS_DOWN = 16;
+export const EVENT_SLAM = 17;         // 보스가 내려찍을 때
+export const EVENT_CHEST = 18;        // 보물 상자를 열었을 때. 종류 칸에 강해진 무기의 번호를 담는다
+export const EVENT_EVOLVE = 19;       // 무기가 진화했을 때. 종류 칸에 그 무기의 번호를 담는다
+export const EVENT_STORM = 20;        // 수정 폭풍이 터질 때
+
+/** 각도 차이를 -π ~ π로 맞춘다 */
+export function angleGap(from, to) {
+  const d = (to - from) % TAU;
+  if (d > Math.PI) return d - TAU;
+  if (d < -Math.PI) return d + TAU;
+  return d;
+}

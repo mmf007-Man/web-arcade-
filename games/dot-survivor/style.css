@@ -1,0 +1,1364 @@
+/* ==========================================================================
+   🗡️ 도트 서바이벌 스타일시트
+   게임 영역(.ds-root)의 크기는 index.js의 layout()이 컨테이너를 재서 정한다.
+   ========================================================================== */
+
+.ds-root {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #3a6a5a;
+  color: #fff6e0;
+  font-size: 13px;
+  line-height: 1.3;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ds-root [hidden] {
+  display: none !important;
+}
+
+.ds-root button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ds-root button:focus-visible {
+  outline: 3px solid #ffd05c;
+  outline-offset: -3px;
+}
+
+.ds-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* 맞았을 때 가장자리에 번지는 붉은빛 */
+.ds-hurt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(230, 30, 60, 0.6) 100%);
+}
+
+/* ──────────────────────────────────────────
+   1. 상태 표시
+   ────────────────────────────────────────── */
+
+/* 화면 맨 위의 별 조각 막대 */
+.ds-exp {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: #2a1a3e;
+  border-bottom: 2px solid #1e1434;
+  pointer-events: none;
+}
+
+.ds-exp-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(#ffe88a 50%, #ffcc48 50%);
+}
+
+/* 최대 레벨이면 가득 찬 채로 색이 달라진다 */
+.ds-exp-fill.max {
+  background: repeating-linear-gradient(90deg, #ffd05c 0 12px, #fff6c8 12px 16px);
+}
+
+.ds-hud {
+  position: absolute;
+  top: 15px;
+  left: 8px;
+  right: 66px; /* 오른쪽 위 성능 버튼 자리 */
+  max-width: 340px;
+  pointer-events: none;
+}
+
+.ds-hud-top {
+  display: flex;
+  gap: 4px;
+}
+
+/* 웨이브: 가장 중요한 기록이므로 가장 크게 둔다 */
+.ds-wave {
+  position: relative;
+  flex: none;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0 7px;
+  overflow: hidden;
+  background: #1e1434;
+  border: 2px solid #1e1434;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.ds-wave b {
+  color: #ffd05c;
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 이번 웨이브가 남은 만큼 */
+.ds-wave-left {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: #4a3a6c;
+}
+
+.ds-wave-left i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #b9a2f0;
+}
+
+.ds-wave.last .ds-wave-left i {
+  background: #ffd05c;
+}
+
+.ds-hp {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #2a1a3e;
+  border: 2px solid #1e1434;
+  border-radius: 4px;
+}
+
+.ds-hp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(#8df08a 50%, #54c765 50%);
+}
+
+.ds-hp-fill.low {
+  background: linear-gradient(#ff8a8a 50%, #e8405a 50%);
+}
+
+/* 보호막에 남은 양. 체력 막대 아래쪽에 가늘게 겹친다 */
+.ds-shield-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 4px;
+  background: #7ce6ff;
+}
+
+.ds-hp-text {
+  position: absolute;
+  inset: 0;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 #1e1434, 1px 0 0 #1e1434, -1px 0 0 #1e1434, 0 -1px 0 #1e1434;
+}
+
+.ds-stats {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.ds-stat {
+  padding: 2px 6px;
+  background: rgba(30, 20, 52, 0.78);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ds-stat b {
+  color: #ffd05c;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 레벨이 올랐지만 카드를 잠시 미루는 중 */
+.ds-stat.up,
+.ds-stat.max {
+  background: #ffd05c;
+  color: #1e1434;
+}
+
+.ds-stat.up b,
+.ds-stat.max b {
+  color: inherit;
+}
+
+/* 아주 좁은 화면에서도 다섯 자리 처치 수가 성능 버튼 밑으로 들어가지 않게 한다 */
+.ds-narrow .ds-stats {
+  gap: 3px;
+}
+
+.ds-narrow .ds-stat {
+  padding: 2px 4px;
+}
+
+.ds-narrow .ds-wave {
+  padding: 0 4px;
+}
+
+.ds-pixel {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+}
+
+.ds-courage .ds-pixel {
+  margin-right: 3px;
+  color: #ffd05c;
+}
+
+/* ──────────────────────────────────────────
+   2. 성능 확인
+   ────────────────────────────────────────── */
+.ds-perf-btn {
+  position: absolute;
+  top: 15px;
+  right: 8px;
+  width: 50px;
+  height: 36px;
+  padding: 0;
+  background: rgba(30, 20, 52, 0.78);
+  border: 1px solid rgba(255, 246, 224, 0.3);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ds-perf-btn.active {
+  background: #ffd05c;
+  color: #1e1434;
+}
+
+.ds-perf {
+  position: absolute;
+  top: 57px;
+  right: 8px;
+  z-index: 4; /* 보스의 체력 막대와 알림보다 앞, 카드 화면보다 뒤 */
+  width: 156px;
+  padding: 8px;
+  background: rgba(30, 20, 52, 0.86);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.ds-perf-row {
+  display: flex;
+  justify-content: space-between;
+  line-height: 1.5;
+}
+
+.ds-perf-row b {
+  color: #8df08a;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-perf-title {
+  margin: 6px 0 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 246, 224, 0.2);
+  color: #ffd05c;
+  font-weight: 700;
+}
+
+.ds-load {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.ds-load-btn {
+  height: 34px;
+  padding: 0;
+  background: rgba(255, 246, 224, 0.12);
+  border: 1px solid rgba(255, 246, 224, 0.3);
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ds-load-btn.active {
+  background: #ffd05c;
+  color: #1e1434;
+}
+
+.ds-load-badge {
+  position: absolute;
+  top: 69px;
+  left: 8px;
+  padding: 3px 8px;
+  background: #ffd05c;
+  border-radius: 4px;
+  color: #1e1434;
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+/* ──────────────────────────────────────────
+   3. 조작
+   ────────────────────────────────────────── */
+.ds-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  width: max-content;
+  max-width: 90%;
+  padding: 8px 14px;
+  transform: translateX(-50%);
+  background: rgba(30, 20, 52, 0.78);
+  border-radius: 6px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.ds-hint b {
+  color: #ffd05c;
+}
+
+/* 누른 자리를 중심으로 나타난다. 반지름은 index.js의 STICK_RADIUS와 같다 */
+.ds-stick {
+  position: absolute;
+  top: -46px;
+  left: -46px;
+  width: 92px;
+  height: 92px;
+  box-sizing: border-box;
+  background: rgba(30, 20, 52, 0.28);
+  border: 2px solid rgba(255, 246, 224, 0.5);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ds-stick-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  background: rgba(255, 246, 224, 0.75);
+  border-radius: 50%;
+}
+
+/* ──────────────────────────────────────────
+   4. 일시정지와 결과
+   ────────────────────────────────────────── */
+.ds-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5; /* 글자표와 버튼보다 앞 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  background: rgba(20, 14, 40, 0.62);
+  border: 0;
+}
+
+.ds-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  color: #ffd05c;
+}
+
+.ds-sub {
+  font-size: 13px;
+}
+
+.ds-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(260px, 100%);
+  padding: 20px;
+  background: #2a1a3e;
+  border: 3px solid #ffd05c;
+  border-radius: 8px;
+  text-align: center;
+}
+
+/* 아주 낮은 화면에서도 '다시 시작' 버튼까지 닿을 수 있게 넘긴다 */
+.ds-over {
+  justify-content: safe center;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.ds-over .ds-card {
+  flex: none;
+}
+
+/* 도달한 웨이브: 결과에서 가장 크게 */
+.ds-final-wave {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px;
+  background: #1e1434;
+  border-radius: 6px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.ds-final-wave b {
+  color: #ffd05c;
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-results {
+  display: grid;
+  gap: 8px 20px;
+}
+
+.ds-result {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  align-content: start;
+  font-size: 15px;
+  text-align: left;
+}
+
+/* 이전 최고 기록이나 새 기록 표시 */
+.ds-best {
+  grid-column: 1 / -1;
+  color: #c9bfe0;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ds-best.new {
+  color: #ffd05c;
+}
+
+.ds-result b {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-root .ds-main-btn {
+  height: 46px;
+  background: #ffd05c;
+  border: 0;
+  border-radius: 6px;
+  color: #1e1434;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+/* ──────────────────────────────────────────
+   5. 시련의 원 글자표와 알림
+   ────────────────────────────────────────── */
+.ds-trial {
+  --ds-trial-color: #fff;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: max-content;
+  padding: 5px 9px 5px 7px;
+  background: rgba(30, 20, 52, 0.88);
+  border: 2px solid var(--ds-trial-color);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.ds-trial.hard {
+  border-style: dashed;
+}
+
+.ds-trial-icon {
+  color: var(--ds-trial-color);
+  font-size: 30px;
+  line-height: 0;
+}
+
+.ds-trial-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-trial-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ds-trial-name {
+  color: var(--ds-trial-color);
+  font-size: 13px;
+}
+
+.ds-trial-level {
+  padding: 0 4px;
+  border: 1px solid var(--ds-trial-color);
+  border-radius: 3px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ds-trial.hard .ds-trial-level {
+  background: var(--ds-trial-color);
+  color: #1e1434;
+}
+
+.ds-trial-penalty {
+  font-weight: 700;
+}
+
+.ds-trial-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #ffd05c;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-trial-foot span {
+  margin-left: auto;
+  color: #c9bfe0;
+}
+
+/* 진행 중에는 이름을 빼고 불리함과 남은 시간만 남긴다 */
+.ds-trial.running .ds-trial-head {
+  display: none;
+}
+
+.ds-trial.running .ds-trial-icon {
+  font-size: 24px;
+}
+
+.ds-trial.away {
+  background: rgba(150, 26, 58, 0.92);
+}
+
+.ds-trial.away .ds-trial-foot {
+  color: #fff;
+}
+
+/* 원이 화면 밖일 때만 보이는 방향 화살표 */
+.ds-trial-arrow {
+  display: none;
+  width: 0;
+  height: 0;
+  margin: 0 -1px;
+  border: 8px solid transparent;
+  border-right-width: 0;
+  border-left: 14px solid var(--ds-trial-color);
+}
+
+.ds-trial.outside .ds-trial-arrow {
+  display: block;
+}
+
+.ds-toast {
+  position: absolute;
+  top: 69px; /* 원의 글자표와 겹치지 않는 위쪽 */
+  left: 50%;
+  width: max-content;
+  max-width: 92%;
+  padding: 6px 14px;
+  transform: translateX(-50%);
+  background: rgba(30, 20, 52, 0.88);
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  pointer-events: none;
+}
+
+.ds-toast.good,
+.ds-toast.bad {
+  top: 32%; /* 글자표가 사라진 뒤이므로 주인공 가까이에 크게 */
+  font-size: 20px;
+}
+
+.ds-toast.good {
+  background: #ffd05c;
+  color: #1e1434;
+}
+
+.ds-toast.bad {
+  background: #b0243f;
+}
+
+/* 보스의 체력 막대가 있으면 그 아래로 비킨다 */
+.ds-has-boss .ds-toast {
+  top: 93px;
+}
+
+.ds-has-boss .ds-toast.good,
+.ds-has-boss .ds-toast.bad {
+  top: 32%;
+}
+
+/* 웨이브, 최고 기록, 보스 등의 알림. 높이는 utils/notice-view.js가 정한다 */
+.ds-notice {
+  position: absolute;
+  top: 69px;
+  left: 50%;
+  width: max-content;
+  max-width: 92%;
+  padding: 6px 14px;
+  transform: translateX(-50%);
+  background: #6a34a8;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  pointer-events: none;
+}
+
+.ds-notice.good,
+.ds-notice.night {
+  background: #ffd05c;
+  color: #1e1434;
+}
+
+.ds-notice.boss {
+  background: #4a3cc0;
+  border: 2px solid #ffd05c;
+}
+
+/* 밤 하나를 넘겼을 때 */
+.ds-notice.night {
+  padding: 10px 20px;
+  border: 3px solid #fff6e0;
+  font-size: 21px;
+  font-weight: 900;
+}
+
+.ds-notice small {
+  display: block;
+  font-size: 13px;
+}
+
+/* 화면 가장자리의 방향 표시. 자리의 한가운데가 (0, 0)이 되게 놓고 utils/edge-mark.js가 옮긴다 */
+.ds-mark {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border: 2px solid #fff6e0;
+  border-radius: 50%;
+  font-size: 24px;
+  line-height: 0;
+  pointer-events: none;
+}
+
+/* 박쥐 무리의 예고. 적의 공격 예고는 모두 이 붉은색으로 통일한다 (utils/ground-sprites.js의 ATTACK_COLOR) */
+.ds-mark-bat {
+  background: #e81c30;
+  animation: ds-mark-blink 0.25s steps(2, jump-none) infinite alternate;
+}
+
+.ds-mark-boss {
+  background: #4a3cc0;
+  color: #ffd05c;
+}
+
+.ds-mark-boss.golem {
+  background: #5c6e3a;
+  color: #f0e0b8;
+}
+
+.ds-mark-chest {
+  background: #ffd05c;
+  color: #6b3420;
+}
+
+@keyframes ds-mark-blink {
+  to {
+    background: #7a1030;
+  }
+}
+
+.ds-mark-arrow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.ds-mark-arrow::after {
+  position: absolute;
+  top: -9px;
+  left: 21px;
+  border: 9px solid transparent;
+  border-right-width: 0;
+  border-left: 13px solid #fff6e0;
+  content: '';
+}
+
+/* 보스의 체력 막대. 둘이면 나란히 놓는다. 자리는 utils/boss-view.js의 BAR_TOP과 같다 */
+.ds-boss-bars {
+  position: absolute;
+  top: 67px;
+  right: 8px;
+  left: 8px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.ds-boss-bar {
+  position: relative;
+  flex: 1;
+  max-width: 340px;
+  height: 20px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #2a1a3e;
+  border: 2px solid #1e1434;
+  border-radius: 4px;
+}
+
+.ds-boss-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(#b48aff 50%, #8a5cf0 50%);
+}
+
+.ds-boss-bar.golem .ds-boss-fill {
+  background: linear-gradient(#a9c46c 50%, #7a9a4c 50%);
+}
+
+.ds-boss-name {
+  position: absolute;
+  inset: 0;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  text-shadow: 0 1px 0 #1e1434, 1px 0 0 #1e1434, -1px 0 0 #1e1434, 0 -1px 0 #1e1434;
+  white-space: nowrap;
+}
+
+.ds-boss-name .ds-pixel {
+  margin-right: 4px;
+  color: #ffd05c;
+}
+
+.ds-boss-bar.golem .ds-pixel {
+  color: #f0e0b8;
+}
+
+/* ──────────────────────────────────────────
+   6. 레벨업 카드 (진화 화면도 이 틀을 쓴다)
+   ds-wide(가로로 긴 화면)와 ds-low(낮은 화면)는 index.js의 layout()이 붙인다
+   ────────────────────────────────────────── */
+.ds-level {
+  justify-content: safe center; /* 아주 낮은 화면에서는 위쪽부터 보이고 아래로 넘긴다 */
+  gap: 10px;
+  overflow-y: auto;
+  background: rgba(20, 14, 40, 0.8);
+  outline: 0;
+  touch-action: pan-y;
+}
+
+.ds-level-head {
+  text-align: center;
+}
+
+/* 웨이브를 버텨 얻은 큰 별 */
+.ds-big-star {
+  color: #ffd05c;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.ds-big-star .ds-pixel {
+  margin-right: 5px;
+  font-size: 22px;
+}
+
+.ds-level-cards,
+.ds-level-foot {
+  width: 100%;
+  max-width: 400px;
+}
+
+.ds-level-cards {
+  display: grid;
+  gap: 8px;
+  animation: ds-level-in 0.3s ease-out;
+}
+
+@keyframes ds-level-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.ds-pick {
+  --ds-pick-color: #ffd05c;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 86px;
+  padding: 8px 12px;
+  background: #2f1f49;
+  border: 2px solid var(--ds-pick-color);
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.ds-pick.attack {
+  --ds-pick-color: #ffa35c;
+}
+
+.ds-pick.defense {
+  --ds-pick-color: #7cc8ff;
+}
+
+.ds-pick.support {
+  --ds-pick-color: #8fe0a0;
+}
+
+.ds-root .ds-pick:focus {
+  outline: 3px solid #fff6e0;
+  outline-offset: 0;
+  background: #46306b;
+}
+
+.ds-pick:active {
+  background: #46306b;
+}
+
+@media (hover: hover) {
+  .ds-pick:hover {
+    background: #3c2a5c;
+  }
+}
+
+.ds-pick-icon {
+  flex: none;
+  padding: 6px;
+  background: #1e1434;
+  border-radius: 6px;
+  font-size: 40px;
+  line-height: 0;
+}
+
+.ds-pick-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ds-pick-head,
+.ds-pick-branch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.ds-pick-name {
+  font-size: 16px;
+  word-break: keep-all;
+}
+
+.ds-pick-step {
+  padding: 0 6px;
+  background: var(--ds-pick-color);
+  border-radius: 3px;
+  color: #1e1434;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ds-pick-branch {
+  color: #c9bfe0;
+  font-size: 11px;
+}
+
+.ds-pick-pips {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.ds-pick-pips i {
+  width: 6px;
+  height: 7px;
+  background: #1e1434;
+}
+
+.ds-pick-pips .on {
+  background: var(--ds-pick-color);
+}
+
+.ds-pick-pips .next {
+  background: #fff6e0;
+}
+
+.ds-pick-text {
+  font-size: 14px;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+/* 무기 진화의 짝. 이미 가졌으면 색을 채운다 */
+.ds-pick-pair {
+  align-self: flex-start;
+  margin-top: 1px;
+  color: #d9b8ff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 15px;
+  word-break: keep-all;
+}
+
+.ds-pick-pair .ds-pixel {
+  margin-right: 3px;
+  font-size: 13px;
+}
+
+.ds-pick-pair.owned {
+  padding: 0 5px;
+  background: #d9b8ff;
+  border-radius: 3px;
+  color: #1e1434;
+  font-weight: 800;
+}
+
+/* 숫자 키 안내는 키보드가 있을 만한 기기에서만 보인다 */
+.ds-pick-key {
+  display: none;
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  color: #a596c4;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ds-pick-key {
+    display: block;
+  }
+}
+
+.ds-level-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ds-level-owned {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ds-slots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ds-slots-label {
+  color: #c9bfe0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ds-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 42px;
+  height: 26px;
+  box-sizing: border-box;
+  background: #1e1434;
+  border-radius: 4px;
+  font-size: 18px;
+  line-height: 0;
+}
+
+.ds-slot b {
+  color: #ffd05c;
+  font-size: 12px;
+}
+
+/* 진화한 무기 */
+.ds-slot.evolved {
+  background: #6a34a8;
+  box-shadow: inset 0 0 0 2px #ffd05c;
+}
+
+.ds-slot.empty {
+  background: transparent;
+  border: 1px dashed rgba(201, 191, 224, 0.5);
+}
+
+.ds-reroll {
+  flex: none;
+  min-height: 46px;
+  padding: 0 14px;
+  background: #1e1434;
+  border: 2px solid #ffd05c;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ds-reroll b {
+  color: #ffd05c;
+}
+
+.ds-root .ds-reroll:disabled {
+  border-color: #6b5f86;
+  color: #9186ab;
+  cursor: default;
+}
+
+.ds-reroll:disabled b {
+  color: inherit;
+}
+
+/* ──────────────────────────────────────────
+   7. 무기 진화
+   ────────────────────────────────────────── */
+.ds-evolve {
+  background: radial-gradient(circle at center, rgba(106, 52, 168, 0.88), rgba(20, 14, 40, 0.92) 72%);
+}
+
+.ds-evolve .ds-title {
+  font-size: 30px;
+}
+
+.ds-root .ds-evo {
+  --ds-pick-color: #ffd05c;
+
+  gap: 14px;
+  border-width: 3px;
+  background: #3a2162;
+  animation: ds-evo-glow 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes ds-evo-glow {
+  to {
+    box-shadow: 0 0 18px 4px rgba(255, 208, 92, 0.75);
+  }
+}
+
+/* 지금 무기와 짝 → 진화한 무기 */
+.ds-evo-change {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  line-height: 0;
+}
+
+.ds-evo-from {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 24px;
+}
+
+.ds-evo-from i {
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.ds-evo-arrow {
+  border: 8px solid transparent;
+  border-top: 9px solid #ffd05c;
+  border-bottom-width: 0;
+}
+
+.ds-evo-to {
+  padding: 7px;
+  background: #1e1434;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px #ffd05c;
+  font-size: 60px;
+  animation: ds-evo-pop 0.75s ease-out backwards;
+}
+
+/* 하얗게 빛나며 커졌다가 제 모습이 된다 */
+@keyframes ds-evo-pop {
+  from {
+    filter: brightness(6);
+    transform: scale(0.2) rotate(-200deg);
+  }
+
+  65% {
+    filter: brightness(3);
+    transform: scale(1.3) rotate(0deg);
+  }
+}
+
+.ds-evo-before {
+  color: #d9c8f4;
+  font-size: 11px;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.ds-evo-name {
+  color: #ffd05c;
+  font-size: 21px;
+  font-weight: 900;
+  word-break: keep-all;
+}
+
+.ds-low .ds-evolve .ds-title {
+  font-size: 20px;
+}
+
+/* 셋이면 세로로 긴 화면에 다 들어가게, 낮은 화면이면 글이 들어가게 줄인다 */
+.ds-evo:nth-last-child(3) .ds-evo-to,
+.ds-evo:nth-last-child(3) ~ .ds-evo .ds-evo-to,
+.ds-low .ds-evo-to {
+  padding: 4px;
+  font-size: 36px;
+}
+
+.ds-low .ds-evo-from {
+  font-size: 18px;
+}
+
+.ds-low .ds-evo-name {
+  font-size: 17px;
+}
+
+/* 가로로 긴 화면에서는 카드를 나란히 놓는다 */
+.ds-wide .ds-level-cards,
+.ds-wide .ds-level-foot {
+  max-width: 760px;
+}
+
+.ds-wide .ds-level-cards {
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.ds-wide .ds-pick {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ds-wide .ds-pick-body {
+  flex: none;
+  width: 100%;
+}
+
+.ds-wide .ds-level-owned {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+/* 낮은 화면 */
+.ds-low .ds-card {
+  gap: 8px;
+  width: min(420px, 100%);
+  padding: 12px 16px;
+}
+
+/* 낮은 화면에서는 웨이브와 최고 기록을 한 줄에 놓는다 */
+.ds-low .ds-final-wave {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 14px;
+  padding: 2px 8px;
+}
+
+.ds-low .ds-final-wave b {
+  font-size: 28px;
+}
+
+.ds-low .ds-results {
+  grid-template-columns: 1fr 1fr;
+}
+
+.ds-low .ds-result b {
+  font-size: 18px;
+}
+
+.ds-low .ds-level {
+  gap: 6px;
+  padding: 6px 10px;
+}
+
+.ds-low .ds-level-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ds-low .ds-title {
+  font-size: 18px;
+}
+
+.ds-low .ds-level-cards {
+  gap: 6px;
+}
+
+.ds-low .ds-pick {
+  gap: 8px;
+  min-height: 0;
+  padding: 6px 8px;
+}
+
+.ds-low .ds-pick-icon {
+  padding: 4px;
+  font-size: 28px;
+}
+
+.ds-low .ds-pick-name {
+  font-size: 14px;
+}
+
+.ds-low .ds-pick-text {
+  font-size: 13px;
+}
+
+.ds-low .ds-reroll {
+  min-height: 40px;
+}
+
+/* 낮고 가로로 긴 화면에서는 그림을 이름 옆에 붙여 카드 높이를 줄인다 */
+.ds-low.ds-wide .ds-pick,
+.ds-low.ds-wide .ds-pick-body {
+  display: block;
+}
+
+.ds-low.ds-wide .ds-pick-icon {
+  float: left;
+  margin: 0 6px 2px 0;
+  padding: 3px;
+}
+
+.ds-low.ds-wide .ds-pick-head {
+  gap: 1px 6px;
+}
+
+.ds-low.ds-wide .ds-pick-branch {
+  clear: left;
+}
+
+.ds-low.ds-wide .ds-pick-text {
+  display: block;
+}
+
+/* 짝은 이름 줄에 맞춰 아래에 붙인다 */
+.ds-low.ds-wide .ds-pick-pair {
+  display: block;
+  width: fit-content;
+  line-height: 14px;
+}
+
+/* 진화 카드는 그림을 왼쪽에, 글을 오른쪽에 둔다 */
+.ds-low.ds-wide .ds-evo {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.ds-low.ds-wide .ds-evo .ds-pick-body {
+  display: flex;
+  flex: 1;
+  width: auto;
+}
+
+/* 여덟 칸이 분류 이름과 한 줄에 들어가야 카드 높이가 늘지 않는다 */
+.ds-low.ds-wide .ds-pick-branch {
+  gap: 2px 6px;
+}
+
+.ds-low.ds-wide .ds-pick-pips {
+  gap: 1px;
+}
+
+.ds-low.ds-wide .ds-pick-pips i {
+  width: 5px;
+}
+
+.ds-low.ds-wide .ds-level-owned {
+  gap: 4px 8px;
+}
+
+.ds-low.ds-wide .ds-slot {
+  width: 34px;
+  font-size: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-level-cards,
+  .ds-mark-bat,
+  .ds-evo-to,
+  .ds-root .ds-evo {
+    animation: none;
+  }
+}
