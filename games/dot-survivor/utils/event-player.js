@@ -10,13 +10,17 @@ import { CHEST_HEAL } from '../logic/chests.js';
 import { GEAR } from '../logic/gear.js';
 import { C, SHARD_COLORS } from '../logic/models.js';
 import { EVOLUTIONS } from '../logic/evolutions.js';
+import { ULTIMATE_OF } from '../logic/ultimates.js';
+import { GIFT_COURAGE } from '../logic/merchant.js';
+import { ROAR, SONG, BLESSING } from '../logic/ids.js';
 import { artOf } from './weapons/index.js';
 import {
   EVENT_HIT, EVENT_KILL, EVENT_HURT, EVENT_DUST, EVENT_WEAPON, EVENT_SHIELD_HIT, EVENT_SHIELD_BREAK,
   EVENT_TRIAL_APPEAR, EVENT_TRIAL_START, EVENT_TRIAL_CLEAR, EVENT_TRIAL_FAIL, EVENT_TRIAL_EXPIRE, EVENT_BATS_COME,
   EVENT_WAVE, EVENT_LEVEL_UP, EVENT_BOSS_COME, EVENT_BOSS_DOWN, EVENT_SLAM, EVENT_CHEST, EVENT_EVOLVE,
   EVENT_GRAZE, EVENT_FRENZY, EVENT_LAST, EVENT_DODGE, EVENT_HEAL, EVENT_FREEZE, EVENT_THORN,
-  EVENT_STONE_COME, EVENT_SHROOM_COME, EVENT_BURST, BAT, GOLEM, STONE, SHROOM, isBoss
+  EVENT_STONE_COME, EVENT_SHROOM_COME, EVENT_BURST, EVENT_MERCHANT, EVENT_ULTIMATE, EVENT_SMITE,
+  BAT, GOLEM, STONE, SHROOM, isBoss
 } from '../logic/constants.js';
 import { BOSS_LABELS } from './boss-view.js';
 
@@ -45,6 +49,15 @@ const HIT_COLOR = 3;              // 맞은 적의 종류마다 튀는 색. 없�
 const STONE_COLOR = SHARD_COLORS.indexOf(C.boulder);
 const SHROOM_COLOR = SHARD_COLORS.indexOf(C.shroomCap);
 const HIT_COLORS = { [BAT]: BAT_COLOR, [GOLEM]: RUIN_COLOR, [STONE]: STONE_COLOR, [SHROOM]: SHROOM_COLOR };
+const SMITE_SHARDS = 3;           // 축복에 부딪힌 적마다. 한꺼번에 여럿이 부딪힌다
+const FIRE_COLOR = SHARD_COLORS.indexOf(C.ember);
+const BLESSING_COLOR = SHARD_COLORS.indexOf(C.paladinGold);
+// 필살기를 쓰는 순간: [파편 수, 세기, 첫 색 번호, 색의 수, 튀는 높이, 머리 위 글자의 색]
+const ULTIMATE_BURSTS = {
+  [ROAR]: [26, 170, FIRE_COLOR, 2, 0.5, 'roar'],
+  [SONG]: [20, 100, WIND_COLOR, 1, 1.4, 'wind'],
+  [BLESSING]: [26, 90, BLESSING_COLOR, 1, 1.6, 'blessing']
+};
 // 쓰러진 적의 종류마다 [파편 수, 첫 색 번호]. 색은 네 가지를 쓴다. 버섯은 터질 때 크게 튀므로 조금만 튄다
 const KILL_BURSTS = { [BAT]: [KILL_SHARDS, BAT_COLOR], [STONE]: [16, STONE_COLOR], [SHROOM]: [4, SHROOM_COLOR] };
 
@@ -72,6 +85,12 @@ export class EventPlayer {
   startRun(bestWave) {
     this.bestWave = bestWave;
     this.isBestNoticed = false;
+    this.isShopSeen = false;
+  }
+
+  /** 상점을 열었다. 그 화면에서 상인을 만났으므로, 떠날 때 다시 알리지 않는다 */
+  noteShop() {
+    this.isShopSeen = true;
   }
 
   play() {
@@ -147,6 +166,13 @@ export class EventPlayer {
         shards.burst(x, y, 18, 90, 23, 2, 1.2);
         popView.show('마지막 힘!', 'valor');
       },
+      [EVENT_MERCHANT]: () => this._announceMerchant(),
+      [EVENT_ULTIMATE]: (x, y, kind) => {
+        const [amount, power, color, count, lift, tone] = ULTIMATE_BURSTS[kind];
+        shards.burst(x, y, amount, power, color, count, lift);
+        popView.show(`${ULTIMATE_OF[kind].name}!`, tone);
+      },
+      [EVENT_SMITE]: burst(SMITE_SHARDS, 80, BLESSING_COLOR, 1, 0.8),
       [EVENT_TRIAL_APPEAR]: () => this._explainCourage(),
       [EVENT_TRIAL_START]: trial(EVENT_TRIAL_START),
       [EVENT_TRIAL_CLEAR]: trial(EVENT_TRIAL_CLEAR),
@@ -160,6 +186,16 @@ export class EventPlayer {
     if (this.isCourageExplained) return;
     this.isCourageExplained = true;
     this.noticeView.push('시련을 버티면 용기를 얻어요', '', '밤을 넘기면 용기의 나무에서 능력을 찍어요');
+  }
+
+  /** 상인이 떠났다. 살 수 있는 것이 없어 상점을 열지 않은 밤에만 알린다 */
+  _announceMerchant() {
+    const isSeen = this.isShopSeen;
+    this.isShopSeen = false;
+    if (isSeen) return;
+    const { isFull } = this.world.ultimates;
+    const sub = isFull ? '필살기 두 칸이 가득 찼어요' : '별가루를 모으면 필살기를 살 수 있어요';
+    this.noticeView.push(`별 상인이 용기 ${GIFT_COURAGE}을 주고 갔어요`, 'good', sub);
   }
 
   /** 대왕은 푸른 물방울로, 거인은 이끼 낀 돌조각으로 부서진다. 다른 괴물도 저마다의 색으로 흩어진다 */

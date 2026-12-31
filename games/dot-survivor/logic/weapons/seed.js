@@ -18,7 +18,7 @@ import { Blasts } from '../blasts.js';
 export const SEED_RADIUS = 5;     // 씨앗의 크기이자, 적이 밟는 범위
 export const SEED_BLAST_RADII = [23, 28, 33, 42]; // 터지는 범위. 1레벨, 3레벨, 8레벨, 진화
 export const FROST_SEED = SEED_BLAST_RADII.length - 1; // 크기 번호가 이것이면 서리 씨앗이다
-export const MAX_SEEDS = 48;
+export const MAX_SEEDS = 96;
 export const MAX_SEED_BLASTS = 24;
 export const SEED_BLAST_TIME = 0.32;
 export const SEED_ARM_TIME = 0.25;            // 떨어진 뒤 밟을 수 있게 되기까지

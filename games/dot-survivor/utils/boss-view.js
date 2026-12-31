@@ -57,7 +57,8 @@ export class BossView {
     return boxes;
   }
 
-  update(world, renderer, viewW, viewH) {
+  /** corner는 필살기 버튼의 자리(없으면 null) */
+  update(world, renderer, viewW, viewH, corner) {
     const { bosses, chests } = world;
     this.barsEl.hidden = !bosses.count;
     bosses.slots.forEach(({ index, kind, maxHp }, s) => {
@@ -73,10 +74,11 @@ export class BossView {
         bar.percent = percent;
         bar.fillEl.style.width = `${percent}%`;
       }
-      this._point(this.marks[s], world, world.ex[index], world.ey[index], BOSS_RADIUS / 2, renderer, viewW, viewH);
+      const inset = BOSS_RADIUS / 2;
+      this._point(this.marks[s], world, world.ex[index], world.ey[index], inset, renderer, viewW, viewH, corner);
     });
     this.chestMarks.forEach((mark, i) => {
-      if (i < chests.count) this._point(mark, world, chests.x[i], chests.y[i], 0, renderer, viewW, viewH);
+      if (i < chests.count) this._point(mark, world, chests.x[i], chests.y[i], 0, renderer, viewW, viewH, corner);
       else mark.hide();
     });
   }
@@ -92,12 +94,12 @@ export class BossView {
   }
 
   /** (x, y)가 화면 밖이면 그쪽 가장자리에 표시를 띄운다. inset만큼 걸쳐 보이는 것은 화면 안으로 친다 */
-  _point(mark, world, x, y, inset, renderer, viewW, viewH) {
+  _point(mark, world, x, y, inset, renderer, viewW, viewH, corner) {
     const left = renderer.cssX(x);
     const top = renderer.cssY(y);
     const room = inset * renderer.cssPerDot;
     const isInView = left > -room && left < viewW + room && top > BAR_TOP - room && top < viewH + room;
     if (isInView) mark.hide();
-    else mark.show(renderer, Math.atan2(y - world.y, x - world.x), viewW, viewH, BAR_TOP + BAR_SPACE);
+    else mark.show(renderer, Math.atan2(y - world.y, x - world.x), viewW, viewH, BAR_TOP + BAR_SPACE, corner);
   }
 }

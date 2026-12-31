@@ -23,10 +23,10 @@ export class BatWarningView {
     return this.marks.filter(({ isShown }) => isShown).map(({ box }) => box);
   }
 
-  /** safeTop은 위쪽 상태 표시가 끝나는 높이 */
-  update(world, renderer, viewW, viewH, safeTop) {
+  /** safeTop은 위쪽 상태 표시가 끝나는 높이, corner는 필살기 버튼의 자리(없으면 null) */
+  update(world, renderer, viewW, viewH, safeTop, corner) {
     this.marks.forEach((mark, i) => {
-      if (world.bats.isWarning(i)) mark.show(renderer, world.bats.warnAngle[i], viewW, viewH, safeTop);
+      if (world.bats.isWarning(i)) mark.show(renderer, world.bats.warnAngle[i], viewW, viewH, safeTop, corner);
       else mark.hide();
     });
   }

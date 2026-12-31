@@ -84,7 +84,7 @@ export class Shrooms {
   /** 하나를 주인공 쪽으로 뛰게 한다. 슬라임과 같은 걸음이다 */
   walk(i, dt, slow) {
     const { world } = this;
-    world.crowd.hop(i, Math.atan2(world.y - world.ey[i], world.x - world.ex[i]), slow, dt);
+    world.crowd.hop(i, world.headingOf(i), slow, dt);
     if (this.isSeen || world.loadTarget || !world.isInView(i)) return;
     this.isSeen = true;
     world.emit(EVENT_SHROOM_COME, world.ex[i], world.ey[i]);

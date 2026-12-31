@@ -9,18 +9,22 @@
  *   2. 적 200마리가 나와도 휴대폰에서 부드러운가 → 오른쪽 위 '성능' 버튼
  * 별 조각과 웨이브로 레벨을 올려(logic/growth.js) 공격(logic/weapons/), 방어(logic/defenses.js), 보조(logic/supports.js)를
  * 고르고, 다섯 웨이브마다 오는 보스(logic/bosses.js)의 보물 상자에서 무기를 진화시킨다(logic/evolutions.js).
- * 시련의 원(logic/trials.js)을 버텨 얻은 용기로는 밤을 넘길 때마다 용기의 나무(logic/courage-tree.js)를 키운다.
+ * 시련의 원(logic/trials.js)을 버텨 얻은 용기로는 밤을 넘길 때마다 용기의 나무(logic/courage-tree.js)를 키우고,
+ * 모은 별가루로는 별 상인에게 필살기(logic/ultimates.js)를 사서 원할 때 쓴다.
  * 최고 기록은 utils/storage.js가 남긴다. 무기를 더하는 법은 logic/weapons/index.js에 적혀 있다.
  */
 
 import { World, TICK, LOAD_LEVELS } from './logic/world.js';
+import { ULTIMATES } from './logic/ultimates.js';
 import { SpriteSheet } from './utils/sprites.js';
 import { Renderer } from './utils/renderer.js';
 import { Shards } from './utils/effects.js';
 import { TrialView } from './utils/trial-view.js';
 import { LevelUpView } from './utils/level-up-view.js';
 import { EvolutionView } from './utils/evolution-view.js';
+import { ShopView } from './utils/shop-view.js';
 import { TreeView } from './utils/tree-view.js';
+import { UltimateView, ultimateSlot } from './utils/ultimate-view.js';
 import { BatWarningView } from './utils/bat-warning-view.js';
 import { BossView, BAR_SPACE } from './utils/boss-view.js';
 import { NoticeView } from './utils/notice-view.js';
@@ -35,12 +39,12 @@ import { loadBest, saveBest } from './utils/storage.js';
 export const meta = {
   id: 'dot-survivor',
   title: '도트 서바이벌 (Dot Survivor)',
-  description: '도트를 층층이 쌓은 입체 세상에서 별 조각을 모아 무기를 진화시키고, 시련을 버텨 용기의 나무를 키우며, 슬라임과 그림자 박쥐, 바위 골렘과 심술 버섯, 밤마다 오는 보스를 버티며 몇 번째 웨이브까지 가는지 겨뤄 보세요! (시험판)',
+  description: '도트를 층층이 쌓은 입체 세상에서 별 조각을 모아 무기를 진화시키고, 시련을 버텨 용기의 나무를 키우고, 별 상인에게 산 필살기로 위기를 넘기며, 슬라임과 그림자 박쥐, 바위 골렘과 심술 버섯, 밤마다 오는 보스를 버티며 몇 번째 웨이브까지 가는지 겨뤄 보세요! (시험판)',
   author: 'Antigravity Team',
   category: '액션 / 서바이벌',
   icon: '🗡️',
   thumbnailColor: 'linear-gradient(135deg, #1e3a5f 0%, #2f7d6b 55%, #f6b23e 100%)',
-  version: '0.9.0',
+  version: '0.10.0',
   responsive: true // 화면 크기를 스스로 맞추므로 확대용 무대를 쓰지 않는다
 };
 
@@ -54,7 +58,7 @@ const HINT_FADE_DELAY = 7;        // 조작 안내가 저절로 사라지는 시
 const HURT_FADE = 2.6;            // 화면 가장자리의 붉은빛이 사라지는 빠르기(1/초)
 
 const LOW_HEIGHT = 520;           // 화면이 이보다 낮으면 카드 화면을 촘촘하게 놓는다(CSS px)
-const NARROW_WIDTH = 350;         // 화면이 이보다 좁으면 위쪽 표시의 여백을 줄인다(CSS px)
+const NARROW_WIDTH = 390;         // 화면이 이보다 좁으면 위쪽 표시를 촘촘하게 놓는다(CSS px)
 // 남은 그림을 미리 굽는 데 쓰는 시간(밀리초). 화면을 그리느라 바쁜 프레임에는 쉰다
 const BAKE_PLAY_MS = 2.5;
 const BAKE_STILL_MS = 8;          // 멈춰 있는 동안
@@ -66,8 +70,9 @@ const STATE_PLAYING = 'playing';
 const STATE_PAUSED = 'paused';
 const STATE_LEVEL_UP = 'level-up';
 const STATE_EVOLVE = 'evolve';
+const STATE_SHOP = 'shop';
 const STATE_TREE = 'tree';
-const CHOOSING_STATES = [STATE_LEVEL_UP, STATE_EVOLVE, STATE_TREE];
+const CHOOSING_STATES = [STATE_LEVEL_UP, STATE_EVOLVE, STATE_SHOP, STATE_TREE];
 const STATE_OVER = 'over';
 
 export class Game {
@@ -108,6 +113,8 @@ export class Game {
     this.hurtGlow = 0;
     this.overAt = 0;
     this.usesKeys = false;        // 마지막으로 쓴 조작이 키보드인지
+    this.usesTouch = false;       // 마지막으로 쓴 조작이 손가락인지
+    this.isUltimateExplained = false; // 필살기를 쓰는 법을 알렸는지. 게임을 닫았다 열면 다시 알린다
     this.layoutW = 0;             // 다시 열었을 때 크기를 새로 맞추게 한다
     this.layoutH = 0;
 
@@ -117,6 +124,7 @@ export class Game {
     this.controls = new Controls(this.root);
     this.renderer = new Renderer(this.canvas, new SpriteSheet());
     this.hudView = new HudView(this.root);
+    this.ultimateView = new UltimateView(this.root, { onUse: (slot) => this.useUltimate(slot) });
     this.trialView = new TrialView(this.root);
     this.batWarningView = new BatWarningView(this.root);
     this.bossView = new BossView(this.root);
@@ -126,12 +134,19 @@ export class Game {
       onReroll: () => this.rerollCards()
     });
     this.evolutionView = new EvolutionView(this.root, { onPick: (index) => this.pickEvolution(index) });
+    this.shopView = new ShopView(this.root, {
+      onPick: (index) => this.pickUltimate(index),
+      onClose: () => this.closeShop()
+    });
     this.treeView = new TreeView(this.root, {
       onPick: (branch) => this.pickBranch(branch),
       onClose: () => this.closeTree()
     });
     this.choiceViews = {
-      [STATE_LEVEL_UP]: this.levelUpView, [STATE_EVOLVE]: this.evolutionView, [STATE_TREE]: this.treeView
+      [STATE_LEVEL_UP]: this.levelUpView,
+      [STATE_EVOLVE]: this.evolutionView,
+      [STATE_SHOP]: this.shopView,
+      [STATE_TREE]: this.treeView
     };
     this.popView = new PopView(this.root);
     this.perfView = new PerfView(this.root, (count) => this.toggleLoad(count));
@@ -161,12 +176,14 @@ export class Game {
     this.renderer.dispose();
     this.renderer = null;
     this.hudView = null;
+    this.ultimateView = null;
     this.trialView = null;
     this.batWarningView = null;
     this.bossView = null;
     this.noticeView = null;
     this.levelUpView = null;
     this.evolutionView = null;
+    this.shopView = null;
     this.treeView = null;
     this.choiceViews = null;
     this.popView = null;
@@ -195,7 +212,8 @@ export class Game {
         ${perfHtml(LOAD_LEVELS)}
 
         <div class="ds-hint" id="ds-hint">화면을 누르고 끌거나 <b>방향키 · WASD</b>로 이동<br>
-          공격은 저절로 나가고, <b>별 조각</b>을 모으거나 <b>웨이브</b>를 버티면 강해져요</div>
+          공격은 저절로 나가고, <b>별 조각</b>을 모으거나 <b>웨이브</b>를 버티면 강해져요<br>
+          밤을 넘기면 오는 <b>별 상인</b>에게 <b>필살기</b>를 살 수 있어요</div>
         <div class="ds-stick" id="ds-stick" hidden><span class="ds-stick-knob" id="ds-stick-knob"></span></div>
 
         <button type="button" class="ds-overlay ds-pause" id="ds-pause" hidden>
@@ -316,11 +334,14 @@ export class Game {
     const { world, renderer, layoutW: w, layoutH: h } = this;
     const safeTop = SAFE_TOP + (world.bosses.count ? BAR_SPACE : 0);
     this.root.classList.toggle('ds-has-boss', world.bosses.count > 0);
-    this.trialView.update(world, renderer, w, h, dt, safeTop);
-    this.batWarningView.update(world, renderer, w, h, safeTop);
-    this.bossView.update(world, renderer, w, h);
+    this.ultimateView.update(world.ultimates);
+    const corner = this.ultimateView.box(w, h);
+    this.trialView.update(world, renderer, w, h, dt, safeTop, corner);
+    this.batWarningView.update(world, renderer, w, h, safeTop, corner);
+    this.bossView.update(world, renderer, w, h, corner);
     this.popView.update(dt, renderer);
     const boxes = [...this.trialView.boxes(w), ...this.batWarningView.boxes(), ...this.bossView.boxes(w)];
+    if (corner) boxes.push(corner);
     this.noticeView.update(dt, boxes, w, h, safeTop);
   }
 
@@ -358,6 +379,7 @@ export class Game {
   }
 
   clearNotices() {
+    this.ultimateView.clear();
     this.trialView.clear();
     this.batWarningView.clear();
     this.bossView.clear();
@@ -407,7 +429,7 @@ export class Game {
     this.perfView.reset();
   }
 
-  /* ────────────── 멈추고 고르기: 진화, 레벨업, 용기의 나무 ────────────── */
+  /* ────────────── 멈추고 고르기: 진화, 레벨업, 별 상인, 용기의 나무 ────────────── */
 
   /** 시간을 멈추고 고르는 중인지. 이때는 창을 벗어나도 따로 일시정지하지 않는다 */
   get isChoosing() {
@@ -418,13 +440,14 @@ export class Game {
     Object.values(this.choiceViews).forEach((view) => view.close());
   }
 
-  /** 고를 것이 있으면 시간을 멈추고 화면을 연다. 진화 → 오른 레벨만큼의 카드 → 용기의 나무 차례다 */
+  /** 고를 것이 있으면 시간을 멈추고 화면을 연다. 진화 → 오른 레벨만큼의 카드 → 별 상인 → 용기의 나무 차례다 */
   openChoice() {
     const { world } = this;
     const { growth } = world;
     let state = '';
     if (world.isEvolveReady) state = STATE_EVOLVE;
     else if (world.openCards()) state = STATE_LEVEL_UP;
+    else if (world.isShopReady) state = STATE_SHOP;
     else if (world.isTreeReady) state = STATE_TREE;
     if (!state) return false;
     this.releaseInput();
@@ -436,7 +459,12 @@ export class Game {
     // 고를 수 있는 것의 그림부터 구워 두어, 고르고 나서 바로 쓸 수 있게 한다
     if (state === STATE_EVOLVE) this.renderer.sheet.prefer(growth.evolvable, true);
     else if (state === STATE_LEVEL_UP) this.renderer.sheet.prefer(growth.cards);
-    this.choiceViews[state].open(state === STATE_TREE ? world.tree : growth, this.usesKeys);
+    else if (state === STATE_SHOP) {
+      this.renderer.sheet.prefer(ULTIMATES.map(({ id }) => id));
+      this.eventPlayer.noteShop();
+    }
+    const rules = { [STATE_SHOP]: world.ultimates, [STATE_TREE]: world.tree }[state] ?? growth;
+    this.choiceViews[state].open(rules, this.usesKeys);
     return true;
   }
 
@@ -463,6 +491,22 @@ export class Game {
     this.continueRun();
   }
 
+  /** 산 뒤에도 화면은 열어 둔다. 이어서 사거나 모아 두고 나간다 */
+  pickUltimate(index) {
+    if (this.state !== STATE_SHOP) return;
+    const { id } = ULTIMATES[index];
+    if (!this.world.buyUltimate(id)) return;
+    this.renderer.sheet.ready(id);
+    this.hudView.update(this.world);
+    this.shopView.refresh(this.world.ultimates, index, this.usesKeys);
+  }
+
+  closeShop() {
+    if (this.state !== STATE_SHOP) return;
+    this.world.closeShop();
+    this.continueRun();
+  }
+
   /** 찍은 뒤에도 화면은 열어 둔다. 이어서 찍거나 모아 두고 나간다 */
   pickBranch(branch) {
     if (this.state !== STATE_TREE || !this.world.pickBranch(branch)) return;
@@ -485,6 +529,23 @@ export class Game {
     this.state = STATE_PLAYING;
     this.lastFrame = 0;           // 고르는 동안 흐른 시간은 계산하지 않는다
     this.perfView.reset();
+    this.explainUltimate();
+  }
+
+  /** 필살기를 처음 사고 다시 움직일 때 한 번만, 쓰는 법을 지금 쓰는 조작에 맞춰 알린다 */
+  explainUltimate() {
+    if (this.isUltimateExplained || this.world.ultimates.held.every((id) => id < 0)) return;
+    this.isUltimateExplained = true;
+    const how = this.usesTouch ? '오른쪽 아래 버튼을 누르면 써요' : 'Q나 E 키를 누르면 써요';
+    this.noticeView.push('필살기를 샀어요!', 'good', how);
+  }
+
+  /** 지닌 필살기를 쓴다. 고르는 중, 일시정지, 끝난 판에서는 아무 일도 하지 않는다 */
+  useUltimate(slot) {
+    const { world } = this;
+    if (this.state !== STATE_PLAYING || world.ultimates.held[slot] < 0) return;
+    if (world.useUltimate(slot)) this.ultimateView.update(world.ultimates);
+    else this.popView.show('아직 쓰는 중이에요', ''); // 같은 것이 아직 한창이라 쓰지 않았다
   }
 
   toggleLoad(count) {
@@ -511,11 +572,20 @@ export class Game {
   handleKeyDown(e) {
     if (this.isChoosing) {
       this.usesKeys = true;
+      this.usesTouch = false;
       if (this.choiceViews[this.state].handleKey(e)) e.preventDefault();
       return;
     }
     if (e.code === 'Space' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       this.handleSpace(e);
+      return;
+    }
+    const slot = ultimateSlot(e.code);
+    if (slot !== undefined && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.repeat) return;       // 누르고 있는 동안에는 한 번만 쓴다
+      this.usesKeys = true;
+      this.usesTouch = false;
+      this.useUltimate(slot);
       return;
     }
     if (!isMoveKey(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -524,6 +594,7 @@ export class Game {
     if (this.state !== STATE_PLAYING) return;
     this.controls.pressKey(e.code);
     this.usesKeys = true;
+    this.usesTouch = false;
     this.hintEl.hidden = true;
   }
 
@@ -552,6 +623,7 @@ export class Game {
 
   handlePointerDown(e) {
     this.usesKeys = false;
+    this.usesTouch = e.pointerType !== 'mouse';
     if (this.state !== STATE_PLAYING) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (e.target.closest('button, .ds-perf')) return;

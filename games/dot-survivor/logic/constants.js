@@ -62,6 +62,9 @@ export const EVENT_THORN = 26;        // 가시 덤불이 찌를 때
 export const EVENT_STONE_COME = 27;   // 이 판의 첫 바위 골렘이 화면에 들어올 때
 export const EVENT_SHROOM_COME = 28;  // 이 판의 첫 심술 버섯이 화면에 들어올 때
 export const EVENT_BURST = 29;        // 심술 버섯이 터질 때
+export const EVENT_MERCHANT = 30;     // 별 상인이 용기를 주고 갔을 때
+export const EVENT_ULTIMATE = 31;     // 필살기를 썼을 때. 종류 칸에 필살기의 번호를 담는다
+export const EVENT_SMITE = 32;        // 별의 축복이 부딪힌 적을 다치게 할 때
 
 /** 각도 차이를 -π ~ π로 맞춘다 */
 export function angleGap(from, to) {

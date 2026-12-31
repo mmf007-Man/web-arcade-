@@ -1,8 +1,8 @@
 /**
  * 도트 서바이벌 - 무기, 방어, 별 조각 그리기
  *
- * 무기는 무기마다의 그림 파일(utils/weapons/)이, 방어는 defense-art.js가, 용기의 나무로 얻은 능력은 courage-art.js가
- * 그리고, 여기서는 가진 것만 차례로 부른다.
+ * 무기는 무기마다의 그림 파일(utils/weapons/)이, 방어는 defense-art.js가, 용기의 나무로 얻은 능력은 courage-art.js가,
+ * 필살기는 ultimate-art.js가 그리고, 여기서는 가진 것만 차례로 부른다.
  * 바닥 효과는 drawGround()에서 물체보다 먼저 그린다. 나머지는 queueItems()로 앞뒤 순서에 끼워 넣고
  * drawItem()으로 그린다. 위치를 화면으로 옮기고 찍는 일은 renderer.js의 것을 그대로 쓴다.
  */
@@ -12,6 +12,7 @@ import { SHADOW_SMALL } from './ground-sprites.js';
 import { WEAPON_ARTS } from './weapons/index.js';
 import { DefensePainter } from './defense-art.js';
 import { CouragePainter, MAX_COURAGE_ITEMS } from './courage-art.js';
+import { UltimatePainter } from './ultimate-art.js';
 import { TAU } from '../logic/constants.js';
 import { MAX_STARS } from '../logic/stars.js';
 
@@ -35,6 +36,7 @@ export class GearView {
     this.first = first;
     this.defense = new DefensePainter(renderer);
     this.courage = new CouragePainter(renderer, first + COURAGE_BASE);
+    this.ultimate = new UltimatePainter(renderer);
     this.owners = new Array(MAX_GEAR_ITEMS); // 번호마다 어느 무기의 것인지
     let base = WEAPON_BASE;
     this.weapons = WEAPON_ARTS.map(({ id, maxItems, Painter }) => {
@@ -56,6 +58,7 @@ export class GearView {
   drawGround(world) {
     this.defense.drawGround(world);
     this.courage.drawGround(world);
+    this.ultimate.drawGround(world);
     this._eachWeapon(world, (painter, unit, stats) => painter.drawGround(world, unit, stats));
   }
 

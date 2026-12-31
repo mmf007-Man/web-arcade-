@@ -96,7 +96,8 @@ export class TrialView {
     this.toastBox = { top, width, height };
   }
 
-  update(world, renderer, viewW, viewH, dt, safeTop) {
+  /** corner는 필살기 버튼의 자리(없으면 null) */
+  update(world, renderer, viewW, viewH, dt, safeTop, corner) {
     this.safeTop = safeTop;
     if (this.toastLeft > 0) {
       this.toastLeft -= dt;
@@ -111,7 +112,7 @@ export class TrialView {
         continue;
       }
       this._write(card, trials, i);
-      this._place(card, trials, i, renderer, viewW, viewH);
+      this._place(card, trials, i, renderer, viewW, viewH, corner);
     }
     this._separate();
     for (let i = 0; i < 2; i++) {
@@ -154,7 +155,7 @@ export class TrialView {
     card.height = card.el.offsetHeight;
   }
 
-  _place(card, trials, i, renderer, viewW, viewH) {
+  _place(card, trials, i, renderer, viewW, viewH, corner) {
     const x = renderer.cssX(trials.x[i]);
     const y = renderer.cssY(trials.y[i]);
     card.targetX = x;
@@ -171,7 +172,9 @@ export class TrialView {
       top = isUpper ? y - reach - RING_GAP - card.height : y + reach + RING_GAP;
     }
     card.left = clamp(EDGE, x - halfW, Math.max(EDGE, viewW - card.width - EDGE));
-    card.top = clamp(this.safeTop, top, Math.max(this.safeTop, viewH - card.height - SAFE_BOTTOM));
+    const isOverCorner = corner && card.left + card.width > corner.left;
+    const bottom = isOverCorner ? corner.top - CARD_GAP : viewH - SAFE_BOTTOM;
+    card.top = clamp(this.safeTop, top, Math.max(this.safeTop, bottom - card.height));
     if (card.isOutside !== isOutside) {
       card.isOutside = isOutside;
       card.el.classList.toggle('outside', isOutside);

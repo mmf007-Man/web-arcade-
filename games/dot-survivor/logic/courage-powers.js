@@ -236,6 +236,11 @@ export class CouragePowers {
     }
   }
 
+  /** 가까이 있던 적이 갑자기 밀려나도 스친 것으로 보지 않게 한다. 용의 포효가 부른다 */
+  forgetNear() {
+    this.closeness.fill(TOUCHED);
+  }
+
   _graze() {
     const { world } = this;
     this.grazeLeft = GRAZE_TIME;

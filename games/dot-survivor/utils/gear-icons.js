@@ -1,12 +1,13 @@
 /**
- * 도트 서바이벌 - 카드에 그리는 그림
+ * 도트 서바이벌 - 카드와 버튼에 그리는 그림
  *
- * 무기의 그림은 무기마다의 파일(utils/weapons/)에 있고, 여기에는 방어, 보조, 추가 카드의 그림을 둔다.
+ * 무기의 그림은 무기마다의 파일(utils/weapons/)에 있고, 여기에는 방어, 보조, 추가 카드, 필살기의 그림을 둔다.
  * 글자마다 색이 다르며 뜻은 palette에 있다.
  */
 
 import {
-  HEART, ROCK, SHIELD, FROST, MOON, WINGS, ICE, THORN, HASTE, SANDS, WHET, MAGNET, POWER, HEAL
+  HEART, ROCK, SHIELD, FROST, MOON, WINGS, ICE, THORN, HASTE, SANDS, WHET, MAGNET, POWER, HEAL, DUST,
+  ROAR, SONG, BLESSING
 } from '../logic/ids.js';
 import { artOf } from './weapons/index.js';
 import { iconSvg } from './icons.js';
@@ -249,6 +250,76 @@ const ICONS = {
       '............'
     ],
     palette: { a: '#ff6b7e', b: '#ffd9de', c: '#7ccf6a', d: '#9c6a44' }
+  },
+  [DUST]: { // 별가루 주머니
+    icon: [
+      '..b..b......',
+      '.....b...b..',
+      '...bbbbb....',
+      '.b..bbb..b..',
+      '...ab.ba....',
+      '...cccccc...',
+      '....aaaa....',
+      '...aaaaaa...',
+      '..aaabbaaa..',
+      '..aabbbbaa..',
+      '..aaabbaaa..',
+      '...aaaaaa...'
+    ],
+    palette: { a: '#a878f0', b: '#ffd6ff', c: '#ffcc48' }
+  },
+  [ROAR]: { // 용의 포효
+    icon: [
+      '.b........b.',
+      '.bb......bb.',
+      '..baaaaaab..',
+      '.aaaaaaaaaa.',
+      '.adcaaaacda.',
+      '.addaaaadda.',
+      'aaaaaaaaaaaa',
+      'aeaaaaaaaaea',
+      '.acffffffca.',
+      '.affggggffa.',
+      '..afggggfa..',
+      '...aaaaaa...'
+    ],
+    palette: {
+      a: '#54c878', b: '#ffcc48', c: '#ffffff', d: '#2a1a3e', e: '#2f9a68', f: '#e8602c', g: '#ffd05c'
+    }
+  },
+  [SONG]: { // 바람의 노래
+    icon: [
+      '....aaaaaaa.',
+      '....aaaaaaa.',
+      '....a.....a.',
+      '....a.....a.',
+      '....a.....a.',
+      '..aaa...aaa.',
+      '.aaaa..aaaa.',
+      '..aa....aa..',
+      '............',
+      'bbbbbbbbb...',
+      '.........b..',
+      '..bbbbb.b...'
+    ],
+    palette: { a: '#f4fff8', b: '#6fe8c0' }
+  },
+  [BLESSING]: { // 별의 축복
+    icon: [
+      '...cccccc...',
+      '.cc..aa..cc.',
+      '.c...aa...c.',
+      'c...abba...c',
+      'c.aabbbbaa.c',
+      'c..abbbba..c',
+      'c...abba...c',
+      'c..abaaba..c',
+      '.c.aa..aa.c.',
+      '.cc......cc.',
+      '...cccccc...',
+      '............'
+    ],
+    palette: { a: '#ffcc48', b: '#fff6c8', c: '#ffe89a' }
   }
 };
 

@@ -6,7 +6,7 @@
  * 아직 다 굽지 않은 것이 필요해지면 get()이 그 자리에서 마저 굽는다.
  * 가장 많이 그리는 주인공, 슬라임, 장식, 별 조각은 한 장(core)에 모아 그리는 동안 이미지를 바꿔 끼우는 일을 줄인다.
  * 굽는 방법은 sprite-bake.js, 무기의 그림은 utils/weapons/, 방어의 그림은 defense-art.js,
- * 바위 골렘과 심술 버섯의 그림은 monster-painter.js가 맡는다.
+ * 바위 골렘과 심술 버섯의 그림은 monster-painter.js, 필살기의 그림은 ultimate-art.js가 맡는다.
  */
 
 import {
@@ -30,6 +30,7 @@ import { WEAPON_ARTS, artOf } from './weapons/index.js';
 import { DEFENSE_PAGES } from './defense-art.js';
 import { MONSTER_PAGES } from './monster-painter.js';
 import { COURAGE_PAGES } from './courage-art.js';
+import { ULTIMATE_PAGES } from './ultimate-art.js';
 
 /* ──────────────────────────────────────────
    조절용 수치
@@ -138,6 +139,7 @@ const PAGES = {
   ...pagesOf(WEAPON_ARTS, 'pages'),
   ...Object.assign({}, ...Object.values(DEFENSE_PAGES)),
   ...COURAGE_PAGES,
+  ...Object.assign({}, ...Object.values(ULTIMATE_PAGES)),
   bigStar: (page) => page.turning(1, buildBigStar, STAR_DIRS),
   bat: (page) => page.turning(BAT_FRAMES, buildBat, BAT_DIRS, true),
   bossGround: defineBossGround,
@@ -146,11 +148,11 @@ const PAGES = {
   golem: (page) => page.turning(GOLEM_FRAMES, buildGolem, BOSS_DIRS, true, GOLEM_SIZE),
   ...pagesOf(WEAPON_ARTS, 'evolvedPages')
 };
-/** 공격이나 방어를 그리는 데 필요한 장의 이름. isEvolved면 진화한 것 */
+/** 공격, 방어, 필살기를 그리는 데 필요한 장의 이름. isEvolved면 진화한 것 */
 function pageNames(id, isEvolved) {
   const art = artOf(id);
   if (art) return Object.keys((isEvolved ? art.evolvedPages : art.pages) ?? {});
-  return Object.keys(DEFENSE_PAGES[id] ?? {});
+  return Object.keys(DEFENSE_PAGES[id] ?? ULTIMATE_PAGES[id] ?? {});
 }
 
 const FIRST_PAGES = ['core', ...Object.keys(artOf(DAGGER).pages)];
@@ -185,7 +187,7 @@ export class SpriteSheet {
     return true;
   }
 
-  /** 번호가 ids인 공격과 방어의 그림을 가장 먼저 굽게 한다. 이미 구운 것은 넘어간다 */
+  /** 번호가 ids인 것의 그림을 가장 먼저 굽게 한다. 이미 구운 것은 넘어간다 */
   prefer(ids, isEvolved = false) {
     const first = ids.flatMap((id) => pageNames(id, isEvolved)).filter((name) => this.jobs.has(name));
     if (!first.length) return;

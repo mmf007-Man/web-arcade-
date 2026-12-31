@@ -83,7 +83,7 @@ export class Bats {
       while (this.count < this.loadCount) this._addStray();
       return;
     }
-    if (world.time < FIRST_TIME) return;
+    if (world.time < FIRST_TIME || world.ultimates.isScaring) return;
     const ramp = Math.min(1, (world.time - FIRST_TIME) / RAMP_TIME);
     this.timer -= dt;
     if (this.timer <= 0) {
@@ -98,6 +98,11 @@ export class Bats {
         this._launch(this.warnAngle[i], Math.round(lerp(FLOCK_SIZES[0], FLOCK_SIZES[1], ramp)));
       }
     }
+  }
+
+  /** 용의 포효에 놀라, 예고하던 무리가 오지 않는다 */
+  scare() {
+    this.warnLeft.fill(-WARN_LINGER);
   }
 
   _warn() {

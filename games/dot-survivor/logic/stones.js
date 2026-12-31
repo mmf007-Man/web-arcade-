@@ -77,7 +77,7 @@ export class Stones {
     const { world } = this;
     const dx = world.x - world.ex[i];
     const dy = world.y - world.ey[i];
-    const want = Math.atan2(dy, dx);
+    const want = world.headingOf(i);
     world.eAngle[i] += angleGap(world.eAngle[i], want) * (1 - Math.exp(-TURN * dt));
     const hop = (world.eHop[i] + STRIDE_RATE * dt) % 1;
     world.eHop[i] = hop;

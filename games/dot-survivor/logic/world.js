@@ -10,6 +10,7 @@
  * 여기에는 진행의 차례, 주인공의 움직임, 적의 배열, 맞고 때리는 일을 두고 나머지는 나눠 맡긴다.
  *   공격 weapons/ · 체력 defense.js · 얼음 꽃과 가시 wards.js · 레벨과 카드 growth.js · 진화 evolutions.js
  *   시련 trials.js · 용기의 나무 courage-tree.js와 courage-powers.js · 별 조각 stars.js · 보물 상자 chests.js
+ *   별가루와 필살기 ultimates.js · 별 상인 merchant.js
  *   웨이브 waves.js · 슬라임 무리 crowd.js · 바위 골렘 stones.js · 심술 버섯 shrooms.js · 박쥐 bats.js · 보스 bosses.js
  *   공간 격자 grid.js · 나무와 바위 decor.js
  */
@@ -30,6 +31,8 @@ import { Defense } from './defense.js';
 import { Wards } from './wards.js';
 import { CourageTree, STEP_COUNT } from './courage-tree.js';
 import { CouragePowers } from './courage-powers.js';
+import { Ultimates } from './ultimates.js';
+import { Merchant } from './merchant.js';
 import { Stars } from './stars.js';
 import { Grid, LEAVE_MARGIN } from './grid.js';
 import { Crowd } from './crowd.js';
@@ -130,6 +133,8 @@ export class World {
     this.tree = new CourageTree(this);
     this.powers = new CouragePowers(this);
     this.wards = new Wards(this);
+    this.ultimates = new Ultimates(this);
+    this.merchant = new Merchant(this);
     this.weapons = new Weapons(this);
     this.stars = new Stars();
     this.crowd = new Crowd(this);
@@ -182,6 +187,8 @@ export class World {
     this.powers.reset();
     this.defense.reset();
     this.wards.reset();
+    this.ultimates.reset();
+    this.merchant.reset();
     this.weapons.reset();
     this.stars.reset();
     this.crowd.reset();
@@ -194,6 +201,7 @@ export class World {
     if (this.loadTarget) this.crowd.fill();
   }
 
+  /** 부하 시험에서는 맞지 않는다. 별의 축복은 ultimates.isBlessed로 따로 본다 */
   get isInvincible() {
     return this.loadTarget > 0;
   }
@@ -236,6 +244,7 @@ export class World {
     if (this.isOver) return;
     this.time += TICK;
     if (this.waves.step(TICK, this.time)) this.beginWave();
+    this.merchant.step(TICK);     // 상인이 준 용기를 바로 나무에서 쓸 수 있게 먼저 부른다
     this.tree.step(TICK);
     this.moveHero();
     this.powers.stepHero(TICK);
@@ -244,6 +253,7 @@ export class World {
     this.bats.step(TICK);
     this.crowd.step(TICK);
     this.moveEnemies();
+    this.ultimates.step(TICK);
     this.grid.build();
     this.grid.separate();
     this.bosses.pushCrowd();
@@ -269,7 +279,9 @@ export class World {
     if (this.growth.gainBigStar()) this.waves.starLeft = STAR_FALL_TIME;
     this.emit(EVENT_WAVE, this.x, this.y);
     if (this.waves.isNightEnd) this.bosses.come();
-    if (this.waves.wave % WAVES_PER_NIGHT === 1) this.tree.plan(); // 밤 하나를 넘겼다
+    if (this.waves.wave % WAVES_PER_NIGHT !== 1) return;
+    this.merchant.plan();         // 밤 하나를 넘겼다
+    this.tree.plan();
   }
 
   /* ────────────── 레벨업 ────────────── */
@@ -288,12 +300,33 @@ export class World {
 
   /** 화면이 시간을 멈추고 무언가를 고르게 해야 하는지 */
   get isChoiceReady() {
-    return this.isEvolveReady || this.isCardReady || this.isTreeReady;
+    return this.isEvolveReady || this.isCardReady || this.isShopReady || this.isTreeReady;
   }
 
-  /** 밤을 넘겨 용기의 나무를 열어야 하는지. 진화와 카드를 모두 고른 뒤다 */
+  /** 별 상인이 와서 상점을 열어야 하는지. 진화와 카드를 모두 고른 뒤다 */
+  get isShopReady() {
+    return !this.isOver && !this.isEvolveReady && this.merchant.isReady;
+  }
+
+  /** 상점에서 필살기 하나를 산다. 화면은 closeShop()을 부를 때까지 열려 있다 */
+  buyUltimate(id) {
+    return this.isShopReady && this.merchant.sell(id);
+  }
+
+  closeShop() {
+    if (!this.isShopReady) return;
+    this.merchant.leave();
+    this.protectHero();
+  }
+
+  /** slot번 칸의 필살기를 쓴다. 무언가를 고르는 중이거나 끝난 판이면 false */
+  useUltimate(slot) {
+    return !this.isOver && !this.isChoiceReady && this.ultimates.use(slot);
+  }
+
+  /** 밤을 넘겨 용기의 나무를 열어야 하는지. 상점까지 닫은 뒤다 */
   get isTreeReady() {
-    return !this.isOver && !this.isEvolveReady && this.tree.isReady;
+    return !this.isOver && !this.isEvolveReady && !this.isShopReady && this.tree.isReady;
   }
 
   /** 용기의 나무에서 한 가지의 다음 단계를 찍는다. 화면은 closeTree()를 부를 때까지 열려 있다 */
@@ -328,6 +361,7 @@ export class World {
     if (id < 0) return false;
     this.defense.gain(id);
     this.wards.gain(id);
+    this.ultimates.gain(id);
     if (!this.growth.pending) this.waves.isDealt = true;
     this.protectHero();
     return true;
@@ -389,8 +423,9 @@ export class World {
   }
 
   touchHero() {
-    const { powers, wards } = this;
+    const { powers, wards, ultimates } = this;
     const { isWatching } = powers;
+    const { isBlessed } = ultimates;
     let damage = 0;               // 한꺼번에 닿으면 가장 아픈 하나만 받는다
     for (let i = 0; i < this.enemyCount; i++) {
       const reach = HERO_RADIUS + this.eRadius[i];
@@ -403,6 +438,7 @@ export class World {
       const nx = d ? dx / d : 1;
       const ny = d ? dy / d : 0;
       wards.prick(i, nx, ny);     // 가시에 찔려 쓰러진 적은 아프게 하지 못한다
+      if (isBlessed) ultimates.smite(i, nx, ny);
       if (this.eHp[i] > 0 && !wards.isStill(i)) {
         damage = Math.max(damage, this.contactDamage(this.eKind[i]) * this.weapons.guard(nx, ny));
       }
@@ -420,7 +456,8 @@ export class World {
 
   /** 주인공이 맞는다. isHeavy면 무적 시간이라도 앞서 맞은 것보다 아픈 만큼은 받는다 */
   hitHero(damage, isHeavy = false) {
-    if (this.isInvincible || (this.hurt > 0 && !(isHeavy && damage > this.hurtDamage))) return;
+    if (this.isInvincible || this.ultimates.isBlessed) return;
+    if (this.hurt > 0 && !(isHeavy && damage > this.hurtDamage)) return;
     const { defense } = this;
     if (defense.dodge && this.random() < defense.dodge) {
       this.hurt = Math.max(this.hurt, DODGE_TIME);
@@ -477,7 +514,7 @@ export class World {
   }
 
   /** 화면을 둘러싼 네모 위에서, 주인공으로부터 angle 방향인 자리에 둔다 */
-  placeOnEdge(i, angle, margin = SPAWN_MARGIN) {
+  placeOnEdge(i, angle, margin = this.ultimates.isScaring ? this.ultimates.restMargin : SPAWN_MARGIN) {
     const w = this.halfW + margin;
     const h = this.halfH + margin;
     const c = Math.cos(angle);
@@ -522,7 +559,7 @@ export class World {
       this.epx[i] = this.ex[i];
       this.epy[i] = this.ey[i];
 
-      const slow = this.slowOf(i);
+      const slow = isCrowd(kind) && this.ultimates.isResting(i) ? 1 : this.slowOf(i);
       if (this.wards.isStill(i)) {
         this.ex[i] += this.evx[i] * TICK; // 얼어 있어도 맞으면 밀려난다
         this.ey[i] += this.evy[i] * TICK;
@@ -538,7 +575,7 @@ export class World {
       } else if (kind === SHROOM) {
         this.shrooms.walk(i, TICK, slow);
       } else {
-        this.crowd.hop(i, Math.atan2(dy, dx), slow, TICK);
+        this.crowd.hop(i, this.headingOf(i), slow, TICK);
       }
       this.evx[i] *= decay;
       this.evy[i] *= decay;
@@ -546,9 +583,15 @@ export class World {
     }
   }
 
+  /** i번 적이 걸어갈 방향. 포효에 겁먹은 동안에는 주인공에게서 달아난다 */
+  headingOf(i) {
+    const toHero = Math.atan2(this.y - this.ey[i], this.x - this.ex[i]);
+    return this.ultimates.isScaring ? toHero + Math.PI : toHero;
+  }
+
   /** 모든 무기에 곱하는 공격 속도 */
   get attackSpeed() {
-    return this.growth.attackSpeed + this.powers.attackSpeed;
+    return (this.growth.attackSpeed + this.powers.attackSpeed) * this.ultimates.attackSpeed;
   }
 
   /** i번 적이 느려지는 비율. 여럿이 겹치면 가장 큰 것만 듣는다 */
@@ -650,6 +693,7 @@ export class World {
       const kind = this.eKind[i];
       this.kills++;
       this.powers.countKill();
+      this.ultimates.countKill(kind);
       this.emit(EVENT_KILL, x, y, kind);
       if (kind === SHROOM) this.shrooms.swell(x, y, this.eAngle[i]);
       else this.stars.drop(x, y, kind === STONE ? STONE_EXP : ENEMY_EXP, this.x, this.y);

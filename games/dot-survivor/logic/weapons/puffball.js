@@ -16,7 +16,7 @@ import { Pool } from '../pool.js';
    ────────────────────────────────────────── */
 export const PUFF_RADII = [6, 9, 11];         // 버섯공의 반지름. 1레벨, 5레벨, 진화
 export const SPORE_RADIUS = 5;    // 갈라져 나온 작은 버섯
-export const MAX_PUFFS = 32;
+export const MAX_PUFFS = 48;
 export const MAX_SPORES = 72;
 const DAMAGE = 24;
 const INTERVAL = 1.5;

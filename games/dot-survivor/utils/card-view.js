@@ -1,7 +1,8 @@
 /**
  * 도트 서바이벌 - 시간을 멈추고 카드를 고르게 하는 화면의 틀
  *
- * 레벨업(level-up-view.js), 무기 진화(evolution-view.js), 용기의 나무(tree-view.js)가 함께 쓴다. 입력 보호, 터치, 키보드 규칙이 같다.
+ * 레벨업(level-up-view.js), 무기 진화(evolution-view.js), 별 상인(shop-view.js), 용기의 나무(tree-view.js)가 함께 쓴다.
+ * 입력 보호, 터치, 키보드 규칙이 같다.
  * 물려받는 쪽은 카드 버튼에 data-index를 붙여 cardsEl에 그리고, 고른 번호를 onPick(번호)으로 받는다.
  *
  * 잘못 고르지 않게 하는 장치

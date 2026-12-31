@@ -211,13 +211,19 @@
   color: inherit;
 }
 
-/* 아주 좁은 화면에서도 다섯 자리 처치 수가 성능 버튼 밑으로 들어가지 않게 한다 */
+/* 좁은 화면에서도 처치 수와 별가루가 다섯 자리일 때까지 한 줄에 들어가게, 성능 버튼을 줄이고 그 밑까지 쓴다 */
 .ds-narrow .ds-stats {
   gap: 3px;
+  margin-right: -58px; /* .ds-hud가 비워 둔 성능 버튼 자리(66px)에서 화면 가장자리의 여백을 뺀 만큼 */
 }
 
 .ds-narrow .ds-stat {
-  padding: 2px 4px;
+  padding: 2px 3px;
+}
+
+.ds-narrow .ds-perf-btn {
+  top: 12px;
+  height: 31px;
 }
 
 .ds-narrow .ds-wave {
@@ -234,6 +240,16 @@
 .ds-courage .ds-pixel {
   margin-right: 3px;
   color: #ffd05c;
+}
+
+/* 별가루. 금빛 별 조각과 헷갈리지 않게 어디서나 연보라로 둔다 */
+.ds-dust-icon {
+  margin-right: 3px;
+  color: #f0b8ff;
+}
+
+.ds-dust b {
+  color: #f0b8ff;
 }
 
 /* ──────────────────────────────────────────
@@ -367,6 +383,103 @@
   margin: -19px 0 0 -19px;
   background: rgba(255, 246, 224, 0.75);
   border-radius: 50%;
+}
+
+/* 필살기 버튼과 남은 시간. 버튼 사이의 빈틈은 조이스틱이 받는다 */
+.ds-ults {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 56px 56px; /* 하나만 지녀도 자리는 그대로다 */
+  gap: 8px 10px;
+  pointer-events: none;
+}
+
+.ds-ult-times {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.ds-ult-time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  background: rgba(30, 20, 52, 0.82);
+  border-radius: 5px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.ds-ult-time b {
+  color: #ffd05c;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 별의 축복이 곧 끝난다 */
+.ds-ult-time.last {
+  animation: ds-ult-last 0.25s steps(2, jump-none) infinite alternate;
+}
+
+@keyframes ds-ult-last {
+  to {
+    background: #ffd05c;
+  }
+}
+
+.ds-ult-time.last b {
+  color: #fff6e0;
+  text-shadow: 0 1px 0 #1e1434, 1px 0 0 #1e1434, -1px 0 0 #1e1434, 0 -1px 0 #1e1434;
+}
+
+.ds-root .ds-ult {
+  position: relative;
+  grid-row: 2;
+  width: 56px;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 0;
+  background: rgba(47, 31, 73, 0.92);
+  border: 2px solid #ffd05c;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #1e1434;
+  font-size: 36px;
+  line-height: 0;
+  pointer-events: auto;
+  touch-action: none; /* 두 손가락으로 눌러도 화면이 확대되지 않게 한다 */
+}
+
+.ds-ult .ds-pixel {
+  pointer-events: none;
+}
+
+/* 키 안내는 키보드가 있을 만한 기기에서만 보인다 */
+.ds-ult-key {
+  display: none;
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  min-width: 20px;
+  box-sizing: border-box;
+  background: #ffd05c;
+  border: 2px solid #1e1434;
+  border-radius: 5px;
+  color: #1e1434;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 17px;
+  text-align: center;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ds-ult-key {
+    display: block;
+  }
 }
 
 /* ──────────────────────────────────────────
@@ -1416,6 +1529,139 @@
   outline: 3px solid #fff6e0;
 }
 
+/* ──────────────────────────────────────────
+   9. 별 상인의 상점
+   ────────────────────────────────────────── */
+.ds-shop {
+  background: radial-gradient(circle at top, rgba(74, 58, 150, 0.95), rgba(20, 14, 40, 0.94) 70%);
+}
+
+.ds-shop .ds-level-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "merchant title dust"
+    "merchant hint hint"
+    "merchant gift gift";
+  align-items: center;
+  gap: 1px 10px;
+  width: 100%;
+  max-width: 400px;
+  text-align: left;
+}
+
+.ds-shop-merchant {
+  grid-area: merchant;
+  font-size: 72px;
+  line-height: 0;
+}
+
+.ds-shop .ds-title {
+  grid-area: title;
+  white-space: nowrap;
+}
+
+.ds-shop .ds-sub {
+  grid-area: hint;
+}
+
+.ds-shop-gift {
+  grid-area: gift;
+  color: #ffd05c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ds-shop-gift .ds-pixel {
+  margin-right: 4px;
+  font-size: 15px;
+}
+
+.ds-shop-dust {
+  grid-area: dust;
+  padding: 3px 8px;
+  background: #1e1434;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ds-shop-dust b,
+.ds-ware-price {
+  color: #f0b8ff;
+  font-size: 17px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ds-ware .ds-pick-head {
+  justify-content: space-between;
+}
+
+.ds-ware-badge {
+  align-self: flex-start;
+  width: fit-content;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 18px;
+}
+
+/* 살 수 있는 것: 밝은 테두리와 채운 이름표 */
+.ds-root .ds-ware.open {
+  box-shadow: 0 0 12px 1px rgba(255, 208, 92, 0.5);
+}
+
+.ds-ware.open .ds-ware-badge {
+  padding: 0 6px;
+  background: #ffd05c;
+  border-radius: 3px;
+  color: #1e1434;
+}
+
+/* 별가루가 모자란 것: 연보라 점선 */
+.ds-root .ds-ware.poor {
+  --ds-pick-color: #b98ad0;
+
+  background: #241a3c;
+  border-style: dashed;
+  color: #d3cbe8;
+}
+
+.ds-ware.poor .ds-ware-badge {
+  color: #f0b8ff;
+}
+
+/* 두 칸이 차서 못 사는 것: 어두운 점선 */
+.ds-root .ds-ware.full {
+  --ds-pick-color: #5d5480;
+
+  background: #1b1735;
+  border-style: dashed;
+  color: #b9b0d2;
+}
+
+.ds-ware.full .ds-pick-icon,
+.ds-ware.full .ds-ware-price {
+  opacity: 0.6;
+}
+
+.ds-shop-held {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ds-root .ds-shop-close:focus {
+  outline: 3px solid #fff6e0;
+}
+
+/* ──────────────────────────────────────────
+   10. 주인공 머리 위의 말
+   ────────────────────────────────────────── */
+
 /* 주인공 머리 위에 잠깐 뜨는 말. 높이는 utils/pop-view.js가 정한다 */
 .ds-pop {
   position: absolute;
@@ -1446,6 +1692,14 @@
   color: #ff9cac;
 }
 
+.ds-pop.roar {
+  color: #ffb35c;
+}
+
+.ds-pop.blessing {
+  color: #ffe88a;
+}
+
 @keyframes ds-pop-up {
   from {
     opacity: 0;
@@ -1469,7 +1723,7 @@
 }
 
 /* ──────────────────────────────────────────
-   9. 가로로 긴 화면과 낮은 화면
+   11. 가로로 긴 화면과 낮은 화면
    ────────────────────────────────────────── */
 
 /* 가로로 긴 화면에서는 카드를 나란히 놓는다 */
@@ -1671,11 +1925,59 @@
   font-size: 13px;
 }
 
+/* 별 상인: 좁으면 다섯 자리 별가루가 이름 옆에 들어가게 그림을 줄인다 */
+.ds-narrow .ds-shop-merchant {
+  font-size: 56px;
+}
+
+/* 가로로 길면 상인의 말을 한 줄에, 세로로 길고 낮으면 그림만 줄인다 */
+.ds-wide .ds-shop .ds-level-head {
+  max-width: 760px;
+}
+
+.ds-low .ds-shop .ds-level-head {
+  display: grid;
+  gap: 0 8px;
+}
+
+.ds-low .ds-shop-merchant {
+  font-size: 56px;
+}
+
+.ds-low.ds-wide .ds-shop .ds-level-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+}
+
+.ds-low.ds-wide .ds-shop-merchant {
+  font-size: 40px;
+}
+
+.ds-low.ds-wide .ds-shop-gift {
+  order: 1;
+}
+
+.ds-low.ds-wide .ds-shop-dust {
+  order: 2;
+  margin-left: auto;
+}
+
+.ds-low .ds-ware-price {
+  font-size: 15px;
+}
+
+.ds-low.ds-wide .ds-ware-badge {
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ds-level-cards,
   .ds-tree-steps,
   .ds-pop,
   .ds-mark-bat,
+  .ds-ult-time.last,
   .ds-evo-to,
   .ds-root .ds-evo {
     animation: none;

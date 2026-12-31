@@ -2,7 +2,7 @@
  * 도트 서바이벌 - 보조와 추가 카드의 이름, 레벨별 수치, 카드 문구
  */
 
-import { HASTE, SANDS, WHET, MAGNET, POWER, HEAL } from './ids.js';
+import { HASTE, SANDS, WHET, MAGNET, POWER, HEAL, DUST } from './ids.js';
 import { levelTable, percent, stepText } from './levels.js';
 
 /* ──────────────────────────────────────────
@@ -16,6 +16,7 @@ const MAGNET_PULL = [0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.35, 1.5]; // 별 조각을 �
 // 모두 최대로 키운 뒤에 나오는 카드
 export const EXTRA_POWER = 0.05;
 export const EXTRA_HEAL = 40;
+export const EXTRA_DUST = 300;
 
 export const SUPPORTS = [
   {
@@ -54,5 +55,6 @@ export const SUPPORTS = [
 
 export const EXTRAS = [
   { id: POWER, name: '별의 힘', branch: '추가 강화', text: `모든 공격력 +${percent(EXTRA_POWER)}` },
-  { id: HEAL, name: '숲의 열매', branch: '회복', text: `체력 ${EXTRA_HEAL} 회복` }
+  { id: HEAL, name: '숲의 열매', branch: '회복', text: `체력 ${EXTRA_HEAL} 회복` },
+  { id: DUST, name: '별가루 주머니', branch: '별가루', text: `별가루 +${EXTRA_DUST}` }
 ];

@@ -14,7 +14,7 @@ import { Pool } from '../pool.js';
    조절용 수치 (거리는 도트, 시간은 초). 크기 표의 마지막 칸은 진화한 것
    ────────────────────────────────────────── */
 export const DAGGER_RADII = [4, 6];           // 바람 단검, 수정 폭풍의 수정
-export const MAX_DAGGERS = 96;
+export const MAX_DAGGERS = 128;
 const DAMAGE = 16;
 const INTERVAL = 0.34;
 const PIERCES = [2, 4, 6];        // 하나가 맞힐 수 있는 적 수. 1레벨, 5레벨, 8레벨

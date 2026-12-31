@@ -1,12 +1,12 @@
 /**
  * 도트 서바이벌 - 화면 위쪽의 상태 표시
  *
- * 맨 위에 별 조각 막대, 그 아래에 웨이브와 체력, 레벨·처치·시간·용기를 둔다.
+ * 맨 위에 별 조각 막대, 그 아래에 웨이브와 체력, 레벨·처치·시간·용기·별가루를 둔다.
  * 웨이브 아래의 막대는 이번 웨이브가 남은 만큼 줄어든다. 값이 바뀔 때만 DOM을 고친다.
  */
 
 import { WAVE_TIME } from '../logic/waves.js';
-import { COURAGE_ICON, iconSvg } from './icons.js';
+import { COURAGE_ICON, DUST_ICON, iconSvg } from './icons.js';
 
 /* ──────────────────────────────────────────
    조절용 수치
@@ -36,6 +36,8 @@ export const HUD_HTML = `
       <span class="ds-stat">처치 <b id="ds-kills">0</b></span>
       <span class="ds-stat" aria-label="버틴 시간"><b id="ds-time">0:00</b></span>
       <span class="ds-stat ds-courage" aria-label="용기">${iconSvg(COURAGE_ICON, 'ds-pixel')}<b id="ds-courage">0</b></span>
+      <span class="ds-stat ds-dust" aria-label="별가루">
+        ${iconSvg(DUST_ICON, 'ds-pixel ds-dust-icon')}<b id="ds-dust">0</b></span>
     </div>
   </div>
 `;
@@ -55,6 +57,7 @@ export class HudView {
     this.killsEl = $('kills');
     this.timeEl = $('time');
     this.courageEl = $('courage');
+    this.dustEl = $('dust');
     this.shown = {};              // 화면에 써 둔 값
   }
 
@@ -76,6 +79,7 @@ export class HudView {
     this._setText(this.killsEl, 'kills', world.kills);
     this._setText(this.timeEl, 'time', formatTime(world.time));
     this._setText(this.courageEl, 'courage', world.tree.courage); // 아직 쓰지 않은 것
+    this._setText(this.dustEl, 'dust', world.ultimates.dust);
   }
 
   _updateWave({ isEnabled, wave, elapsed }) {

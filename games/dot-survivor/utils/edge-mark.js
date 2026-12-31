@@ -42,8 +42,8 @@ export class EdgeMark {
     this.el.hidden = true;
   }
 
-  /** angle은 바닥 위의 방향, safeTop은 위쪽 표시가 끝나는 높이 */
-  show(renderer, angle, viewW, viewH, safeTop) {
+  /** angle은 바닥 위의 방향, safeTop은 위쪽 표시가 끝나는 높이, corner는 비켜야 할 오른쪽 아래 자리(없으면 null) */
+  show(renderer, angle, viewW, viewH, safeTop, corner) {
     if (!this.isShown) {
       this.isShown = true;
       this.el.hidden = false;
@@ -56,7 +56,8 @@ export class EdgeMark {
     const roomY = dy > 0 ? viewH - EDGE - y : y - safeTop - RADIUS;
     const reach = Math.max(0, Math.min(roomX / Math.max(1e-6, Math.abs(dx)), roomY / Math.max(1e-6, Math.abs(dy))));
     const left = renderer.snapCss(x + dx * reach);
-    const top = renderer.snapCss(y + dy * reach);
+    let top = renderer.snapCss(y + dy * reach);
+    if (corner && left + RADIUS > corner.left && top + RADIUS > corner.top) top = corner.top - SIZE / 2;
     this.box.left = left - SIZE / 2;
     this.box.top = top - SIZE / 2;
     this.el.style.transform = `translate(${left}px, ${top}px)`;

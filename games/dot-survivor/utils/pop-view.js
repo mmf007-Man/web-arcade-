@@ -27,7 +27,7 @@ export class PopView {
     this.el.hidden = true;
   }
 
-  /** tone은 'dodge', 'wind', 'hunter', 'valor' */
+  /** tone은 'dodge', 'wind', 'hunter', 'valor', 'roar', 'blessing' */
   show(text, tone) {
     this.queued = { text, tone };
   }

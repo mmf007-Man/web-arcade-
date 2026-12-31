@@ -240,9 +240,11 @@ export class Renderer {
         else if (id >= SWELL_BASE) this.monsterPainter.drawSwell(world, id - SWELL_BASE, y);
         else if (id >= ENEMY_BASE) this.drawWalker(world, id - ENEMY_BASE, y, alpha);
         else {
+          this.gearView.ultimate.drawBehind(world);
           this.gearView.defense.drawBehind(world);
           this.drawHero(world, alpha, clock);
           this.gearView.defense.drawFront(world);
+          this.gearView.ultimate.drawFront(world);
         }
       }
     }
@@ -327,8 +329,10 @@ export class Renderer {
       ? Math.floor(world.walked / STEP_LENGTH) % HERO_WALK_FRAMES
       : HERO_WALK_FRAMES + (Math.floor(clock / IDLE_TIME) % HERO_IDLE_FRAMES);
     const isGhost = world.isDodged && world.hurt > 0; // 피한 뒤에는 번쩍이지 않고 비쳐 보인다
-    const isWhite = !isGhost && world.hurt > HURT_WHITE_TIME;
-    const isBlink = !isGhost && !isWhite && world.hurt > 0 && !world.isOver;
+    // 별의 축복이 깜빡이는 것과 헷갈리지 않게, 축복 동안에는 몸을 번쩍이지 않는다
+    const isHurt = !isGhost && world.hurt > 0 && world.ultimates.blessingLeft <= 0;
+    const isWhite = isHurt && world.hurt > HURT_WHITE_TIME;
+    const isBlink = isHurt && !isWhite && !world.isOver;
     if (isBlink && Math.floor(world.hurt / BLINK_TIME) % 2) return;
     const row = (isWhite ? HERO_FRAMES : 0) + frame;
     this.ctx.globalAlpha = isGhost ? GHOST_ALPHA : 1;
