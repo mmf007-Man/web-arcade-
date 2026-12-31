@@ -9,7 +9,7 @@
  */
 
 import {
-  SLIME, KING, TAU, EVENT_SLAM, PHASE_WALK, PHASE_AIM, PHASE_AIR, PHASE_LAND
+  KING, TAU, EVENT_SLAM, PHASE_WALK, PHASE_AIM, PHASE_AIR, PHASE_LAND, isCrowd
 } from './constants.js';
 import { ZONE_CIRCLE } from './zones.js';
 
@@ -32,7 +32,7 @@ const CHAIN_AIM_TIME = 0.85;      // 이어서 뛸 때
 const AIR_TIMES = [0.6, 0.85];    // 바로 옆, LEAP_RANGE만큼 멀리 뛸 때
 const LEAP_RANGE = 240;
 export const LAND_TIME = 0.4;
-const SLAM_PUSH = 240;            // 둘레의 슬라임이 튕겨 나가는 세기
+const SLAM_PUSH = 240;            // 둘레의 무리가 튕겨 나가는 세기
 // 밤마다의 행동: 이어서 뛰는 횟수, 다시 뛸 때까지 걷는 시간. 칸은 밤의 순서이고, 넘으면 마지막 칸을 쓴다
 const TEMPERS = [{ leaps: 1, rest: 3.2 }, { leaps: 2, rest: 3 }, { leaps: 3, rest: 2.8 }, { leaps: 3, rest: 2.2 }];
 
@@ -122,13 +122,12 @@ export class King {
     world.emit(EVENT_SLAM, x, y, KING);
     this.bosses.strikeZone(slot, SLAM_DAMAGE);
     for (let j = 0; j < world.enemyCount; j++) {
-      if (world.eKind[j] !== SLIME) continue;
+      if (!isCrowd(world.eKind[j])) continue;
       const dx = world.ex[j] - x;
       const dy = world.ey[j] - y;
       const d = Math.hypot(dx, dy);
       if (d > SLAM_RADIUS || d < 0.01) continue;
-      world.evx[j] = (dx / d) * SLAM_PUSH;
-      world.evy[j] = (dy / d) * SLAM_PUSH;
+      world.shove(j, dx / d, dy / d, SLAM_PUSH);
     }
   }
 

@@ -5,7 +5,8 @@
  * 카드를 고르는 동안 bake()로 조금씩 미리 구워 둔다. 그래서 무기가 늘어도 시작하는 시간은 늘지 않는다.
  * 아직 다 굽지 않은 것이 필요해지면 get()이 그 자리에서 마저 굽는다.
  * 가장 많이 그리는 주인공, 슬라임, 장식, 별 조각은 한 장(core)에 모아 그리는 동안 이미지를 바꿔 끼우는 일을 줄인다.
- * 굽는 방법은 sprite-bake.js, 무기의 그림은 utils/weapons/, 방어의 그림은 defense-art.js가 맡는다.
+ * 굽는 방법은 sprite-bake.js, 무기의 그림은 utils/weapons/, 방어의 그림은 defense-art.js,
+ * 바위 골렘과 심술 버섯의 그림은 monster-painter.js가 맡는다.
  */
 
 import {
@@ -16,7 +17,7 @@ import { BAT_FRAMES, buildBat } from '../logic/bat-model.js';
 import { KING_FRAMES, buildKing, buildChest } from '../logic/boss-model.js';
 import { GOLEM_FRAMES, GOLEM_SIZE, buildGolem } from '../logic/golem-model.js';
 import { STAR_SIZES, buildStar, buildBigStar } from '../logic/star-models.js';
-import { TAU, BAT_RADIUS, BOSS_RADIUS } from '../logic/constants.js';
+import { TAU, BAT_RADIUS, STONE_RADIUS, BOSS_RADIUS } from '../logic/constants.js';
 import { DAGGER } from '../logic/ids.js';
 import { SLAM_RADIUS } from '../logic/king.js';
 import { CHEST_RADIUS } from '../logic/chests.js';
@@ -27,6 +28,7 @@ import { composeFloor } from './floor-sprites.js';
 import { groundBox, drawEllipse, drawSlam, shadowGroup } from './ground-sprites.js';
 import { WEAPON_ARTS, artOf } from './weapons/index.js';
 import { DEFENSE_PAGES } from './defense-art.js';
+import { MONSTER_PAGES } from './monster-painter.js';
 import { COURAGE_PAGES } from './courage-art.js';
 
 /* ──────────────────────────────────────────
@@ -98,7 +100,8 @@ function defineCore(page) {
     grass: decor(4, buildGrass),
     star: page.turning(STAR_SIZES, buildStar, STAR_DIRS),
     shadow: shadowGroup(page, [
-      [7, 4.4], [8, 5], [14, 8.5], [11, 7], [BAT_RADIUS, BAT_RADIUS * TILT], [3, 2], [CHEST_RADIUS, CHEST_RADIUS * TILT]
+      [7, 4.4], [8, 5], [14, 8.5], [11, 7], [BAT_RADIUS, BAT_RADIUS * TILT], [3, 2], [CHEST_RADIUS, CHEST_RADIUS * TILT],
+      [STONE_RADIUS + 1.4, 7]
     ]),
     glow: page.painted({ w: 20, h: 20, ax: 10, ay: 10 }, 1, (atlas, group) => {
       [[9.5, 26], [7.5, 48], [5.5, 80]].forEach(([r, a]) => drawEllipse(atlas, group, 0, r, r, [255, 214, 92], a));
@@ -139,6 +142,7 @@ const PAGES = {
   bat: (page) => page.turning(BAT_FRAMES, buildBat, BAT_DIRS, true),
   bossGround: defineBossGround,
   king: (page) => page.turning(KING_FRAMES, buildKing, BOSS_DIRS, true),
+  ...MONSTER_PAGES,
   golem: (page) => page.turning(GOLEM_FRAMES, buildGolem, BOSS_DIRS, true, GOLEM_SIZE),
   ...pagesOf(WEAPON_ARTS, 'evolvedPages')
 };

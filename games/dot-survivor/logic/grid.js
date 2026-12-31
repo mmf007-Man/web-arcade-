@@ -5,7 +5,7 @@
  * 보스는 칸보다 크므로 담지 않고 bosses.js가 따로 살핀다.
  */
 
-import { MAX_ENEMY_RADIUS, BAT, isBoss } from './constants.js';
+import { MAX_ENEMY_RADIUS, BAT, STONE, isBoss } from './constants.js';
 
 /* ──────────────────────────────────────────
    조절용 수치 (거리는 도트)
@@ -13,6 +13,7 @@ import { MAX_ENEMY_RADIUS, BAT, isBoss } from './constants.js';
 export const LEAVE_MARGIN = 90;   // 화면 밖으로 이보다 멀어진 적은 반대편으로 옮기거나 치운다
 const CELL = MAX_ENEMY_RADIUS * 2;
 const PUSH_SHARE = 0.4;           // 겹친 깊이 중 한 번에 양쪽이 각각 물러나는 비율
+const HEAVY_SHARE = 0.04;         // 바위 골렘이 가벼운 적과 겹쳤을 때 물러나는 비율. 나머지는 상대가 물러난다
 
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
 
@@ -84,14 +85,19 @@ export class Grid {
       const min = eRadius[i] + eRadius[j];
       if (d2 >= min * min || eKind[j] === BAT) continue;
       const d = Math.sqrt(d2);
-      const push = (min - d) * PUSH_SHARE;
+      let mine = PUSH_SHARE;
+      let yours = PUSH_SHARE;
+      if ((eKind[i] === STONE) !== (eKind[j] === STONE)) {
+        mine = eKind[i] === STONE ? HEAVY_SHARE : PUSH_SHARE * 2 - HEAVY_SHARE;
+        yours = PUSH_SHARE * 2 - mine;
+      }
       // 완전히 겹쳤으면 번호로 정한 방향으로 가른다
       const nx = d > 0.001 ? dx / d : Math.cos(i * 2.4);
       const ny = d > 0.001 ? dy / d : Math.sin(i * 2.4);
-      ex[i] -= nx * push;
-      ey[i] -= ny * push;
-      ex[j] += nx * push;
-      ey[j] += ny * push;
+      ex[i] -= nx * (min - d) * mine;
+      ey[i] -= ny * (min - d) * mine;
+      ex[j] += nx * (min - d) * yours;
+      ey[j] += ny * (min - d) * yours;
     }
   }
 

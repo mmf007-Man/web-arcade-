@@ -35,12 +35,12 @@ import { loadBest, saveBest } from './utils/storage.js';
 export const meta = {
   id: 'dot-survivor',
   title: '도트 서바이벌 (Dot Survivor)',
-  description: '도트를 층층이 쌓아 만든 입체 세상에서 별 조각을 모아 무기를 진화시키고, 시련을 버텨 용기의 나무를 키우며, 몰려오는 슬라임과 그림자 박쥐, 슬라임 대왕과 고대 탑의 거인을 버티며 몇 번째 웨이브까지 가는지 겨뤄 보세요! (시험판)',
+  description: '도트를 층층이 쌓은 입체 세상에서 별 조각을 모아 무기를 진화시키고, 시련을 버텨 용기의 나무를 키우며, 슬라임과 그림자 박쥐, 바위 골렘과 심술 버섯, 밤마다 오는 보스를 버티며 몇 번째 웨이브까지 가는지 겨뤄 보세요! (시험판)',
   author: 'Antigravity Team',
   category: '액션 / 서바이벌',
   icon: '🗡️',
   thumbnailColor: 'linear-gradient(135deg, #1e3a5f 0%, #2f7d6b 55%, #f6b23e 100%)',
-  version: '0.8.0',
+  version: '0.9.0',
   responsive: true // 화면 크기를 스스로 맞추므로 확대용 무대를 쓰지 않는다
 };
 

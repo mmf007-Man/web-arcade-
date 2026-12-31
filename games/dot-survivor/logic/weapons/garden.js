@@ -7,7 +7,7 @@
  * 장미 미궁은 훨씬 넓고, 안에 든 적이 느려진다.
  */
 
-import { TAU, isBoss } from '../constants.js';
+import { TAU, STONE, isBoss } from '../constants.js';
 import { GARDEN, THORN } from '../ids.js';
 import { LANE_AROUND, DAMAGE_UP, DAMAGE_TEXT, INTERVAL_CUT, buildLevels, percent } from '../levels.js';
 import { Pool } from '../pool.js';
@@ -100,9 +100,9 @@ class GardenUnit {
       if (gardens.shape[g] === ROSE) this.slowUntil[i] = world.time + SLOW_TIME;
       if (world.time - this.hitTime[i] < interval) continue;
       this.hitTime[i] = world.time;
-      // 꽃밭은 밀어내지 않는다. 다른 무기에 맞아 밀려나던 것은 그대로 둔다
-      const isBig = isBoss(world.eKind[i]);
-      world.strike(i, damage, isBig ? 0 : world.evx[i], isBig ? 0 : world.evy[i], 1, GARDEN);
+      // 꽃밭은 밀어내지 않는다. 다른 무기에 맞아 밀려나던 것은 그대로 두고, 거의 밀리지 않는 무거운 적은 멈춘다
+      const isHeavy = isBoss(world.eKind[i]) || world.eKind[i] === STONE;
+      world.strike(i, damage, isHeavy ? 0 : world.evx[i], isHeavy ? 0 : world.evy[i], 1, GARDEN);
     }
   }
 

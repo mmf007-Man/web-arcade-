@@ -6,15 +6,22 @@
 export const HERO_RADIUS = 5;
 export const SLIME_RADIUS = 7;
 export const BAT_RADIUS = 5;          // 날개를 뺀 몸통
+export const STONE_RADIUS = 10;
+export const SHROOM_RADIUS = 7;
 export const BOSS_RADIUS = 20;
-export const MAX_ENEMY_RADIUS = Math.max(SLIME_RADIUS, BAT_RADIUS); // 공간 격자에 넣는 적만. 보스는 따로 살핀다
+// 공간 격자에 넣는 적만. 보스는 따로 살핀다
+export const MAX_ENEMY_RADIUS = Math.max(SLIME_RADIUS, BAT_RADIUS, STONE_RADIUS, SHROOM_RADIUS);
 
 // 적의 종류
 export const SLIME = 0;
 export const BAT = 1;
 export const KING = 2;                // 보스: 슬라임 대왕
 export const GOLEM = 3;               // 보스: 고대 탑의 거인
-export const isBoss = (kind) => kind >= KING;
+export const STONE = 4;               // 바위 골렘. 보스인 거인(GOLEM)과는 다른 일반 괴물이다
+export const SHROOM = 5;              // 심술 버섯
+export const isBoss = (kind) => kind === KING || kind === GOLEM;
+/** 땅을 걸어 무리를 이루는 적인지. 서로 밀어내고, 뒤처지면 가까운 화면 밖으로 옮겨진다 */
+export const isCrowd = (kind) => kind === SLIME || kind === STONE || kind === SHROOM;
 
 // 보스가 지금 하는 일
 export const PHASE_WALK = 0;
@@ -52,6 +59,9 @@ export const EVENT_DODGE = 23;        // 요정의 날개로 피했을 때
 export const EVENT_HEAL = 24;         // 달빛 치유로 회복했을 때
 export const EVENT_FREEZE = 25;       // 얼음 꽃이 필 때
 export const EVENT_THORN = 26;        // 가시 덤불이 찌를 때
+export const EVENT_STONE_COME = 27;   // 이 판의 첫 바위 골렘이 화면에 들어올 때
+export const EVENT_SHROOM_COME = 28;  // 이 판의 첫 심술 버섯이 화면에 들어올 때
+export const EVENT_BURST = 29;        // 심술 버섯이 터질 때
 
 /** 각도 차이를 -π ~ π로 맞춘다 */
 export function angleGap(from, to) {

@@ -163,7 +163,25 @@ const COLOR_TABLE = {
   seedCap: [122, 80, 54],
   seedSprout: [158, 234, 92, 1],
   frostSeed: [150, 214, 255],
-  frostSeedCore: [240, 253, 255, 1]
+  frostSeedCore: [240, 253, 255, 1],
+  // 바위 골렘: 거인의 모래빛 돌, 풀밭의 푸른 바위와 다르게 짙은 자줏빛 돌에 연둣빛 이끼를 얹는다
+  boulder: [162, 138, 160],
+  boulderDark: [122, 100, 130],
+  boulderLight: [198, 176, 190],
+  boulderMoss: [150, 206, 70],
+  boulderMossDark: [96, 160, 62],
+  boulderFlower: [255, 176, 208],
+  boulderEye: [255, 226, 120, 1],
+  boulderPupil: [44, 26, 52, 1],
+  // 심술 버섯: 통통 버섯공보다 어두운 자줏빛 고깔 갓과 잿빛 보라 자루
+  shroomCap: [186, 38, 96],
+  shroomCapDark: [128, 22, 84],
+  shroomBand: [255, 150, 120],
+  shroomStem: [196, 164, 206],
+  shroomBrow: [58, 14, 48, 1],
+  shroomEye: [255, 244, 214, 1],
+  shroomHot: [255, 104, 72, 1],
+  shroomSpore: [255, 190, 120, 1]
 };
 
 const COLOR_NAMES = Object.keys(COLOR_TABLE);
@@ -510,7 +528,7 @@ export function buildGrass(variant) {
 
 /** 파편 색. 0~3 슬라임, 4 별 조각, 5 망토, 6 먼지, 7~8 성공 불꽃, 9~10 폭발, 11 보호막, 12~15 박쥐,
     16~19 거인의 돌조각, 20~22 수정, 23~25 불사조, 26~27 바람, 28 달빛, 29 날개, 30~31 얼음, 32~34 가시 덤불.
-    그 뒤의 무기별 색은 번호를 적지 않고 SHARD_COLORS.indexOf()로 찾는다 */
+    그 뒤의 무기와 괴물의 색은 번호를 적지 않고 SHARD_COLORS.indexOf()로 찾는다 */
 export const SHARD_COLORS = [
   C.slime, C.slimeLow, C.slimeTop, C.slimeGloss, C.starGold, C.cape, C.dust, C.gold, C.orbLight,
   C.ember, C.flame, C.orb, C.batBody, C.batWingBone, C.batWing, C.batEye,
@@ -525,5 +543,7 @@ export const SHARD_COLORS = [
   C.gardenPink, C.gardenYellow, C.gardenSky,
   C.roseRed, C.roseLight, C.roseVine,
   C.seedSprout, C.seedShell, C.seedCap,
-  C.frostSeed, C.frostSeedCore
+  C.frostSeed, C.frostSeedCore,
+  C.boulder, C.boulderDark, C.boulderLight, C.boulderMoss,
+  C.shroomCap, C.shroomCapDark, C.shroomBand, C.shroomStem, C.shroomHot, C.shroomSpore
 ];

@@ -5,7 +5,7 @@
  */
 
 import { C, VoxelModel } from '../logic/models.js';
-import { TAU, HERO_RADIUS, isBoss } from '../logic/constants.js';
+import { TAU, HERO_RADIUS, STONE, isBoss } from '../logic/constants.js';
 import { SHIELD, FROST, ICE, THORN } from '../logic/ids.js';
 import { FROST_RADII, ICE_RADII } from '../logic/defenses.js';
 import { BLOOM_TIME } from '../logic/wards.js';
@@ -19,6 +19,7 @@ const SHELL_FILL = [104, 220, 255];
 const BLOOM_RIM = [236, 252, 255];
 const BLOOM_PETALS = [[178, 230, 255], [120, 196, 255]];
 const BLOCK_BOX = { w: 21, h: 19, ax: 10, ay: 14 };
+const BIG_BLOCK_BOX = { w: 29, h: 30, ax: 14, ay: 23 }; // 바위 골렘을 감싸는 것
 const BLOCK_COLORS = [[232, 251, 255], [150, 214, 255], [96, 168, 240]];
 const THORN_HEIGHT = 9;
 const THORN_TIP = 2;              // 가시가 몸통 밖으로 나온 길이(도트)
@@ -90,7 +91,7 @@ function drawBloom(atlas, group, index, radius) {
 
 /** 언 적을 감싸는 얼음덩이. 속이 비쳐 보인다 */
 function drawBlock(atlas, group, index) {
-  const { w, h } = BLOCK_BOX;
+  const { w, h } = group;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const dx = Math.abs(x - (w - 1) / 2) / (w / 2);
@@ -140,6 +141,7 @@ export const DEFENSE_PAGES = {
   [ICE]: {
     ice: (page) => ({
       block: page.painted(BLOCK_BOX, 1, drawBlock),
+      bigBlock: page.painted(BIG_BLOCK_BOX, 1, drawBlock),
       bloom: page.painted(groundBox(Math.max(...ICE_RADII)), ICE_RADII.length, (atlas, group, i) => {
         drawBloom(atlas, group, i, ICE_RADII[i]);
       })
@@ -178,7 +180,9 @@ export class DefensePainter {
 
   /** 언 적 위에 덧그린다. y는 몸이 떠 있는 만큼 올린 발밑 */
   drawFrozen({ wards, eKind }, i, x, y) {
-    if (wards.isFrozen(i) && !isBoss(eKind[i])) this.renderer.put(this.renderer.sheet.get('ice').block, 0, x, y);
+    if (!wards.isFrozen(i) || isBoss(eKind[i])) return;
+    const { block, bigBlock } = this.renderer.sheet.get('ice');
+    this.renderer.put(eKind[i] === STONE ? bigBlock : block, 0, x, y);
   }
 
   /** 주인공보다 먼저: 몸 뒤를 지나는 덤불 */

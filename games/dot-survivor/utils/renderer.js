@@ -9,12 +9,15 @@
 
 import { TILT, dirIndex } from './sprite-bake.js';
 import { HERO_DIRS, SLIME_DIRS, BAT_DIRS, STAR_DIRS, DECOR_TURNS } from './sprites.js';
-import { SHADOW_HERO, SHADOW_SLIME, SHADOW_TREE, SHADOW_ROCK, SHADOW_BAT } from './ground-sprites.js';
+import {
+  SHADOW_HERO, SHADOW_SLIME, SHADOW_TREE, SHADOW_ROCK, SHADOW_BAT, SHADOW_STONE
+} from './ground-sprites.js';
 import { FLOOR_W, FLOOR_H } from './floor-sprites.js';
 import { GearView, MAX_GEAR_ITEMS } from './gear-view.js';
 import { BossPainter } from './boss-painter.js';
+import { MonsterPainter } from './monster-painter.js';
 import { ZonePainter } from './zone-view.js';
-import { TAU, SLIME, BAT, isBoss } from '../logic/constants.js';
+import { TAU, SLIME, BAT, STONE, SHROOM, isBoss } from '../logic/constants.js';
 import { BAT_FRAMES } from '../logic/bat-model.js';
 import {
   HERO_WALK_FRAMES, HERO_IDLE_FRAMES, HERO_FRAMES,
@@ -22,6 +25,7 @@ import {
 } from '../logic/models.js';
 import { MAX_ENEMIES } from '../logic/world.js';
 import { HOP_GROUND } from '../logic/crowd.js';
+import { MAX_SWELLS } from '../logic/shrooms.js';
 import { MAX_DECOR, DECOR_TREE, DECOR_ROCK } from '../logic/decor.js';
 import { STAR_FALL_TIME } from '../logic/waves.js';
 import {
@@ -55,10 +59,14 @@ const STAR_FALL_SPIN = 20;        // 큰 별이 1초에 넘기는 장면 수
 const RING_FADE_TIME = 0.35;      // 시련의 원이 서서히 나타나는 시간
 const RING_WARN_TIME = 3;         // 사라지기 전에 깜빡이는 시간
 
-// 줄에 거는 번호: 주인공, 적, 무기와 별 조각, 장식의 차례
+// 줄에 거는 번호: 주인공, 적, 부푼 버섯, 무기와 별 조각, 장식의 차례
 const ENEMY_BASE = 1;
-const GEAR_BASE = ENEMY_BASE + MAX_ENEMIES;
+const SWELL_BASE = ENEMY_BASE + MAX_ENEMIES;
+const GEAR_BASE = SWELL_BASE + MAX_SWELLS;
 const DECOR_BASE = GEAR_BASE + MAX_GEAR_ITEMS;
+
+// 적의 종류마다 다른 그림자. 없으면 슬라임의 것이다
+const SHADOWS = { [BAT]: SHADOW_BAT, [STONE]: SHADOW_STONE };
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
@@ -101,6 +109,7 @@ export class Renderer {
     this.itemNext = new Int16Array(DECOR_BASE + MAX_DECOR);
     this.gearView = new GearView(this, GEAR_BASE);
     this.bossPainter = new BossPainter(this);
+    this.monsterPainter = new MonsterPainter(this, SWELL_BASE);
     this.zonePainter = new ZonePainter(this);
   }
 
@@ -193,6 +202,7 @@ export class Renderer {
     this.drawFloor();
     this.drawRings(world, clock);
     this.gearView.drawGround(world);
+    this.monsterPainter.drawGround(world);
     this.zonePainter.drawGround(world.bosses); // 피해야 할 자리이므로 다른 바닥 그림보다 위에
     this.rowHead.fill(-1);
 
@@ -211,9 +221,10 @@ export class Renderer {
       const y = this.screenY(lerp(world.epy[i], world.ey[i], alpha));
       const kind = world.eKind[i];
       if (isBoss(kind)) this.bossPainter.drawShadow(x, y);
-      else this.put(core.shadow, kind === BAT ? SHADOW_BAT : SHADOW_SLIME, x, y);
+      else this.put(core.shadow, SHADOWS[kind] ?? SHADOW_SLIME, x, y);
       if (kind !== BAT && !world.bosses.isAirborne(i)) this.queue(ENEMY_BASE + i, y);
     }
+    this.monsterPainter.queueSwells(world);
     this.gearView.queueItems(world, alpha);
     this.put(core.shadow, SHADOW_HERO, this.centerX, this.centerY);
     this.queue(0, this.centerY);
@@ -226,6 +237,7 @@ export class Renderer {
         const y = row - this.rowMargin;
         if (id >= DECOR_BASE) this.drawDecor(world.decor, id - DECOR_BASE, y);
         else if (id >= GEAR_BASE) this.gearView.drawItem(world, id - GEAR_BASE, y, alpha);
+        else if (id >= SWELL_BASE) this.monsterPainter.drawSwell(world, id - SWELL_BASE, y);
         else if (id >= ENEMY_BASE) this.drawWalker(world, id - ENEMY_BASE, y, alpha);
         else {
           this.gearView.defense.drawBehind(world);
@@ -245,6 +257,7 @@ export class Renderer {
 
     // 4. 놓치면 안 되는 상자와 예고는 무리에 가려지지 않게 그 위에 그린다
     this.bossPainter.drawChests(world, alpha, clock);
+    this.monsterPainter.drawCovers(world);
     this.zonePainter.drawCovers(world.bosses);
     for (let i = 0; i < shards.count; i++) {
       this.put(core.shard, shards.color[i], this.screenX(shards.x[i]),
@@ -324,8 +337,16 @@ export class Renderer {
   }
 
   drawWalker(world, i, y, alpha) {
-    if (world.eKind[i] === SLIME) this.drawSlime(world, i, y, alpha);
-    else if (this.bossPainter.drawBoss(world, i, y, alpha)) this.visibleEnemies++;
+    const kind = world.eKind[i];
+    if (kind === SLIME) {
+      this.drawSlime(world, i, y, alpha);
+      return;
+    }
+    let isDrawn = false;
+    if (kind === STONE) isDrawn = this.monsterPainter.drawStone(world, i, y, alpha);
+    else if (kind === SHROOM) isDrawn = this.monsterPainter.drawShroom(world, i, y, alpha);
+    else isDrawn = this.bossPainter.drawBoss(world, i, y, alpha);
+    if (isDrawn) this.visibleEnemies++;
   }
 
   drawSlime(world, i, y, alpha) {

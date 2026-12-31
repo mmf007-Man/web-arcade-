@@ -10,8 +10,8 @@
  */
 
 import {
-  SLIME, KING, GOLEM, HERO_RADIUS, BOSS_RADIUS, TAU, EVENT_BOSS_COME, EVENT_BOSS_DOWN, PHASE_WALK, PHASE_AIR,
-  angleGap, isBoss
+  KING, GOLEM, HERO_RADIUS, BOSS_RADIUS, TAU, EVENT_BOSS_COME, EVENT_BOSS_DOWN, PHASE_WALK, PHASE_AIR,
+  angleGap, isBoss, isCrowd
 } from './constants.js';
 import { NO_WEAPON } from './ids.js';
 import { GEAR } from './gear.js';
@@ -187,14 +187,14 @@ export class Bosses {
     if (zone.contains(world.x, world.y)) world.hitHero(damage * damageFactor(world.waves.wave), true);
   }
 
-  /** 땅에 있는 보스는 겹친 슬라임을 밀어낸다. 보스끼리는 서로 비킨다 */
+  /** 땅에 있는 보스는 겹친 무리를 밀어낸다. 보스끼리는 서로 비킨다 */
   pushCrowd() {
     if (!this.count) return;
     const { world } = this;
     this.slots.forEach(({ index: b, phase }) => {
       if (b < 0 || phase === PHASE_AIR) return;
       for (let i = 0; i < world.enemyCount; i++) {
-        if (i === b || (world.eKind[i] !== SLIME && !isBoss(world.eKind[i])) || this.isAirborne(i)) continue;
+        if (i === b || !(isCrowd(world.eKind[i]) || isBoss(world.eKind[i])) || this.isAirborne(i)) continue;
         const dx = world.ex[i] - world.ex[b];
         const dy = world.ey[i] - world.ey[b];
         const min = BOSS_RADIUS + world.eRadius[i];

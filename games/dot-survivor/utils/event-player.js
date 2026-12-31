@@ -8,6 +8,7 @@
 import { WAVES_PER_NIGHT } from '../logic/waves.js';
 import { CHEST_HEAL } from '../logic/chests.js';
 import { GEAR } from '../logic/gear.js';
+import { C, SHARD_COLORS } from '../logic/models.js';
 import { EVOLUTIONS } from '../logic/evolutions.js';
 import { artOf } from './weapons/index.js';
 import {
@@ -15,7 +16,7 @@ import {
   EVENT_TRIAL_APPEAR, EVENT_TRIAL_START, EVENT_TRIAL_CLEAR, EVENT_TRIAL_FAIL, EVENT_TRIAL_EXPIRE, EVENT_BATS_COME,
   EVENT_WAVE, EVENT_LEVEL_UP, EVENT_BOSS_COME, EVENT_BOSS_DOWN, EVENT_SLAM, EVENT_CHEST, EVENT_EVOLVE,
   EVENT_GRAZE, EVENT_FRENZY, EVENT_LAST, EVENT_DODGE, EVENT_HEAL, EVENT_FREEZE, EVENT_THORN,
-  BAT, GOLEM, isBoss
+  EVENT_STONE_COME, EVENT_SHROOM_COME, EVENT_BURST, BAT, GOLEM, STONE, SHROOM, isBoss
 } from '../logic/constants.js';
 import { BOSS_LABELS } from './boss-view.js';
 
@@ -32,6 +33,7 @@ const CRACK_SHARDS = 4;           // 거인이 내리친 자리마다. 여러 �
 const BOSS_DOWN_SHARDS = 48;
 const CHEST_SHARDS = 24;
 const EVOLVE_SHARDS = 60;
+const BURST_SHARDS = 16;          // 버섯이 터질 때. 여럿이 이어서 터진다
 const BAT_COLOR = 12;
 const RUIN_COLOR = 16;
 const WIND_COLOR = 26;
@@ -40,7 +42,11 @@ const WINGS_COLOR = 29;
 const ICE_COLOR = 30;
 const THORN_COLOR = 32;
 const HIT_COLOR = 3;              // 맞은 적의 종류마다 튀는 색. 없으면 슬라임의 색이다
-const HIT_COLORS = { [BAT]: BAT_COLOR, [GOLEM]: RUIN_COLOR };
+const STONE_COLOR = SHARD_COLORS.indexOf(C.boulder);
+const SHROOM_COLOR = SHARD_COLORS.indexOf(C.shroomCap);
+const HIT_COLORS = { [BAT]: BAT_COLOR, [GOLEM]: RUIN_COLOR, [STONE]: STONE_COLOR, [SHROOM]: SHROOM_COLOR };
+// 쓰러진 적의 종류마다 [파편 수, 첫 색 번호]. 색은 네 가지를 쓴다. 버섯은 터질 때 크게 튀므로 조금만 튄다
+const KILL_BURSTS = { [BAT]: [KILL_SHARDS, BAT_COLOR], [STONE]: [16, STONE_COLOR], [SHROOM]: [4, SHROOM_COLOR] };
 
 const NIGHT_NAMES = ['첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
 
@@ -91,6 +97,11 @@ export class EventPlayer {
       [EVENT_KILL]: (x, y, kind) => this._showKill(x, y, kind),
       [EVENT_HIT]: (x, y, kind) => shards.burst(x, y, HIT_SHARDS, 45, HIT_COLORS[kind] ?? HIT_COLOR, 2),
       [EVENT_BATS_COME]: () => noticeView.push('그림자 박쥐 떼! 옆으로 피하세요'),
+      [EVENT_STONE_COME]: () => noticeView.push('바위 골렘이 나타났어요!', '', '느리지만 아주 단단해요'),
+      [EVENT_SHROOM_COME]: () => {
+        noticeView.push('심술 버섯은 쓰러지면 터져요!', '', '괴물 속에서 터뜨리고 피하세요');
+      },
+      [EVENT_BURST]: burst(BURST_SHARDS, 120, SHROOM_COLOR, 6, 1.1),
       [EVENT_SLAM]: (x, y, kind) => {
         if (kind === GOLEM) shards.burst(x, y, CRACK_SHARDS, 55, RUIN_COLOR, 3, 0.9);
         else shards.burst(x, y, SLAM_SHARDS, 120, 6, 1, 0.5);
@@ -151,14 +162,15 @@ export class EventPlayer {
     this.noticeView.push('시련을 버티면 용기를 얻어요', '', '밤을 넘기면 용기의 나무에서 능력을 찍어요');
   }
 
-  /** 대왕은 푸른 물방울로, 거인은 이끼 낀 돌조각으로 부서진다 */
+  /** 대왕은 푸른 물방울로, 거인은 이끼 낀 돌조각으로 부서진다. 다른 괴물도 저마다의 색으로 흩어진다 */
   _showKill(x, y, kind) {
     const { shards } = this;
     if (isBoss(kind)) {
       shards.burst(x, y, BOSS_DOWN_SHARDS, 130, kind === GOLEM ? RUIN_COLOR : 0, 4, 1.6);
       shards.burst(x, y, CHEST_SHARDS, 90, 7, 2, 1.6);
     } else {
-      shards.burst(x, y, KILL_SHARDS, 70, kind === BAT ? BAT_COLOR : 0, 4);
+      const [amount, color] = KILL_BURSTS[kind] ?? [KILL_SHARDS, 0];
+      shards.burst(x, y, amount, 70, color, 4);
     }
   }
 

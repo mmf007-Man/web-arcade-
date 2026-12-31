@@ -10,11 +10,12 @@
  * 여기에는 진행의 차례, 주인공의 움직임, 적의 배열, 맞고 때리는 일을 두고 나머지는 나눠 맡긴다.
  *   공격 weapons/ · 체력 defense.js · 얼음 꽃과 가시 wards.js · 레벨과 카드 growth.js · 진화 evolutions.js
  *   시련 trials.js · 용기의 나무 courage-tree.js와 courage-powers.js · 별 조각 stars.js · 보물 상자 chests.js
- *   웨이브 waves.js · 슬라임 무리 crowd.js · 박쥐 bats.js · 보스 bosses.js · 공간 격자 grid.js · 나무와 바위 decor.js
+ *   웨이브 waves.js · 슬라임 무리 crowd.js · 바위 골렘 stones.js · 심술 버섯 shrooms.js · 박쥐 bats.js · 보스 bosses.js
+ *   공간 격자 grid.js · 나무와 바위 decor.js
  */
 
 import {
-  HERO_RADIUS, SLIME_RADIUS, BOSS_RADIUS, SLIME, BAT, angleGap, isBoss,
+  HERO_RADIUS, SLIME_RADIUS, BOSS_RADIUS, SLIME, BAT, STONE, SHROOM, angleGap, isBoss, isCrowd,
   EVENT_HIT, EVENT_KILL, EVENT_HURT, EVENT_SHIELD_HIT, EVENT_SHIELD_BREAK,
   EVENT_TRIAL_APPEAR, EVENT_TRIAL_START, EVENT_TRIAL_CLEAR, EVENT_TRIAL_FAIL, EVENT_TRIAL_EXPIRE,
   EVENT_WAVE, EVENT_LEVEL_UP, EVENT_EVOLVE, EVENT_DODGE, EVENT_HEAL
@@ -33,6 +34,8 @@ import { Stars } from './stars.js';
 import { Grid, LEAVE_MARGIN } from './grid.js';
 import { Crowd } from './crowd.js';
 import { Bats, BAT_DAMAGE } from './bats.js';
+import { Stones, STONE_DAMAGE, STONE_EXP, STONE_PUSH, STONE_YIELD } from './stones.js';
+import { Shrooms } from './shrooms.js';
 import { Bosses } from './bosses.js';
 import { Chests } from './chests.js';
 import { Decor } from './decor.js';
@@ -53,14 +56,14 @@ const LOAD_OTHERS = [FROST, ICE, THORN, HASTE, SANDS, WHET]; // 부하 시험에
 const HERO_SPEED = 66;
 const HERO_ACCEL = 14;            // 목표 속도에 다가가는 빠르기(1/초)
 const HERO_TURN = 13;             // 몸을 돌리는 빠르기(1/초)
-const SLIME_DAMAGE = 11;
+const SLIME_DAMAGE = 9;           // 심술 버섯에 닿아도 같다
 const HURT_TIME = 0.55;           // 맞은 뒤 무적 시간
 const DODGE_TIME = 1;             // 요정의 날개로 피한 뒤 무적 시간
 const SAFE_TIME = 0.4;            // 카드를 고르거나 보스를 쓰러뜨린 뒤 무적 시간
 
 // 적
 const FLASH_TIME = 0.1;
-const ENEMY_EXP = 1;              // 쓰러진 적이 남기는 별 조각의 값. 종류와 상관없이 같다
+const ENEMY_EXP = 1;              // 쓰러진 적이 남기는 별 조각의 값. 바위 골렘만 더 많다(stones.js)
 const KNOCKBACK_DECAY = 9;
 const HERO_OVERLAP = 0.85;        // 주인공과는 이만큼까지 겹칠 수 있다. 맞닿아야 피해가 들어가기 때문
 const SPAWN_MARGIN = 16;          // 화면 밖으로 이만큼 떨어져 나온다
@@ -94,7 +97,7 @@ export class World {
     this.evx = new Float32Array(n);  // 밀려나는 속도
     this.evy = new Float32Array(n);
     this.eAngle = new Float32Array(n);
-    this.eHop = new Float32Array(n); // 뛰기 진행도 0~1. 박쥐는 날갯짓 진행도
+    this.eHop = new Float32Array(n); // 뛰기 진행도 0~1. 박쥐는 날갯짓, 바위 골렘은 두 걸음의 진행도
     this.eSpeed = new Float32Array(n);
     this.eFlash = new Float32Array(n);
     this.eHp = new Float32Array(n);
@@ -131,6 +134,8 @@ export class World {
     this.stars = new Stars();
     this.crowd = new Crowd(this);
     this.bats = new Bats(this);
+    this.stones = new Stones(this);
+    this.shrooms = new Shrooms(this);
     this.bosses = new Bosses(this);
     this.chests = new Chests(this);
 
@@ -181,6 +186,8 @@ export class World {
     this.stars.reset();
     this.crowd.reset();
     this.bats.reset();
+    this.stones.reset();
+    this.shrooms.reset();
     this.bosses.reset();
     this.chests.reset();
     this.decor.reset();
@@ -248,7 +255,9 @@ export class World {
     this.weapons.step(TICK);
     this.powers.stepBlades(TICK);
     this.wards.step(TICK);
+    this.shrooms.step(TICK);
     this.sweepDead();
+    if (this.isOver) return;      // 버섯이 터져 쓰러졌다
     if (this.defense.step(TICK) > 0) this.emit(EVENT_HEAL, this.x, this.y);
     this.chests.step(TICK);
     const exp = this.stars.step(TICK, this.x, this.y, this.growth.pullFactor);
@@ -397,11 +406,13 @@ export class World {
       if (this.eHp[i] > 0 && !wards.isStill(i)) {
         damage = Math.max(damage, this.contactDamage(this.eKind[i]) * this.weapons.guard(nx, ny));
       }
-      if (this.eKind[i] !== SLIME) continue; // 박쥐는 지나가고, 보스는 밀리지 않는다
+      if (!isCrowd(this.eKind[i])) continue; // 박쥐는 지나가고, 보스는 밀리지 않는다
       const keep = reach * HERO_OVERLAP;
       if (d < keep) {
-        this.ex[i] = this.x + nx * keep;
-        this.ey[i] = this.y + ny * keep;
+        // 바위 골렘은 천천히만 비킨다. 주인공을 막지는 않으므로 끼이지 않고 지나갈 수 있다
+        const to = this.eKind[i] === STONE ? Math.min(keep, d + STONE_YIELD * TICK) : keep;
+        this.ex[i] = this.x + nx * to;
+        this.ey[i] = this.y + ny * to;
       }
     }
     if (damage) this.hitHero(damage);
@@ -434,6 +445,7 @@ export class World {
   contactDamage(kind = SLIME) {
     let damage = SLIME_DAMAGE;
     if (kind === BAT) damage = BAT_DAMAGE;
+    else if (kind === STONE) damage = STONE_DAMAGE;
     else if (isBoss(kind)) damage = this.bosses.contactDamage(kind);
     return damage * damageFactor(this.waves.wave);
   }
@@ -483,8 +495,11 @@ export class World {
   }
 
   removeEnemy(i) {
-    if (this.eKind[i] === BAT) this.bats.count--;
-    else if (isBoss(this.eKind[i])) this.bosses.release(i);
+    const kind = this.eKind[i];
+    if (kind === BAT) this.bats.count--;
+    else if (kind === STONE) this.stones.count--;
+    else if (kind === SHROOM) this.shrooms.count--;
+    else if (isBoss(kind)) this.bosses.release(i);
     const last = --this.enemyCount;
     if (i === last) return;
     if (isBoss(this.eKind[last])) this.bosses.reindex(last, i);
@@ -499,7 +514,7 @@ export class World {
       const dx = this.x - this.ex[i];
       const dy = this.y - this.ey[i];
       const kind = this.eKind[i];
-      if (kind === SLIME && (Math.abs(dx) > limitX || Math.abs(dy) > limitY)) {
+      if (isCrowd(kind) && (Math.abs(dx) > limitX || Math.abs(dy) > limitY)) {
         // 뒤처진 적은 반대편 화면 밖으로 넓게 흩어 옮긴다. 달아나면 잠깐이라도 트인 길이 생긴다
         this.placeOnEdge(i, Math.atan2(dy, dx) + (this.random() - 0.5) * LEAVE_SPREAD);
         continue;
@@ -518,6 +533,10 @@ export class World {
           this.removeEnemy(i);
           continue;
         }
+      } else if (kind === STONE) {
+        this.stones.walk(i, TICK, slow);
+      } else if (kind === SHROOM) {
+        this.shrooms.walk(i, TICK, slow);
       } else {
         this.crowd.hop(i, Math.atan2(dy, dx), slow, TICK);
       }
@@ -559,6 +578,12 @@ export class World {
     return this.grid.collect(x, y, radius);
   }
 
+  /** i번 적이 화면 안에 있는지 */
+  isInView(i) {
+    const dy = this.ey[i] - this.y;
+    return Math.abs(this.ex[i] - this.x) < this.halfW && dy > -this.halfH && dy < this.halfDown;
+  }
+
   /** (x, y)에서 가장 가까운 살아 있는 적. 화면 밖의 적과 고유 번호가 excepts에 든 적은 뺀다. 없으면 -1 */
   findNearest(x, y, range, excepts = NOTHING) {
     let best = -1;
@@ -591,22 +616,32 @@ export class World {
    * 번호가 어긋나지 않게 치우는 것은 sweepDead()에 맡긴다.
    */
   strike(i, damage, nx, ny, push, weapon) {
-    const isBig = isBoss(this.eKind[i]);
     const wasAlive = this.eHp[i] > 0;
     const power = (weapon === NO_WEAPON ? this.basePower : this.power) * this.powers.damageFactor(i);
-    this.eHp[i] -= damage * power * (isBig ? this.bosses.takenFactor(weapon) : 1);
-    this.evx[i] = nx * push;
-    this.evy[i] = ny * push;
+    this.wound(i, damage * power * (isBoss(this.eKind[i]) ? this.bosses.takenFactor(weapon) : 1), nx, ny, push);
+    if (wasAlive && this.eHp[i] <= 0) this.powers.fell(weapon);
+  }
+
+  /** 주인공의 공격력과 상관없이 damage만큼 그대로 다치게 한다. 심술 버섯이 터질 때는 이것을 바로 쓴다 */
+  wound(i, damage, nx, ny, push) {
+    const isBig = isBoss(this.eKind[i]);
+    this.eHp[i] -= damage;
+    this.shove(i, nx, ny, push);
     if (isBig) this.bosses.recoil(i, FLASH_TIME);
     else this.eFlash[i] = FLASH_TIME;
-    if (this.eHp[i] <= 0) {
-      if (wasAlive) this.powers.fell(weapon);
-      return;
-    }
+    if (this.eHp[i] <= 0) return;
     const side = isBig ? BOSS_RADIUS * 0.8 : 0; // 큰 몸에서는 맞은 쪽 겉에서 파편이 튄다
     this.emit(EVENT_HIT, this.ex[i] - nx * side, this.ey[i] - ny * side, this.eKind[i]);
   }
 
+  /** (nx, ny) 쪽으로 밀려나게 한다. 바위 골렘은 거의 밀리지 않는다 */
+  shove(i, nx, ny, push) {
+    const power = this.eKind[i] === STONE ? push * STONE_PUSH : push;
+    this.evx[i] = nx * power;
+    this.evy[i] = ny * power;
+  }
+
+  /** 쓰러진 적을 치우고 별 조각을 남긴다. 심술 버섯의 별 조각은 터진 뒤에 나온다 */
   sweepDead() {
     for (let i = this.enemyCount - 1; i >= 0; i--) {
       if (this.eHp[i] > 0) continue;
@@ -616,7 +651,8 @@ export class World {
       this.kills++;
       this.powers.countKill();
       this.emit(EVENT_KILL, x, y, kind);
-      this.stars.drop(x, y, ENEMY_EXP, this.x, this.y);
+      if (kind === SHROOM) this.shrooms.swell(x, y, this.eAngle[i]);
+      else this.stars.drop(x, y, kind === STONE ? STONE_EXP : ENEMY_EXP, this.x, this.y);
       this.removeEnemy(i);
       if (isBoss(kind)) this.bosses.burst(kind, x, y);
     }

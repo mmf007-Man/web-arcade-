@@ -23,6 +23,7 @@ export const SHADOW_ROCK = 3;
 export const SHADOW_BAT = 4;
 export const SHADOW_SMALL = 5;
 export const SHADOW_CHEST = 6;
+export const SHADOW_STONE = 7;
 const SHADOW_BOX = { w: 30, h: 18, ax: 15, ay: 9 };
 const SHADOW_COLOR = [14, 16, 44];
 const SHADOW_ALPHA = 86;
