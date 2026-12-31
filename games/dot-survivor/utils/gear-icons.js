@@ -1,267 +1,263 @@
 /**
- * 도트 서바이벌 - 카드에 그리는 무기, 방어, 보조 그림
+ * 도트 서바이벌 - 카드에 그리는 그림
  *
- * 순서는 logic/gear.js의 번호와 같고, 진화한 무기의 그림은 뒤에 따로 있다. 글자마다 색이 다르며 뜻은 PALETTES에 있다.
+ * 무기의 그림은 무기마다의 파일(utils/weapons/)에 있고, 여기에는 방어, 보조, 추가 카드의 그림을 둔다.
+ * 글자마다 색이 다르며 뜻은 palette에 있다.
  */
 
+import {
+  HEART, ROCK, SHIELD, FROST, MOON, WINGS, ICE, THORN, HASTE, SANDS, WHET, MAGNET, POWER, HEAL
+} from '../logic/ids.js';
+import { artOf } from './weapons/index.js';
 import { iconSvg } from './icons.js';
 
-const ICONS = [
-  [ // 용사의 대검
-    '.........aa.',
-    '........aba.',
-    '.......aba..',
-    '......aba...',
-    '.....aba....',
-    '....aba.....',
-    '.c.aba......',
-    '.ccba.......',
-    '..cc........',
-    '.d.cc.......',
-    'dd..........',
-    'd...........'
-  ],
-  [ // 춤추는 도끼
-    '..aa....aa..',
-    '.abba..abba.',
-    'abbbbccbbbba',
-    'abbbbccbbbba',
-    'abbbbccbbbba',
-    '.abba.dabba.',
-    '..aa.dd.aa..',
-    '.....dd.....',
-    '.....dd.....',
-    '.....dd.....',
-    '.....dd.....',
-    '.....cc.....'
-  ],
-  [ // 불꽃 지팡이
-    '.......b....',
-    '......bb.b..',
-    '.....bab.b..',
-    '....baaabb..',
-    '....baaaab..',
-    '....bbaabb..',
-    '.....bbbb...',
-    '.....cdc....',
-    '....dd......',
-    '...dd.......',
-    '..dd........',
-    '.dd.........'
-  ],
-  [ // 바람 단검
-    '...........a',
-    '.........aba',
-    '........aba.',
-    '.bb....aba..',
-    '...bb.aba...',
-    '..c..aba....',
-    '..ccaba.....',
-    '...ccb..bb..',
-    '...dcc....bb',
-    '..dd.cc.....',
-    '.dd.........',
-    'dd..........'
-  ],
-  [ // 용의 심장
-    '..b......b..',
-    '.bb......bb.',
-    '.baa....aab.',
-    '.aaaa..aaaa.',
-    'aacaaaaaaaaa',
-    'aacaaaaaaaaa',
-    'aaaaaaaaaaaa',
-    '.aaaaaaaaaa.',
-    '..aaaaaaaa..',
-    '...aaaaaa...',
-    '....aaaa....',
-    '.....aa.....'
-  ],
-  [ // 바위 피부
-    '............',
-    '....aaaa....',
-    '..aaaaabbb..',
-    '.aaacaabbbb.',
-    '.aaaacabbbb.',
-    'aaaaaacbbbbb',
-    'aaaaacabbbbb',
-    'aaaacaaabbbb',
-    'aaaaaaaabbbb',
-    '.aaaaaaabbb.',
-    '..aaaaabbb..',
-    '............'
-  ],
-  [ // 수정 보호막
-    '....aaaa....',
-    '...abbbba...',
-    '..abcbbbba..',
-    '.abcbbbbbba.',
-    '.abcbbbbbba.',
-    '.abbbbbbbba.',
-    '.abbbbbbbba.',
-    '.abbbbbbcba.',
-    '..abbbbcba..',
-    '...abbbba...',
-    '....abba....',
-    '.....aa.....'
-  ],
-  [ // 서리 결계
-    '.....a......',
-    '...a.a.a....',
-    '....aaa.....',
-    '.a...a...a..',
-    '.aa..a..aa..',
-    '...a.a.a....',
-    'aaaaabaaaaa.',
-    '...a.a.a....',
-    '.aa..a..aa..',
-    '.a...a...a..',
-    '....aaa.....',
-    '...a.a.a....'
-  ],
-  [ // 바람의 손길
-    '......aaa...',
-    '.....a...a..',
-    '.........a..',
-    'bbbbbbbbb...',
-    '............',
-    'aaaaaaaaaa..',
-    '..........a.',
-    '.......a..a.',
-    '........aa..',
-    'bbbbbb......',
-    '......b.....',
-    '....bb......'
-  ],
-  [ // 시간의 모래
-    '.cccccccccc.',
-    '..a......a..',
-    '..abbbbbba..',
-    '..abbbbbba..',
-    '...abbbba...',
-    '....abba....',
-    '....a.ba....',
-    '...a..b.a...',
-    '..a...b..a..',
-    '..a.bbbb.a..',
-    '..abbbbbba..',
-    '.cccccccccc.'
-  ],
-  [ // 별의 힘
-    '.....aa.....',
-    '.....aa.....',
-    '....abba....',
-    '....abba....',
-    'aaaabbbbaaaa',
-    '.aabbbbbbaa.',
-    '..abbbbbba..',
-    '...abbbba...',
-    '..aabbbbaa..',
-    '..aaa..aaa..',
-    '.aa......aa.',
-    '............'
-  ],
-  [ // 숲의 열매
-    '......dd....',
-    '.....d.cc...',
-    '....d.cccc..',
-    '...d...cc...',
-    '..aaa.aaa...',
-    '.aabaaaaaa..',
-    '.abaaaaaaa..',
-    '.aaaaaaaaa..',
-    '.aaaaaaaaa..',
-    '..aaaaaaa...',
-    '...aaaaa....',
-    '............'
-  ]
-];
-
-const PALETTES = [
-  { a: '#dce8ff', b: '#8fa8dc', c: '#ffcc48', d: '#9c6a44' },
-  { a: '#f0f8ff', b: '#a9bce0', c: '#ffcc48', d: '#9c6a44' },
-  { a: '#fff6c8', b: '#ff8a3c', c: '#ffcc48', d: '#9c6a44' },
-  { a: '#f0fffa', b: '#8af0d0', c: '#ffcc48', d: '#9c6a44' },
-  { a: '#ff5d74', b: '#ffcc48', c: '#ffd9de' },
-  { a: '#b4bcd8', b: '#8088ac', c: '#5c6288' },
-  { a: '#d8fbff', b: '#5cc8f0', c: '#ffffff' },
-  { a: '#a8e4ff', b: '#ffffff' },
-  { a: '#c8ffd8', b: '#6fdc9c' },
-  { a: '#d8fbff', b: '#ffd05c', c: '#9c6a44' },
-  { a: '#ffb83c', b: '#fff0a8' },
-  { a: '#ff6b7e', b: '#ffd9de', c: '#7ccf6a', d: '#9c6a44' }
-];
-
-const EVOLUTION_ICONS = [
-  [ // 거인의 대검
-    '........aaaa',
-    '.......aabba',
-    '......aabeba',
-    '.....aabebaa',
-    '....aabebaa.',
-    '...aabebaa..',
-    'c.aabebaa...',
-    'ccabebaa....',
-    '.ccbbaa.....',
-    '..ccca......',
-    '.dd.cc......',
-    'dd...cc.....'
-  ],
-  [ // 서리 톱날
-    '....a..a....',
-    '.a.aabbaa...',
-    '..abbbbbba.a',
-    '.abbccccbba.',
-    'aabcaaaacba.',
-    '.bbcaeeacbba',
-    'abbcaeeacbb.',
-    '.abcaaaacbaa',
-    '.abbccccbba.',
-    'a.abbbbbba..',
-    '...aabbaa.a.',
-    '....a..a....'
-  ],
-  [ // 불사조의 날개
-    'b....aa....b',
-    'bb..aeaa..bb',
-    'bab..aa..bab',
-    'baab.aa.baab',
-    'baaabaabaaab',
-    '.baaaaaaaab.',
-    '.bcaaaaaacb.',
-    '..bcaaaacb..',
-    '...bcaacb...',
-    '....caac....',
-    '...cc..cc...',
-    '..c..cc..c..'
-  ],
-  [ // 수정 폭풍
-    '.....aa.....',
-    '.c..abba..c.',
-    '.cc.abba.cc.',
-    '..ccabbacc..',
-    '.aa.caac.aa.',
-    'abbbaeeabbba',
-    'abbbaeeabbba',
-    '.aa.caac.aa.',
-    '..ccabbacc..',
-    '.cc.abba.cc.',
-    '.c..abba..c.',
-    '.....aa.....'
-  ]
-];
-
-const EVOLUTION_PALETTES = [
-  { a: '#f4efff', b: '#a893cc', c: '#ffcc48', d: '#9c6a44', e: '#ffb03c' },
-  { a: '#eafbff', b: '#7cc4ff', c: '#4a86dc', e: '#5cecff' },
-  { a: '#ff5d46', b: '#ff9a38', c: '#ffd868', e: '#ffffff' },
-  { a: '#74e0ff', b: '#e4fbff', c: '#cea0ff', e: '#ffffff' }
-];
-
-export function evolutionIcon(id) {
-  return iconSvg(EVOLUTION_ICONS[id], 'ds-pixel', EVOLUTION_PALETTES[id]);
-}
+const ICONS = {
+  [HEART]: { // 용의 심장
+    icon: [
+      '..b......b..',
+      '.bb......bb.',
+      '.baa....aab.',
+      '.aaaa..aaaa.',
+      'aacaaaaaaaaa',
+      'aacaaaaaaaaa',
+      'aaaaaaaaaaaa',
+      '.aaaaaaaaaa.',
+      '..aaaaaaaa..',
+      '...aaaaaa...',
+      '....aaaa....',
+      '.....aa.....'
+    ],
+    palette: { a: '#ff5d74', b: '#ffcc48', c: '#ffd9de' }
+  },
+  [ROCK]: { // 바위 피부
+    icon: [
+      '............',
+      '....aaaa....',
+      '..aaaaabbb..',
+      '.aaacaabbbb.',
+      '.aaaacabbbb.',
+      'aaaaaacbbbbb',
+      'aaaaacabbbbb',
+      'aaaacaaabbbb',
+      'aaaaaaaabbbb',
+      '.aaaaaaabbb.',
+      '..aaaaabbb..',
+      '............'
+    ],
+    palette: { a: '#b4bcd8', b: '#8088ac', c: '#5c6288' }
+  },
+  [SHIELD]: { // 수정 보호막
+    icon: [
+      '....aaaa....',
+      '...abbbba...',
+      '..abcbbbba..',
+      '.abcbbbbbba.',
+      '.abcbbbbbba.',
+      '.abbbbbbbba.',
+      '.abbbbbbbba.',
+      '.abbbbbbcba.',
+      '..abbbbcba..',
+      '...abbbba...',
+      '....abba....',
+      '.....aa.....'
+    ],
+    palette: { a: '#d8fbff', b: '#5cc8f0', c: '#ffffff' }
+  },
+  [FROST]: { // 서리 결계
+    icon: [
+      '.....a......',
+      '...a.a.a....',
+      '....aaa.....',
+      '.a...a...a..',
+      '.aa..a..aa..',
+      '...a.a.a....',
+      'aaaaabaaaaa.',
+      '...a.a.a....',
+      '.aa..a..aa..',
+      '.a...a...a..',
+      '....aaa.....',
+      '...a.a.a....'
+    ],
+    palette: { a: '#a8e4ff', b: '#ffffff' }
+  },
+  [MOON]: { // 달빛 치유
+    icon: [
+      '....aaaa....',
+      '..aaaa......',
+      '.aaaa....b..',
+      '.aaa....bbb.',
+      'aaaa.....b..',
+      'aaaa........',
+      'aaaa........',
+      'aaaaa.......',
+      '.aaaaa....a.',
+      '.aaaaaaaaaa.',
+      '..aaaaaaaa..',
+      '....aaaa....'
+    ],
+    palette: { a: '#fff0a8', b: '#8ff0b0' }
+  },
+  [WINGS]: { // 요정의 날개
+    icon: [
+      '............',
+      'aa........aa',
+      'abba....abba',
+      'abbba..abbba',
+      'abbbbaabbbba',
+      '.abbbccbbba.',
+      '..aabccbaa..',
+      '..abbccbba..',
+      '.abba..abba.',
+      '.aba....aba.',
+      '..a......a..',
+      '............'
+    ],
+    palette: { a: '#ff9ad8', b: '#ffe0f4', c: '#ffcc48' }
+  },
+  [ICE]: { // 얼음 꽃
+    icon: [
+      '....aaaa....',
+      '....abba....',
+      '.aa.abba.aa.',
+      '.abbabbabba.',
+      '.aabbccbbaa.',
+      '..abccccba..',
+      '..abccccba..',
+      '.aabbccbbaa.',
+      '.abbabbabba.',
+      '.aa.abba.aa.',
+      '....abba....',
+      '....aaaa....'
+    ],
+    palette: { a: '#6fc4ff', b: '#e8fbff', c: '#ffe08a' }
+  },
+  [THORN]: { // 가시 덤불
+    icon: [
+      '..b.....b...',
+      '...aaaaa..b.',
+      '..aa...aaa..',
+      '.ba..cc..a..',
+      '.a..cddc.ab.',
+      '.a..cddc.a..',
+      'ba...cc..a..',
+      '.a......aab.',
+      '.aa....aa...',
+      '..aaaaaa....',
+      '.b..b...b...',
+      '............'
+    ],
+    palette: { a: '#6cb85a', b: '#faecc4', c: '#ff6084', d: '#ffb0c0' }
+  },
+  [HASTE]: { // 바람의 손길
+    icon: [
+      '......aaa...',
+      '.....a...a..',
+      '.........a..',
+      'bbbbbbbbb...',
+      '............',
+      'aaaaaaaaaa..',
+      '..........a.',
+      '.......a..a.',
+      '........aa..',
+      'bbbbbb......',
+      '......b.....',
+      '....bb......'
+    ],
+    palette: { a: '#c8ffd8', b: '#6fdc9c' }
+  },
+  [SANDS]: { // 시간의 모래
+    icon: [
+      '.cccccccccc.',
+      '..a......a..',
+      '..abbbbbba..',
+      '..abbbbbba..',
+      '...abbbba...',
+      '....abba....',
+      '....a.ba....',
+      '...a..b.a...',
+      '..a...b..a..',
+      '..a.bbbb.a..',
+      '..abbbbbba..',
+      '.cccccccccc.'
+    ],
+    palette: { a: '#d8fbff', b: '#ffd05c', c: '#9c6a44' }
+  },
+  [WHET]: { // 날카로운 숫돌
+    icon: [
+      '.........aa.',
+      '........aba.',
+      '.......aba..',
+      '..e...aba...',
+      '.....aba.e..',
+      '....aba.....',
+      '..ddba......',
+      '.dcccdd.....',
+      'dccccccdd...',
+      '.ddcccccccd.',
+      '...ddcccccd.',
+      '.....ddddd..'
+    ],
+    palette: { a: '#f0f8ff', b: '#a9bce0', c: '#9a86b8', d: '#6c5a8c', e: '#ffd05c' }
+  },
+  [MAGNET]: { // 별 자석
+    icon: [
+      '.bb......bb.',
+      '.bb......bb.',
+      '.aa..cc..aa.',
+      '.aa.cccc.aa.',
+      '.aa..cc..aa.',
+      '.aa......aa.',
+      '.aa......aa.',
+      '.aaa....aaa.',
+      '..aaaaaaaa..',
+      '...aaaaaa...',
+      '....aaaa....',
+      '............'
+    ],
+    palette: { a: '#ff5d74', b: '#dce8ff', c: '#ffe08a' }
+  },
+  [POWER]: { // 별의 힘
+    icon: [
+      '.....aa.....',
+      '.....aa.....',
+      '....abba....',
+      '....abba....',
+      'aaaabbbbaaaa',
+      '.aabbbbbbaa.',
+      '..abbbbbba..',
+      '...abbbba...',
+      '..aabbbbaa..',
+      '..aaa..aaa..',
+      '.aa......aa.',
+      '............'
+    ],
+    palette: { a: '#ffb83c', b: '#fff0a8' }
+  },
+  [HEAL]: { // 숲의 열매
+    icon: [
+      '......dd....',
+      '.....d.cc...',
+      '....d.cccc..',
+      '...d...cc...',
+      '..aaa.aaa...',
+      '.aabaaaaaa..',
+      '.abaaaaaaa..',
+      '.aaaaaaaaa..',
+      '.aaaaaaaaa..',
+      '..aaaaaaa...',
+      '...aaaaa....',
+      '............'
+    ],
+    palette: { a: '#ff6b7e', b: '#ffd9de', c: '#7ccf6a', d: '#9c6a44' }
+  }
+};
 
 export function gearIcon(id) {
-  return iconSvg(ICONS[id], 'ds-pixel', PALETTES[id]);
+  const { icon, palette } = artOf(id) ?? ICONS[id];
+  return iconSvg(icon, 'ds-pixel', palette);
+}
+
+export function evolutionIcon(id) {
+  const { evolutionIcon: icon, evolutionPalette: palette } = artOf(id);
+  return iconSvg(icon, 'ds-pixel', palette);
 }

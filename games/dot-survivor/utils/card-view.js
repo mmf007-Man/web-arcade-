@@ -1,7 +1,7 @@
 /**
  * 도트 서바이벌 - 시간을 멈추고 카드를 고르게 하는 화면의 틀
  *
- * 레벨업(level-up-view.js)과 무기 진화(evolution-view.js)가 함께 쓴다. 입력 보호, 터치, 키보드 규칙이 같다.
+ * 레벨업(level-up-view.js), 무기 진화(evolution-view.js), 용기의 나무(tree-view.js)가 함께 쓴다. 입력 보호, 터치, 키보드 규칙이 같다.
  * 물려받는 쪽은 카드 버튼에 data-index를 붙여 cardsEl에 그리고, 고른 번호를 onPick(번호)으로 받는다.
  *
  * 잘못 고르지 않게 하는 장치
@@ -9,9 +9,7 @@
  *   - 카드 위에서 누르기 시작한 손가락만 인정한다. 이동하던 손가락을 카드 위에서 떼도 골라지지 않는다.
  */
 
-import {
-  GEAR, MAX_ATTACKS, MAX_DEFENSES, ATTACK_IDS, DEFENSE_IDS, SUPPORT_IDS
-} from '../logic/gear.js';
+import { GEAR, MAX_ATTACKS, MAX_DEFENSES, MAX_SUPPORTS, ATTACK_IDS, DEFENSE_IDS, SUPPORT_IDS } from '../logic/gear.js';
 import { EVOLUTIONS } from '../logic/evolutions.js';
 import { gearIcon, evolutionIcon } from './gear-icons.js';
 
@@ -89,7 +87,7 @@ export class CardView {
   _renderOwned(growth) {
     this.ownedEl.innerHTML = this._slotsHtml(growth, '공격', ATTACK_IDS, MAX_ATTACKS) +
       this._slotsHtml(growth, '방어', DEFENSE_IDS, MAX_DEFENSES) +
-      this._slotsHtml(growth, '보조', SUPPORT_IDS, SUPPORT_IDS.length);
+      this._slotsHtml(growth, '보조', SUPPORT_IDS, MAX_SUPPORTS);
   }
 
   _slotsHtml(growth, label, ids, slots) {
@@ -109,8 +107,14 @@ export class CardView {
     return `<span class="ds-slots"><span class="ds-slots-label">${label}</span>${cells.join('')}</span>`;
   }
 
+  /** 화살표 키로 오가는 버튼. 카드가 아닌 것이 섞인 화면은 이것을 바꿔 쓴다 */
   _cards() {
     return [...this.cardsEl.children];
+  }
+
+  /** 숫자 키 n(0부터)으로 고르는 버튼 */
+  _cardOfKey(n) {
+    return this._cards()[n];
   }
 
   _select(index) {
@@ -144,7 +148,8 @@ export class CardView {
     const cards = this._cards();
     const focused = document.activeElement;
     if (e.code in PICK_KEYS) {
-      if (!e.repeat && cards[PICK_KEYS[e.code]]) this._activate(cards[PICK_KEYS[e.code]]);
+      const card = this._cardOfKey(PICK_KEYS[e.code]);
+      if (!e.repeat && card) this._activate(card);
     } else if (e.code in MOVE_STEPS) {
       if (!e.repeat) {
         const at = cards.indexOf(focused);

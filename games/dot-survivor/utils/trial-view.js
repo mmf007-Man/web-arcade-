@@ -9,7 +9,7 @@ import {
   TRIAL_KINDS, TRIAL_RADIUS, TRIAL_HOLD_TIME, TRIAL_AWAY_TIME, TRIAL_OFFER, TRIAL_ACTIVE
 } from '../logic/trials.js';
 import { TRIAL_ICONS, TRIAL_COLORS, COURAGE_ICON, iconSvg } from './icons.js';
-import { TILT } from './sprites.js';
+import { TILT } from './sprite-bake.js';
 
 /* ──────────────────────────────────────────
    조절용 수치 (CSS px, 초)

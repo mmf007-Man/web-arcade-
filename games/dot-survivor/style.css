@@ -1105,6 +1105,10 @@
   }
 }
 
+.ds-evolve.many .ds-level-foot {
+  display: none;
+}
+
 /* 지금 무기와 짝 → 진화한 무기 */
 .ds-evo-change {
   display: flex;
@@ -1189,6 +1193,284 @@
 .ds-low .ds-evo-name {
   font-size: 17px;
 }
+
+/* ──────────────────────────────────────────
+   8. 용기의 나무
+   세 가지가 나란히 서고 아래에서 위로 자란다. 칸의 자리는 utils/tree-view.js가 정한다
+   ────────────────────────────────────────── */
+.ds-tree {
+  background: radial-gradient(circle at bottom, rgba(38, 84, 66, 0.94), rgba(18, 18, 44, 0.94) 75%);
+}
+
+.ds-tree-steps {
+  display: grid;
+  grid-template-rows: auto auto auto auto 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 6px;
+  width: 100%;
+  max-width: 440px;
+  animation: ds-level-in 0.3s ease-out;
+}
+
+.ds-tree-step,
+.ds-tree-branch {
+  --ds-branch-color: #86f0cc;
+}
+
+.ds-tree-step.hunter,
+.ds-tree-branch.hunter {
+  --ds-branch-color: #ffb454;
+}
+
+.ds-tree-step.valor,
+.ds-tree-branch.valor {
+  --ds-branch-color: #ff8a9c;
+}
+
+.ds-root .ds-tree-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 5px;
+  background: #1b1735;
+  border: 2px solid #4d4670;
+  border-radius: 7px;
+  color: #b9b0d2;
+  font-size: 11px;
+  line-height: 14px;
+  text-align: left;
+}
+
+/* 아래 칸으로 이어지는 줄기 */
+.ds-tree-step::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 2px);
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 10px;
+  background: #4d4670;
+}
+
+.ds-tree-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1px 6px;
+}
+
+.ds-tree-name {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ds-tree-badge {
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 낱말 단위로 줄을 바꾸고, 한 낱말이 칸보다 길 때만 중간에서 나눈다 */
+.ds-tree-text {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 숫자 키 안내는 글을 가리지 않게 모서리에 걸친다 */
+.ds-tree-step .ds-pick-key {
+  top: -9px;
+  right: 6px;
+  bottom: auto;
+  padding: 0 5px;
+  background: #1e1434;
+  border-radius: 3px;
+  color: #ffd05c;
+}
+
+/* 잠긴 것: 어둡고 점선 */
+.ds-root .ds-tree-step.locked {
+  border-style: dashed;
+}
+
+.ds-tree-step.locked .ds-tree-badge {
+  padding: 0;
+}
+
+/* 차례는 되었지만 용기가 모자란 것 */
+.ds-root .ds-tree-step.poor {
+  border-color: var(--ds-branch-color);
+  border-style: dashed;
+  color: #e6def8;
+}
+
+.ds-tree-step.poor .ds-tree-badge {
+  padding: 0;
+  color: var(--ds-branch-color);
+}
+
+/* 지금 찍을 수 있는 것: 밝은 테두리와 빛 */
+.ds-root .ds-tree-step.open {
+  background: #3d3168;
+  border-color: #fff6e0;
+  box-shadow: 0 0 0 2px var(--ds-branch-color), 0 0 14px 2px var(--ds-branch-color);
+  color: #fff6e0;
+}
+
+.ds-tree-step.open .ds-tree-badge {
+  background: #ffd05c;
+  color: #1e1434;
+  font-weight: 900;
+}
+
+.ds-root .ds-tree-step.open:focus {
+  outline: 3px solid #fff6e0;
+  outline-offset: 3px;
+  background: #54458a;
+}
+
+.ds-tree-step.open:active {
+  background: #54458a;
+}
+
+/* 찍은 것: 가지의 색으로 가득 찬다 */
+.ds-root .ds-tree-step.taken {
+  background: var(--ds-branch-color);
+  border-color: var(--ds-branch-color);
+  color: #1e1434;
+}
+
+.ds-tree-step.taken::after,
+.ds-tree-step.open::after,
+.ds-tree-step.poor::after {
+  background: var(--ds-branch-color);
+}
+
+.ds-tree-step.taken .ds-tree-badge {
+  background: #1e1434;
+  color: var(--ds-branch-color);
+}
+
+.ds-tree-branch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 4px;
+  color: var(--ds-branch-color);
+  font-size: 12px;
+  line-height: 15px;
+  text-align: center;
+}
+
+.ds-tree-branch b {
+  white-space: nowrap;
+}
+
+.ds-tree-branch small {
+  color: #d3cbe8;
+  font-size: 11px;
+}
+
+/* 세 가지가 모이는 밑동 */
+.ds-tree-trunk {
+  position: relative;
+  grid-area: 5 / 1 / 6 / 4;
+  margin: -4px 16.6% 0;
+  border: 6px solid #9c6a44;
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+}
+
+.ds-tree-trunk::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 14px;
+  background: #9c6a44;
+}
+
+.ds-tree-courage {
+  color: #ffd05c;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ds-tree-courage b {
+  font-size: 20px;
+}
+
+.ds-tree-courage .ds-pixel {
+  margin-right: 5px;
+  font-size: 20px;
+}
+
+.ds-root .ds-tree-close:focus {
+  outline: 3px solid #fff6e0;
+}
+
+/* 주인공 머리 위에 잠깐 뜨는 말. 높이는 utils/pop-view.js가 정한다 */
+.ds-pop {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  color: #fff6e0;
+  font-size: 18px;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: -2px 0 #1e1434, 2px 0 #1e1434, 0 -2px #1e1434, 0 2px #1e1434, 0 3px 4px rgba(30, 20, 52, 0.8);
+  pointer-events: none;
+  animation: ds-pop-up 0.8s ease-out both;
+}
+
+.ds-pop.dodge {
+  color: #ffc4ea;
+}
+
+.ds-pop.wind {
+  color: #9dffdc;
+}
+
+.ds-pop.hunter {
+  color: #ffc46a;
+}
+
+.ds-pop.valor {
+  color: #ff9cac;
+}
+
+@keyframes ds-pop-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.7);
+  }
+
+  25% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.15);
+  }
+
+  75% {
+    opacity: 1;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+/* ──────────────────────────────────────────
+   9. 가로로 긴 화면과 낮은 화면
+   ────────────────────────────────────────── */
 
 /* 가로로 긴 화면에서는 카드를 나란히 놓는다 */
 .ds-wide .ds-level-cards,
@@ -1346,16 +1628,53 @@
 }
 
 .ds-low.ds-wide .ds-level-owned {
-  gap: 4px 8px;
+  gap: 4px 7px;
+}
+
+.ds-low.ds-wide .ds-slots {
+  gap: 3px;
 }
 
 .ds-low.ds-wide .ds-slot {
-  width: 34px;
-  font-size: 15px;
+  width: 32px;
+  font-size: 14px;
+}
+
+/* 용기의 나무: 가로로 길면 넓게, 낮으면 촘촘하게 놓는다 */
+.ds-wide .ds-tree-steps {
+  max-width: 720px;
+}
+
+.ds-low .ds-tree-steps {
+  grid-template-rows: auto auto auto auto 7px;
+  gap: 7px 8px;
+}
+
+.ds-low .ds-tree-step {
+  gap: 0;
+  padding: 3px 6px;
+}
+
+.ds-low .ds-tree-step::after {
+  height: 7px;
+}
+
+.ds-low .ds-tree-trunk {
+  margin-top: -3px;
+}
+
+.ds-low .ds-tree-trunk::after {
+  height: 9px;
+}
+
+.ds-low .ds-tree-courage {
+  font-size: 13px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ds-level-cards,
+  .ds-tree-steps,
+  .ds-pop,
   .ds-mark-bat,
   .ds-evo-to,
   .ds-root .ds-evo {

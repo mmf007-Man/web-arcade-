@@ -13,6 +13,8 @@ import {
   SLIME, KING, GOLEM, HERO_RADIUS, BOSS_RADIUS, TAU, EVENT_BOSS_COME, EVENT_BOSS_DOWN, PHASE_WALK, PHASE_AIR,
   angleGap, isBoss
 } from './constants.js';
+import { NO_WEAPON } from './ids.js';
+import { GEAR } from './gear.js';
 import { hpFactor, damageFactor } from './waves.js';
 import { Zone } from './zones.js';
 import { King } from './king.js';
@@ -95,7 +97,7 @@ export class Bosses {
     const { world } = this;
     const slot = this.slots.find(({ index }) => index < 0);
     if (!slot) return;
-    if (world.room() < 1) world.dropFarthestSlime();
+    if (world.crowd.room() < 1) world.crowd.dropFarthest();
     const { wave, night } = world.waves;
     const kind = night % 2 ? KING : GOLEM;
     const boss = this.kinds[kind];
@@ -222,10 +224,14 @@ export class Bosses {
     return total;
   }
 
-  /** i번 보스가 무기에 맞았을 때 받는 피해의 비율 */
-  takenFactor(i, weapon) {
+  /**
+   * 무기에 맞았을 때 받는 피해의 비율. 큰 몸에는 한꺼번에 던진 단검이 다 맞고 도끼는 여럿이라도 한 번만 맞아,
+   * 그대로 두면 무기끼리 차이가 커진다.
+   */
+  takenFactor(weapon) {
+    if (weapon === NO_WEAPON) return 1;
     const { bossFactor = 1 } = this.world.growth.stats(weapon) ?? {};
-    return this.kinds[this.world.eKind[i]].taken[weapon] * bossFactor;
+    return GEAR[weapon].bossTaken * bossFactor;
   }
 
   /** 큰 몸이 내내 하얗게 보이지 않도록 간격을 두고 번쩍인다. 밀려나는 것도 아주 조금이다 */

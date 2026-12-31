@@ -17,6 +17,7 @@ export const GOLEM_FRAMES = 5;
 
 const HALF = 25;
 const HEIGHT = 58;
+export const GOLEM_SIZE = { half: HALF, height: HEIGHT }; // 만들기 전에 그림 크기를 정할 때 쓴다
 
 /** 돌 벽돌의 색. 줄눈이 층마다 어긋난다 */
 function brick(x, y, z) {
@@ -31,8 +32,10 @@ function brick(x, y, z) {
 /** 모서리를 둥글린 돌덩이 */
 function addStone(m, cx, cy, cz, rx, ry, rz, color = brick) {
   m.fill(cx - rx, cx + rx, cy - ry, cy + ry, cz - rz, cz + rz, (x, y, z) => {
-    const d = ((x - cx) / (rx + 0.3)) ** 4 + ((y - cy) / (ry + 0.3)) ** 4 + ((z - cz) / (rz + 0.3)) ** 4;
-    if (d > 1.15) return 0;
+    const dx = ((x - cx) / (rx + 0.3)) ** 2;
+    const dy = ((y - cy) / (ry + 0.3)) ** 2;
+    const dz = ((z - cz) / (rz + 0.3)) ** 2;
+    if (dx * dx + dy * dy + dz * dz > 1.15) return 0;
     return typeof color === 'function' ? color(x, y, z) : color;
   });
 }
@@ -73,7 +76,8 @@ function addArm(m, side, frame) {
   addStone(m, side * 18, swing + 1, 9, 5, 8, 5);
 }
 
-export function buildGolem(frame) {
+/** 거인은 커서 만드는 데 오래 걸리므로, 부위마다 한 번 쉰다. 다 만들면 모형을 돌려준다 */
+export function* buildGolem(frame) {
   const m = new VoxelModel(HALF, HEIGHT);
   const isLeft = frame === GOLEM_LEFT;
   const isRight = frame === GOLEM_RIGHT;
@@ -82,13 +86,20 @@ export function buildGolem(frame) {
   const lean = isSmash ? 4 : 0;
 
   addLeg(m, -1, isLeft ? 5 : (isRight ? -4 : 0), isLeft ? 2 : 0);
+  yield;
   addLeg(m, 1, isRight ? 5 : (isLeft ? -4 : 0), isRight ? 2 : 0);
+
+  yield;
 
   // 몸통: 어깨로 갈수록 넓어진다
   addStone(m, 0, lean * 0.4, 15 - low * 0.5, 13, 13, 5);
+  yield;
   addStone(m, 0, lean * 0.5, 25 - low, 16, 15, 7);
+  yield;
   addArm(m, -1, frame);
+  yield;
   addArm(m, 1, frame);
+  yield;
 
   // 머리와, 그 위에 남은 탑의 성벽
   const headY = 5 + lean;
@@ -103,6 +114,8 @@ export function buildGolem(frame) {
     return isRim && !isGap ? C.ruinLight : 0;
   });
 
+  yield;
+
   // 위를 향한 돌에 낀 이끼. 어깨와 머리 가장자리에서 흘러내린다
   m.fill(-HALF, HALF, -HALF, HALF, 14, HEIGHT - 1, (x, y, z) => {
     if (!m.get(x, y, z) || m.get(x, y, z + 1)) return 0;
@@ -112,6 +125,8 @@ export function buildGolem(frame) {
     for (let k = 1; k <= Math.floor(n * 4); k++) m.paint(x, y, z - k, C.ruinMoss);
     return color;
   });
+
+  yield;
 
   // 얼굴: 움푹한 그늘 속에서 빛나는 동그란 눈, 가슴에는 옥빛 룬
   for (let x = -6; x <= 6; x++) {

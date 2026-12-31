@@ -66,8 +66,9 @@ export class Stars {
     for (let f = 0; f < this.fields.length; f++) this.fields[f][i] = this.fields[f][last];
   }
 
-  /** 끌어당기고, 이번에 주운 경험치를 돌려준다 */
-  step(dt, heroX, heroY) {
+  /** 끌어당기고, 이번에 주운 경험치를 돌려준다. pullFactor는 끌어당기는 거리에 곱한다 */
+  step(dt, heroX, heroY, pullFactor = 1) {
+    const pull = PULL_RADIUS * pullFactor;
     let gained = 0;
     for (let i = this.count - 1; i >= 0; i--) {
       this.px[i] = this.x[i];
@@ -76,7 +77,7 @@ export class Stars {
       const dy = heroY - this.y[i];
       const d2 = dx * dx + dy * dy;
       if (!this.speed[i]) {
-        if (d2 > PULL_RADIUS * PULL_RADIUS) continue;
+        if (d2 > pull * pull) continue;
         this.speed[i] = PULL_START;
       }
       this.speed[i] += PULL_ACCEL * dt;

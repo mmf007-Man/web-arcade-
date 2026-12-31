@@ -11,7 +11,6 @@
  */
 
 import { GOLEM, TAU, EVENT_DUST, EVENT_SLAM, PHASE_WALK, PHASE_AIM, PHASE_LAND } from './constants.js';
-import { SWORD, AXE, FIRE, DAGGER } from './gear.js';
 import { ZONE_BAND, ZONE_RING } from './zones.js';
 
 /* ──────────────────────────────────────────
@@ -20,8 +19,6 @@ import { ZONE_BAND, ZONE_RING } from './zones.js';
 const HP = 1600;                  // 웨이브의 배율을 곱하기 전
 const DAMAGE = 14;                // 몸에 닿았을 때
 const SLAM_DAMAGE = 24;           // 띠와 고리에 맞았을 때
-// 무기마다 받는 피해의 비율. 까닭은 슬라임 대왕과 같다
-const TAKEN = { [SWORD]: 1.5, [AXE]: 2.5, [FIRE]: 1.7, [DAGGER]: 0.6 };
 
 // 걷기
 const WALK_SPEED = 26;
@@ -58,7 +55,6 @@ export class Golem {
     this.world = bosses.world;
     this.hp = HP;
     this.damage = DAMAGE;
-    this.taken = TAKEN;
     this.speed = WALK_SPEED;
     this.splitCount = 0;
   }

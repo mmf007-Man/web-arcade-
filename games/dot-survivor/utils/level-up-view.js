@@ -5,7 +5,8 @@
  * 입력과 화면의 틀은 card-view.js가 맡는다. 무기 진화의 짝이 있는 카드에는 짝을 함께 적어 미리 고를 수 있게 한다.
  */
 
-import { GEAR, GEAR_COUNT, MAX_LEVEL, isAttack, isSupport } from '../logic/gear.js';
+import { GEAR, isAttack, isDefense, isSupport, hasLevels } from '../logic/gear.js';
+import { MAX_LEVEL } from '../logic/levels.js';
 import { CardView } from './card-view.js';
 import { gearIcon } from './gear-icons.js';
 import { STAR_ICON, iconSvg } from './icons.js';
@@ -20,7 +21,7 @@ const REROLL_GUARD_MS = 250;
 function cardKind(id) {
   if (isAttack(id)) return 'attack';
   if (isSupport(id)) return 'support';
-  return id < GEAR_COUNT ? 'defense' : 'extra';
+  return isDefense(id) ? 'defense' : 'extra';
 }
 
 export class LevelUpView extends CardView {
@@ -62,7 +63,7 @@ export class LevelUpView extends CardView {
     const gear = GEAR[id];
     let step = '추가';
     let pips = '';
-    if (id < GEAR_COUNT) {
+    if (hasLevels(id)) {
       const next = growth.levels[id] + 1;
       step = next === 1 ? '새로 얻기' : `레벨 ${next - 1} → ${next}`;
       const dots = Array.from({ length: MAX_LEVEL }, (_, n) => {
@@ -89,12 +90,12 @@ export class LevelUpView extends CardView {
 
   /** 진화 짝. 이미 가졌으면 색을 채워 눈에 띄게 한다 */
   _pairHtml(growth, id) {
-    const pair = growth.pairOf(id);
+    const pair = growth.pairsOf(id);
     if (!pair) return '';
-    const name = `${gearIcon(pair.id)}${GEAR[pair.id].name}`;
+    const names = pair.ids.map((other) => `${gearIcon(other)}${GEAR[other].name}`).join(' ');
     return pair.isOwned
-      ? `<span class="ds-pick-pair owned">진화 짝 ${name} 있음!</span>`
-      : `<span class="ds-pick-pair">진화 짝: ${name}</span>`;
+      ? `<span class="ds-pick-pair owned">진화 짝 ${names} 있음!</span>`
+      : `<span class="ds-pick-pair">진화 짝: ${names}</span>`;
   }
 
   _press(button) {

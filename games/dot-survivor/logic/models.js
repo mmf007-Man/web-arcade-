@@ -109,7 +109,61 @@ const COLOR_TABLE = {
   ruinSeam: [92, 74, 72],
   ruinMoss: [112, 176, 78],
   ruinMossLight: [160, 212, 96],
-  ruinRune: [92, 255, 196, 1]
+  ruinRune: [92, 255, 196, 1],
+  // 달빛 치유, 요정의 날개, 가시 덤불
+  moon: [255, 246, 176, 1],
+  fairy: [255, 176, 224, 1],
+  vine: [74, 132, 66],
+  vineLight: [128, 186, 84],
+  thornTip: [250, 236, 196, 1],
+  rose: [255, 96, 132],
+  // 은빛 창과 성기사의 돌격창
+  lanceShaft: [72, 92, 168],
+  lanceGlow: [206, 236, 255, 1],
+  paladin: [250, 242, 222],
+  paladinGold: [255, 212, 98, 1],
+  // 대지의 망치와 대지의 분노
+  hammerStone: [184, 158, 122],
+  hammerDark: [118, 94, 82],
+  hammerRune: [255, 226, 128, 1],
+  // 별빛 구슬과 은하수
+  orbCore: [255, 255, 255, 1],
+  orbShell: [196, 178, 255, 1],
+  galaxyTail: [122, 110, 246, 1],
+  galaxyPink: [255, 158, 236, 1],
+  // 초승달 부메랑과 눈보라 초승달
+  crescent: [255, 236, 176],
+  crescentDark: [214, 168, 104],
+  blizzard: [150, 226, 255],
+  blizzardDeep: [92, 122, 232],
+  // 별똥별과 유성우. 줍는 별 조각과 헷갈리지 않게 남보랏빛으로 한다
+  meteorBody: [188, 164, 255, 1],
+  meteorTip: [250, 244, 255, 1],
+  meteorTail: [128, 112, 246, 1],
+  meteorMoon: [255, 240, 190, 1],
+  // 통통 버섯공과 버섯 대행진
+  puffCap: [240, 88, 80],
+  puffSpot: [255, 250, 236],
+  puffStem: [255, 232, 204],
+  puffKing: [150, 96, 226],
+  puffKingSpot: [255, 216, 96],
+  sporeMint: [104, 222, 178],
+  sporeGold: [255, 196, 84],
+  sporePink: [255, 142, 186],
+  // 반짝이 꽃밭과 장미 미궁
+  gardenPink: [255, 160, 210],
+  gardenYellow: [255, 228, 116],
+  gardenSky: [170, 212, 255],
+  gardenLeaf: [112, 204, 108],
+  roseRed: [226, 40, 84],
+  roseLight: [255, 116, 142],
+  roseVine: [62, 120, 66],
+  // 씨앗 폭탄과 서리 씨앗
+  seedShell: [196, 134, 76],
+  seedCap: [122, 80, 54],
+  seedSprout: [158, 234, 92, 1],
+  frostSeed: [150, 214, 255],
+  frostSeedCore: [240, 253, 255, 1]
 };
 
 const COLOR_NAMES = Object.keys(COLOR_TABLE);
@@ -455,10 +509,21 @@ export function buildGrass(variant) {
 }
 
 /** 파편 색. 0~3 슬라임, 4 별 조각, 5 망토, 6 먼지, 7~8 성공 불꽃, 9~10 폭발, 11 보호막, 12~15 박쥐,
-    16~19 거인의 돌조각, 20~22 수정, 23~25 불사조 */
+    16~19 거인의 돌조각, 20~22 수정, 23~25 불사조, 26~27 바람, 28 달빛, 29 날개, 30~31 얼음, 32~34 가시 덤불.
+    그 뒤의 무기별 색은 번호를 적지 않고 SHARD_COLORS.indexOf()로 찾는다 */
 export const SHARD_COLORS = [
   C.slime, C.slimeLow, C.slimeTop, C.slimeGloss, C.starGold, C.cape, C.dust, C.gold, C.orbLight,
   C.ember, C.flame, C.orb, C.batBody, C.batWingBone, C.batWing, C.batEye,
   C.ruin, C.ruinDark, C.ruinLight, C.ruinMoss, C.crystal, C.crystalPink, C.crystalLight,
-  C.phoenixRed, C.flame, C.flameCore
+  C.phoenixRed, C.flame, C.flameCore, C.wind, C.steelEdge, C.moon, C.fairy, C.ice, C.iceEdge,
+  C.vineLight, C.thornTip, C.rose,
+  C.lanceGlow, C.paladinGold, C.hammerStone, C.hammerDark, C.hammerRune, C.orbShell, C.galaxyTail, C.galaxyPink,
+  C.crescent, C.blizzard, C.blizzardDeep, C.crystalLight,
+  C.meteorBody, C.meteorTip, C.meteorMoon,
+  C.puffCap, C.puffSpot, C.puffStem,
+  C.sporeMint, C.sporeGold, C.sporePink,
+  C.gardenPink, C.gardenYellow, C.gardenSky,
+  C.roseRed, C.roseLight, C.roseVine,
+  C.seedSprout, C.seedShell, C.seedCap,
+  C.frostSeed, C.frostSeedCore
 ];

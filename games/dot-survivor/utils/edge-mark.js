@@ -5,7 +5,7 @@
  */
 
 import { iconSvg } from './icons.js';
-import { TILT } from './sprites.js';
+import { TILT } from './sprite-bake.js';
 
 /* ──────────────────────────────────────────
    조절용 수치 (CSS px)

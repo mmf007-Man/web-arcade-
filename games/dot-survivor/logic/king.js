@@ -11,7 +11,6 @@
 import {
   SLIME, KING, TAU, EVENT_SLAM, PHASE_WALK, PHASE_AIM, PHASE_AIR, PHASE_LAND
 } from './constants.js';
-import { SWORD, AXE, FIRE, DAGGER } from './gear.js';
 import { ZONE_CIRCLE } from './zones.js';
 
 /* ──────────────────────────────────────────
@@ -21,8 +20,6 @@ const HP = 900;                   // 웨이브의 배율을 곱하기 전
 const DAMAGE = 12;                // 몸에 닿았을 때
 const SLAM_DAMAGE = 22;           // 내려찍기에 맞았을 때
 export const SLAM_RADIUS = 36;    // 예고 원의 반지름이자 피해 범위
-// 무기마다 받는 피해의 비율. 큰 몸에는 한꺼번에 던진 단검이 다 맞고 도끼는 여럿이라도 한 번만 맞아 차이가 커진다
-const TAKEN = { [SWORD]: 1.5, [AXE]: 2.5, [FIRE]: 1.7, [DAGGER]: 0.6 };
 
 // 걷기
 const WALK_SPEED = 24;
@@ -50,7 +47,6 @@ export class King {
     this.world = bosses.world;
     this.hp = HP;
     this.damage = DAMAGE;
-    this.taken = TAKEN;
     this.speed = WALK_SPEED;
     this.splitCount = SPLIT_COUNT;
   }
@@ -144,11 +140,11 @@ export class King {
   /** 쓰러진 자리에서 작은 슬라임으로 갈라진다 */
   burst(x, y) {
     const { world } = this;
-    const count = Math.min(SPLIT_COUNT, world.room());
+    const count = Math.min(SPLIT_COUNT, world.crowd.room());
     const turn = world.random() * TAU;
     for (let n = 0; n < count; n++) {
       const angle = turn + (n / count) * TAU;
-      const i = world.addEnemy();
+      const i = world.crowd.add();
       world.putEnemy(i, x + Math.cos(angle) * SPLIT_RADIUS, y + Math.sin(angle) * SPLIT_RADIUS);
       world.evx[i] = Math.cos(angle) * SPLIT_PUSH;
       world.evy[i] = Math.sin(angle) * SPLIT_PUSH;

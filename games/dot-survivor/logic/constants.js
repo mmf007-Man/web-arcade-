@@ -29,7 +29,7 @@ export const EVENT_HIT = 0;
 export const EVENT_KILL = 1;
 export const EVENT_HURT = 2;
 export const EVENT_DUST = 3;          // 시련의 원 자리에서 나무·바위를 치울 때
-export const EVENT_BLAST = 4;         // 불덩이가 터질 때
+export const EVENT_WEAPON = 4;        // 무기의 효과가 터질 때. 종류 칸에 무기의 번호를 담는다
 export const EVENT_SHIELD_HIT = 5;    // 보호막이 피해를 모두 막았을 때
 export const EVENT_SHIELD_BREAK = 6;
 export const EVENT_TRIAL_APPEAR = 7;
@@ -45,7 +45,13 @@ export const EVENT_BOSS_DOWN = 16;
 export const EVENT_SLAM = 17;         // 보스가 내려찍을 때
 export const EVENT_CHEST = 18;        // 보물 상자를 열었을 때. 종류 칸에 강해진 무기의 번호를 담는다
 export const EVENT_EVOLVE = 19;       // 무기가 진화했을 때. 종류 칸에 그 무기의 번호를 담는다
-export const EVENT_STORM = 20;        // 수정 폭풍이 터질 때
+export const EVENT_GRAZE = 20;        // 용기의 나무: 적을 스쳐 지나갔을 때
+export const EVENT_FRENZY = 21;       // 용기의 나무: 사냥의 기세가 켜질 때
+export const EVENT_LAST = 22;         // 용기의 나무: 체력이 적어 마지막 힘이 켜질 때
+export const EVENT_DODGE = 23;        // 요정의 날개로 피했을 때
+export const EVENT_HEAL = 24;         // 달빛 치유로 회복했을 때
+export const EVENT_FREEZE = 25;       // 얼음 꽃이 필 때
+export const EVENT_THORN = 26;        // 가시 덤불이 찌를 때
 
 /** 각도 차이를 -π ~ π로 맞춘다 */
 export function angleGap(from, to) {

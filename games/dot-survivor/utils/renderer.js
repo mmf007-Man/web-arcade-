@@ -7,7 +7,9 @@
  *   - 실제로 칠하는 픽셀 수는 화면보다 훨씬 적다.
  */
 
-import { TILT, HERO_DIRS, SLIME_DIRS, BAT_DIRS, STAR_DIRS, DECOR_TURNS } from './sprites.js';
+import { TILT, dirIndex } from './sprite-bake.js';
+import { HERO_DIRS, SLIME_DIRS, BAT_DIRS, STAR_DIRS, DECOR_TURNS } from './sprites.js';
+import { SHADOW_HERO, SHADOW_SLIME, SHADOW_TREE, SHADOW_ROCK, SHADOW_BAT } from './ground-sprites.js';
 import { FLOOR_W, FLOOR_H } from './floor-sprites.js';
 import { GearView, MAX_GEAR_ITEMS } from './gear-view.js';
 import { BossPainter } from './boss-painter.js';
@@ -18,7 +20,8 @@ import {
   HERO_WALK_FRAMES, HERO_IDLE_FRAMES, HERO_FRAMES,
   SLIME_NORMAL, SLIME_SOFT, SLIME_FLAT, SLIME_TALL, SLIME_FRAMES
 } from '../logic/models.js';
-import { MAX_ENEMIES, HOP_GROUND } from '../logic/world.js';
+import { MAX_ENEMIES } from '../logic/world.js';
+import { HOP_GROUND } from '../logic/crowd.js';
 import { MAX_DECOR, DECOR_TREE, DECOR_ROCK } from '../logic/decor.js';
 import { STAR_FALL_TIME } from '../logic/waves.js';
 import {
@@ -41,6 +44,7 @@ const BAT_BOB = 1.5;              // 날갯짓에 맞춰 오르내리는 높이
 const BAT_FLAP = [0, 1, 2, 1];    // 날갯짓 한 번에 보여 줄 장면
 const BLINK_TIME = 0.07;          // 맞은 뒤 깜빡이는 간격
 const HURT_WHITE_TIME = 0.42;     // 무적 시간이 이보다 많이 남아 있으면 하얗게 번쩍인다
+const GHOST_ALPHA = 0.55;         // 요정의 날개로 피한 뒤 무적인 동안의 진하기
 const TREE_HIDE_ALPHA = 0.38;     // 나무가 주인공을 가릴 때의 진하기
 const TREE_HIDE_X = 24;
 const TREE_HIDE_Y = 60;
@@ -51,20 +55,13 @@ const STAR_FALL_SPIN = 20;        // 큰 별이 1초에 넘기는 장면 수
 const RING_FADE_TIME = 0.35;      // 시련의 원이 서서히 나타나는 시간
 const RING_WARN_TIME = 3;         // 사라지기 전에 깜빡이는 시간
 
-const SHADOW_HERO = 0;
-const SHADOW_SLIME = 1;
-const SHADOW_TREE = 2;
-const SHADOW_ROCK = 3;
-const SHADOW_BAT = 4;
+// 줄에 거는 번호: 주인공, 적, 무기와 별 조각, 장식의 차례
+const ENEMY_BASE = 1;
+const GEAR_BASE = ENEMY_BASE + MAX_ENEMIES;
+const DECOR_BASE = GEAR_BASE + MAX_GEAR_ITEMS;
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
-
-/** 각도를 dirs개 방향 중 가장 가까운 번호로 바꾼다 */
-function dirIndex(angle, dirs) {
-  const i = Math.round((angle / TAU) * dirs) % dirs;
-  return i < 0 ? i + dirs : i;
-}
 
 /** 뛰기 진행도에 맞는 슬라임 장면 */
 function hopFrame(hop) {
@@ -97,11 +94,12 @@ export class Renderer {
     this.sheet = sheet;
     this.k = 2;
     this.visibleEnemies = 0;
+    this.clock = 0;               // 지금 그리는 화면의 시계(초)
 
     // 앞뒤 순서: 캔버스의 가로줄마다 그릴 것을 걸어 두었다가 위에서부터 꺼낸다. 비교 정렬이 필요 없다
     this.rowHead = new Int16Array(0);
-    this.itemNext = new Int16Array(1 + MAX_ENEMIES + MAX_GEAR_ITEMS + MAX_DECOR);
-    this.gearView = new GearView(this);
+    this.itemNext = new Int16Array(DECOR_BASE + MAX_DECOR);
+    this.gearView = new GearView(this, GEAR_BASE);
     this.bossPainter = new BossPainter(this);
     this.zonePainter = new ZonePainter(this);
   }
@@ -138,15 +136,15 @@ export class Renderer {
     };
   }
 
-  /** 시트의 그림 하나를 (x, y) 발밑 기준으로 찍는다. x, y는 캔버스 픽셀. 따로 만든 그림이면 image로 받는다 */
-  put(group, index, x, y, image = this.sheet.image) {
+  /** 묶음의 그림 하나를 (x, y) 발밑 기준으로 찍는다. x, y는 캔버스 픽셀 */
+  put(group, index, x, y) {
     const { k } = this;
     const dx = x - group.ax * k;
     const dy = y - group.ay * k;
     const dw = group.w * k;
     const dh = group.h * k;
     if (dx >= this.w || dy >= this.h || dx + dw <= 0 || dy + dh <= 0) return false;
-    this.ctx.drawImage(image, group.sx[index], group.sy[index], group.w, group.h, dx, dy, dw, dh);
+    this.ctx.drawImage(group.image, group.sx[index], group.sy[index], group.w, group.h, dx, dy, dw, dh);
     return true;
   }
 
@@ -182,7 +180,9 @@ export class Renderer {
 
   /** alpha는 직전 상태와 현재 상태 사이의 위치(0~1), clock은 화면 시계(초) */
   draw(world, shards, alpha, clock) {
-    const { ctx, sheet, k } = this;
+    const { ctx, k } = this;
+    const { core } = this.sheet;
+    this.clock = clock;
     const heroX = lerp(world.px, world.x, alpha);
     const heroY = lerp(world.py, world.y, alpha);
     this.heroX = heroX;
@@ -197,28 +197,25 @@ export class Renderer {
     this.rowHead.fill(-1);
 
     // 1. 그림자는 모두 물체보다 먼저 그려, 앞쪽 그림자가 뒤쪽 몸통을 덮지 않게 한다
-    const enemyBase = 1;
-    const gearBase = enemyBase + MAX_ENEMIES;
-    const decorBase = gearBase + MAX_GEAR_ITEMS;
     const { decor } = world;
     for (let i = 0; i < decor.count; i++) {
       const x = this.screenX(decor.x[i]);
       const y = this.screenY(decor.y[i]);
       const type = decor.type[i];
-      if (type === DECOR_TREE) this.put(sheet.shadow, SHADOW_TREE, x, y);
-      else if (type === DECOR_ROCK) this.put(sheet.shadow, SHADOW_ROCK, x, y);
-      this.queue(decorBase + i, y);
+      if (type === DECOR_TREE) this.put(core.shadow, SHADOW_TREE, x, y);
+      else if (type === DECOR_ROCK) this.put(core.shadow, SHADOW_ROCK, x, y);
+      this.queue(DECOR_BASE + i, y);
     }
     for (let i = 0; i < world.enemyCount; i++) {
       const x = this.screenX(lerp(world.epx[i], world.ex[i], alpha));
       const y = this.screenY(lerp(world.epy[i], world.ey[i], alpha));
       const kind = world.eKind[i];
       if (isBoss(kind)) this.bossPainter.drawShadow(x, y);
-      else this.put(sheet.shadow, kind === BAT ? SHADOW_BAT : SHADOW_SLIME, x, y);
-      if (kind !== BAT && !world.bosses.isAirborne(i)) this.queue(enemyBase + i, y);
+      else this.put(core.shadow, kind === BAT ? SHADOW_BAT : SHADOW_SLIME, x, y);
+      if (kind !== BAT && !world.bosses.isAirborne(i)) this.queue(ENEMY_BASE + i, y);
     }
-    this.gearView.queueItems(world, alpha, clock, gearBase);
-    this.put(sheet.shadow, SHADOW_HERO, this.centerX, this.centerY);
+    this.gearView.queueItems(world, alpha);
+    this.put(core.shadow, SHADOW_HERO, this.centerX, this.centerY);
     this.queue(0, this.centerY);
 
     // 2. 먼 것(위쪽 줄)부터 차례로 그린다
@@ -227,12 +224,13 @@ export class Renderer {
     for (let row = 0; row < rows; row++) {
       for (let id = this.rowHead[row]; id >= 0; id = this.itemNext[id]) {
         const y = row - this.rowMargin;
-        if (id >= decorBase) this.drawDecor(world.decor, id - decorBase, y);
-        else if (id >= gearBase) this.gearView.drawItem(world, id - gearBase, y, alpha);
-        else if (id >= enemyBase) this.drawWalker(world, id - enemyBase, y, alpha);
+        if (id >= DECOR_BASE) this.drawDecor(world.decor, id - DECOR_BASE, y);
+        else if (id >= GEAR_BASE) this.gearView.drawItem(world, id - GEAR_BASE, y, alpha);
+        else if (id >= ENEMY_BASE) this.drawWalker(world, id - ENEMY_BASE, y, alpha);
         else {
+          this.gearView.defense.drawBehind(world);
           this.drawHero(world, alpha, clock);
-          this.gearView.drawShell(world);
+          this.gearView.defense.drawFront(world);
         }
       }
     }
@@ -249,7 +247,7 @@ export class Renderer {
     this.bossPainter.drawChests(world, alpha, clock);
     this.zonePainter.drawCovers(world.bosses);
     for (let i = 0; i < shards.count; i++) {
-      this.put(sheet.shard, shards.color[i], this.screenX(shards.x[i]),
+      this.put(core.shard, shards.color[i], this.screenX(shards.x[i]),
         this.screenY(shards.y[i]) - Math.round(shards.z[i] * k));
     }
     this.drawBigStar(world.waves.starLeft, clock);
@@ -264,7 +262,7 @@ export class Renderer {
     const lift = Math.round(lerp(STAR_CATCH_HEIGHT, STAR_FALL_HEIGHT, t * t) * this.k);
     const x = this.centerX;
     const y = this.centerY - lift;
-    this.put(this.sheet.bigStar, Math.floor(clock * STAR_FALL_SPIN) % STAR_DIRS, x, y);
+    this.put(this.sheet.get('bigStar'), Math.floor(clock * STAR_FALL_SPIN) % STAR_DIRS, x, y);
   }
 
   drawFloor() {
@@ -291,7 +289,7 @@ export class Renderer {
       const isWarning = isActive ? !trials.isInside : trials.phase === TRIAL_OFFER && trials.timer < RING_WARN_TIME;
       if (isWarning) strength *= 0.6 + 0.4 * Math.sin(clock * 14);
       ctx.globalAlpha = strength;
-      this.put(this.sheet.ring, trials.kind[i] * 2, x, y);
+      this.put(this.sheet.get('ring'), trials.kind[i] * 2, x, y);
       ctx.globalAlpha = 1;
 
       const ratio = isActive ? trials.held / TRIAL_HOLD_TIME : trials.stay[i] / TRIAL_STAY_TIME;
@@ -304,7 +302,7 @@ export class Renderer {
       ctx.ellipse(x, y, reach, reach * TILT, 0, -TAU / 4, -TAU / 4 + TAU * Math.min(1, ratio));
       ctx.closePath();
       ctx.clip();
-      this.put(this.sheet.ring, trials.kind[i] * 2 + 1, x, y);
+      this.put(this.sheet.get('ring'), trials.kind[i] * 2 + 1, x, y);
       ctx.restore();
     }
   }
@@ -315,10 +313,14 @@ export class Renderer {
     const frame = isWalking
       ? Math.floor(world.walked / STEP_LENGTH) % HERO_WALK_FRAMES
       : HERO_WALK_FRAMES + (Math.floor(clock / IDLE_TIME) % HERO_IDLE_FRAMES);
-    const isWhite = world.hurt > HURT_WHITE_TIME;
-    if (!isWhite && world.hurt > 0 && !world.isOver && Math.floor(world.hurt / BLINK_TIME) % 2) return;
+    const isGhost = world.isDodged && world.hurt > 0; // 피한 뒤에는 번쩍이지 않고 비쳐 보인다
+    const isWhite = !isGhost && world.hurt > HURT_WHITE_TIME;
+    const isBlink = !isGhost && !isWhite && world.hurt > 0 && !world.isOver;
+    if (isBlink && Math.floor(world.hurt / BLINK_TIME) % 2) return;
     const row = (isWhite ? HERO_FRAMES : 0) + frame;
-    this.put(this.sheet.hero, row * HERO_DIRS + dirIndex(angle, HERO_DIRS), this.centerX, this.centerY);
+    this.ctx.globalAlpha = isGhost ? GHOST_ALPHA : 1;
+    this.put(this.sheet.core.hero, row * HERO_DIRS + dirIndex(angle, HERO_DIRS), this.centerX, this.centerY);
+    this.ctx.globalAlpha = 1;
   }
 
   drawWalker(world, i, y, alpha) {
@@ -333,7 +335,9 @@ export class Renderer {
     const row = (world.eFlash[i] > 0 ? SLIME_FRAMES : 0) + hopFrame(hop);
     const x = this.screenX(lerp(world.epx[i], world.ex[i], alpha));
     const index = row * SLIME_DIRS + dirIndex(world.eAngle[i], SLIME_DIRS);
-    if (this.put(this.sheet.slime, index, x, y - lift)) this.visibleEnemies++;
+    if (!this.put(this.sheet.core.slime, index, x, y - lift)) return;
+    this.visibleEnemies++;
+    this.gearView.defense.drawFrozen(world, i, x, y - lift);
   }
 
   /** 그림자가 맞는 자리다. 날개를 내리칠 때 몸이 올라간다 */
@@ -344,7 +348,9 @@ export class Renderer {
     const row = (world.eFlash[i] > 0 ? BAT_FRAMES : 0) + BAT_FLAP[Math.floor(flap * BAT_FLAP.length) % BAT_FLAP.length];
     const x = this.screenX(lerp(world.epx[i], world.ex[i], alpha));
     const index = row * BAT_DIRS + dirIndex(world.eAngle[i], BAT_DIRS);
-    if (this.put(this.sheet.bat, index, x, y - lift)) this.visibleEnemies++;
+    if (!this.put(this.sheet.get('bat'), index, x, y - lift)) return;
+    this.visibleEnemies++;
+    this.gearView.defense.drawFrozen(world, i, x, y - lift);
   }
 
   drawDecor(decor, i, y) {
@@ -358,12 +364,12 @@ export class Renderer {
       const cover = behind <= 0 ? 0 : clamp(0, (TREE_HIDE_X - side) / 6, 1) *
         clamp(0, behind / 8, 1) * clamp(0, (TREE_HIDE_Y + 14 - behind) / 14, 1);
       this.ctx.globalAlpha = 1 - cover * (1 - TREE_HIDE_ALPHA);
-      this.put(this.sheet.tree, variant % (DECOR_TURNS * 2), x, y);
+      this.put(this.sheet.core.tree, variant % (DECOR_TURNS * 2), x, y);
       this.ctx.globalAlpha = 1;
     } else if (type === DECOR_ROCK) {
-      this.put(this.sheet.rock, variant % (DECOR_TURNS * 2), x, y);
+      this.put(this.sheet.core.rock, variant % (DECOR_TURNS * 2), x, y);
     } else {
-      this.put(this.sheet.grass, variant % (DECOR_TURNS * 4), x, y);
+      this.put(this.sheet.core.grass, variant % (DECOR_TURNS * 4), x, y);
     }
   }
 

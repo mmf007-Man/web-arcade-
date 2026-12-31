@@ -27,6 +27,8 @@ export class EvolutionView extends CardView {
     this.titleEl.textContent = '무기 진화!';
     this.subEl.textContent = ids.length > 1 ? '진화시킬 무기 하나를 골라요' : '눌러서 진화시켜요';
     this.cardsEl.innerHTML = ids.map((id, i) => this._cardHtml(id, i)).join('');
+    // 세 장이면 작은 화면에 가진 것까지 다 들어가지 않는다
+    this.el.classList.toggle('many', ids.length > 2);
     this._renderOwned(growth);
     this._reveal(withKeys, OPEN_GUARD_MS);
   }

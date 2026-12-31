@@ -1,17 +1,20 @@
 /**
  * 도트 서바이벌 - 규칙에서 일어난 사건을 파편과 알림으로 보여 주기
  *
- * world에 쌓인 사건을 한 프레임에 한 번 꺼내 쓴다. 파편은 effects.js, 알림은 notice-view.js와 trial-view.js가 맡는다.
+ * world에 쌓인 사건을 한 프레임에 한 번 꺼내 쓴다. 파편은 effects.js, 알림은 notice-view.js와 trial-view.js,
+ * 주인공 머리 위의 말은 pop-view.js가 맡는다.
  */
 
 import { WAVES_PER_NIGHT } from '../logic/waves.js';
 import { CHEST_HEAL } from '../logic/chests.js';
 import { GEAR } from '../logic/gear.js';
 import { EVOLUTIONS } from '../logic/evolutions.js';
+import { artOf } from './weapons/index.js';
 import {
-  EVENT_HIT, EVENT_KILL, EVENT_HURT, EVENT_DUST, EVENT_BLAST, EVENT_SHIELD_HIT, EVENT_SHIELD_BREAK,
-  EVENT_TRIAL_START, EVENT_TRIAL_CLEAR, EVENT_TRIAL_FAIL, EVENT_TRIAL_EXPIRE, EVENT_BATS_COME,
-  EVENT_WAVE, EVENT_LEVEL_UP, EVENT_BOSS_COME, EVENT_BOSS_DOWN, EVENT_SLAM, EVENT_CHEST, EVENT_EVOLVE, EVENT_STORM,
+  EVENT_HIT, EVENT_KILL, EVENT_HURT, EVENT_DUST, EVENT_WEAPON, EVENT_SHIELD_HIT, EVENT_SHIELD_BREAK,
+  EVENT_TRIAL_APPEAR, EVENT_TRIAL_START, EVENT_TRIAL_CLEAR, EVENT_TRIAL_FAIL, EVENT_TRIAL_EXPIRE, EVENT_BATS_COME,
+  EVENT_WAVE, EVENT_LEVEL_UP, EVENT_BOSS_COME, EVENT_BOSS_DOWN, EVENT_SLAM, EVENT_CHEST, EVENT_EVOLVE,
+  EVENT_GRAZE, EVENT_FRENZY, EVENT_LAST, EVENT_DODGE, EVENT_HEAL, EVENT_FREEZE, EVENT_THORN,
   BAT, GOLEM, isBoss
 } from '../logic/constants.js';
 import { BOSS_LABELS } from './boss-view.js';
@@ -22,23 +25,22 @@ import { BOSS_LABELS } from './boss-view.js';
 const KILL_SHARDS = 9;
 const HIT_SHARDS = 3;
 const HURT_SHARDS = 8;
-const DUST_SHARDS = 5;
 const CLEAR_SHARDS = 26;
-const BLAST_SHARDS = 7;
-const SHIELD_SHARDS = 4;
-const SHIELD_BREAK_SHARDS = 16;
 const LEVEL_UP_SHARDS = 14;
 const SLAM_SHARDS = 22;
 const CRACK_SHARDS = 4;           // 거인이 내리친 자리마다. 여러 곳에서 한꺼번에 튄다
 const BOSS_DOWN_SHARDS = 48;
 const CHEST_SHARDS = 24;
 const EVOLVE_SHARDS = 60;
-const STORM_SHARDS = 34;
 const BAT_COLOR = 12;
 const RUIN_COLOR = 16;
-const CRYSTAL_COLOR = 20;
-// 진화한 무기마다 [첫 번호, 색의 수]: 금빛, 얼음, 불꽃, 수정
-const EVOLVE_COLORS = [[7, 2], [11, 1], [23, 3], [20, 3]];
+const WIND_COLOR = 26;
+const MOON_COLOR = 28;
+const WINGS_COLOR = 29;
+const ICE_COLOR = 30;
+const THORN_COLOR = 32;
+const HIT_COLOR = 3;              // 맞은 적의 종류마다 튀는 색. 없으면 슬라임의 색이다
+const HIT_COLORS = { [BAT]: BAT_COLOR, [GOLEM]: RUIN_COLOR };
 
 const NIGHT_NAMES = ['첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
 
@@ -48,12 +50,15 @@ function nightName(night) {
 
 export class EventPlayer {
   /** onHurt는 주인공이 체력을 잃었을 때 부른다 */
-  constructor({ world, shards, noticeView, trialView, onHurt }) {
+  constructor({ world, shards, noticeView, popView, trialView, onHurt }) {
     this.world = world;
     this.shards = shards;
     this.noticeView = noticeView;
+    this.popView = popView;
     this.trialView = trialView;
     this.onHurt = onHurt;
+    this.handlers = this._createHandlers();
+    this.isCourageExplained = false;
     this.startRun(0);
   }
 
@@ -72,48 +77,78 @@ export class EventPlayer {
   }
 
   _play(type, x, y, kind) {
-    const { shards, noticeView } = this;
-    if (type === EVENT_KILL) {
-      this._showKill(x, y, kind);
-    } else if (type === EVENT_HIT) {
-      let color = 3;
-      if (kind === BAT) color = BAT_COLOR;
-      else if (kind === GOLEM) color = RUIN_COLOR;
-      shards.burst(x, y, HIT_SHARDS, 45, color, 2);
-    } else if (type === EVENT_BATS_COME) {
-      noticeView.push('그림자 박쥐 떼! 옆으로 피하세요');
-    } else if (type === EVENT_SLAM) {
-      if (kind === GOLEM) shards.burst(x, y, CRACK_SHARDS, 55, RUIN_COLOR, 3, 0.9);
-      else shards.burst(x, y, SLAM_SHARDS, 120, 6, 1, 0.5);
-    } else if (type === EVENT_BOSS_COME) {
-      const { name, tip } = BOSS_LABELS[kind];
-      noticeView.push(`웨이브 ${this.world.waves.wave} · ${name} 등장!`, 'boss', tip);
-    } else if (type === EVENT_BOSS_DOWN) {
-      noticeView.push(`${BOSS_LABELS[kind].object} 물리쳤어요!`, 'good', '보물 상자를 주우세요');
-    } else if (type === EVENT_CHEST) {
-      this._announceChest(x, y, kind);
-    } else if (type === EVENT_EVOLVE) {
-      this._announceEvolution(x, y, kind);
-    } else if (type === EVENT_STORM) {
-      shards.burst(x, y, STORM_SHARDS, 190, CRYSTAL_COLOR, 3, 0.8);
-    } else if (type === EVENT_WAVE) {
-      this._announceWave();
-    } else if (type === EVENT_LEVEL_UP) {
-      this._announceLevelUp();
-    } else if (type === EVENT_HURT) {
-      shards.burst(x, y, HURT_SHARDS, 60, 5, 1);
-      this.onHurt();
-    } else if (type === EVENT_BLAST) {
-      shards.burst(x, y, BLAST_SHARDS, 80, 9, 2);
-    } else if (type === EVENT_SHIELD_HIT) {
-      shards.burst(x, y, SHIELD_SHARDS, 60, 11, 1);
-    } else if (type === EVENT_SHIELD_BREAK) {
-      shards.burst(x, y, SHIELD_BREAK_SHARDS, 85, 11, 1);
-    } else if (type === EVENT_DUST) {
-      shards.burst(x, y, DUST_SHARDS, 42, 6, 1, 0.35);
-    } else if (type >= EVENT_TRIAL_START) {
-      this._announceTrial(type);
-    }
+    const show = this.handlers[type];
+    if (show) show(x, y, kind);
+  }
+
+  /** 사건마다 할 일. 화면에 따로 보여 주지 않는 것은 적지 않는다 */
+  _createHandlers() {
+    const { shards, noticeView, popView } = this;
+    // [파편 수, 세기, 첫 색 번호, 색의 수, 튀는 높이]
+    const burst = (...spec) => (x, y) => shards.burst(x, y, ...spec);
+    const trial = (type) => () => this._announceTrial(type);
+    return {
+      [EVENT_KILL]: (x, y, kind) => this._showKill(x, y, kind),
+      [EVENT_HIT]: (x, y, kind) => shards.burst(x, y, HIT_SHARDS, 45, HIT_COLORS[kind] ?? HIT_COLOR, 2),
+      [EVENT_BATS_COME]: () => noticeView.push('그림자 박쥐 떼! 옆으로 피하세요'),
+      [EVENT_SLAM]: (x, y, kind) => {
+        if (kind === GOLEM) shards.burst(x, y, CRACK_SHARDS, 55, RUIN_COLOR, 3, 0.9);
+        else shards.burst(x, y, SLAM_SHARDS, 120, 6, 1, 0.5);
+      },
+      [EVENT_BOSS_COME]: (x, y, kind) => {
+        const { name, tip } = BOSS_LABELS[kind];
+        noticeView.push(`웨이브 ${this.world.waves.wave} · ${name} 등장!`, 'boss', tip);
+      },
+      [EVENT_BOSS_DOWN]: (x, y, kind) => {
+        noticeView.push(`${BOSS_LABELS[kind].object} 물리쳤어요!`, 'good', '보물 상자를 주우세요');
+      },
+      [EVENT_CHEST]: (x, y, kind) => this._announceChest(x, y, kind),
+      [EVENT_EVOLVE]: (x, y, kind) => this._announceEvolution(x, y, kind),
+      [EVENT_WAVE]: () => this._announceWave(),
+      [EVENT_LEVEL_UP]: () => this._announceLevelUp(),
+      [EVENT_HURT]: (x, y) => {
+        shards.burst(x, y, HURT_SHARDS, 60, 5, 1);
+        this.onHurt();
+      },
+      [EVENT_WEAPON]: (x, y, kind) => {
+        const { effect } = artOf(kind);
+        if (effect) shards.burst(x, y, effect.amount, effect.power, effect.color, effect.colors, effect.lift);
+      },
+      [EVENT_SHIELD_HIT]: burst(4, 60, 11, 1),
+      [EVENT_SHIELD_BREAK]: burst(16, 85, 11, 1),
+      [EVENT_DUST]: burst(5, 42, 6, 1, 0.35),
+      [EVENT_HEAL]: burst(7, 30, MOON_COLOR, 1, 1.5),
+      [EVENT_FREEZE]: burst(16, 130, ICE_COLOR, 2, 0.6),
+      [EVENT_THORN]: burst(3, 60, THORN_COLOR, 3, 0.6),
+      [EVENT_DODGE]: (x, y) => {
+        shards.burst(x, y, 12, 70, WINGS_COLOR, 1, 1.3);
+        popView.show('회피!', 'dodge');
+      },
+      [EVENT_GRAZE]: (x, y) => {
+        shards.burst(x, y, 20, 150, WIND_COLOR, 2, 0.6);
+        popView.show('아슬아슬!', 'wind');
+      },
+      [EVENT_FRENZY]: (x, y) => {
+        shards.burst(x, y, 18, 90, 9, 2, 1.2);
+        popView.show('사냥의 기세!', 'hunter');
+      },
+      [EVENT_LAST]: (x, y) => {
+        shards.burst(x, y, 18, 90, 23, 2, 1.2);
+        popView.show('마지막 힘!', 'valor');
+      },
+      [EVENT_TRIAL_APPEAR]: () => this._explainCourage(),
+      [EVENT_TRIAL_START]: trial(EVENT_TRIAL_START),
+      [EVENT_TRIAL_CLEAR]: trial(EVENT_TRIAL_CLEAR),
+      [EVENT_TRIAL_FAIL]: trial(EVENT_TRIAL_FAIL),
+      [EVENT_TRIAL_EXPIRE]: trial(EVENT_TRIAL_EXPIRE)
+    };
+  }
+
+  /** 시련이 처음 나타났을 때 한 번만, 용기를 어디에 쓰는지 알린다. 게임을 닫았다 열면 다시 알린다 */
+  _explainCourage() {
+    if (this.isCourageExplained) return;
+    this.isCourageExplained = true;
+    this.noticeView.push('시련을 버티면 용기를 얻어요', '', '밤을 넘기면 용기의 나무에서 능력을 찍어요');
   }
 
   /** 대왕은 푸른 물방울로, 거인은 이끼 낀 돌조각으로 부서진다 */
@@ -146,7 +181,7 @@ export class EventPlayer {
   }
 
   _announceEvolution(x, y, id) {
-    const [color, count] = EVOLVE_COLORS[id];
+    const [color, count] = artOf(id).evolveShards;
     this.shards.burst(x, y, EVOLVE_SHARDS, 170, color, count, 1.6);
     this.noticeView.push(`${EVOLUTIONS[id].name}!`, 'night', `${GEAR[id].name} 진화`);
   }

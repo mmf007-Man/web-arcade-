@@ -4,7 +4,7 @@
  * 가장자리가 이어지는 그림 한 장을 만들어 화면에 깔아 둔다. DOM을 쓰지 않는다.
  */
 
-export const FLOOR_W = 320;       // 타일 크기(도트). 세로는 sprites.js의 TILT를 곱해 정수가 되어야 한다
+export const FLOOR_W = 320;       // 타일 크기(도트). 세로는 sprite-bake.js의 TILT를 곱해 정수가 되어야 한다
 export const FLOOR_H = 192;
 const FLOOR_TONES = [[50, 92, 84], [58, 106, 90], [68, 120, 95], [82, 136, 99]];
 const FLOOR_BLADE = [104, 160, 106];

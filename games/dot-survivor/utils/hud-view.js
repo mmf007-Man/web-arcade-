@@ -75,7 +75,7 @@ export class HudView {
     this._updateHealth(world.defense);
     this._setText(this.killsEl, 'kills', world.kills);
     this._setText(this.timeEl, 'time', formatTime(world.time));
-    this._setText(this.courageEl, 'courage', world.trials.courage);
+    this._setText(this.courageEl, 'courage', world.tree.courage); // 아직 쓰지 않은 것
   }
 
   _updateWave({ isEnabled, wave, elapsed }) {
