@@ -67,14 +67,16 @@ web-arcade/
 ├── scripts/
 │   ├── server.py             # 제로 의존성 로컬 개발 서버 (파이썬, 기준 서버)
 │   ├── server.js             # 이전 Node.js 버전 서버 (`node scripts/server.js`로 실행 가능)
-│   └── sync-manifest.js      # GitHub Actions용 manifest.json 동기화 스크립트
+│   ├── catalog.js            # 게임의 meta를 읽어 catalog.json을 만드는 코드 (Node.js 공용)
+│   └── sync-manifest.js      # GitHub Actions용 manifest.json·catalog.json 동기화 스크립트
 ├── css/
 │   └── style.css             # 메인 아케이드 공통 테마 CSS
 ├── js/
 │   ├── main.js               # 오락실 메인 애플리케이션 및 모달 제어
-│   └── registry.js           # No-Build 동적 모듈 로더
+│   └── registry.js           # No-Build 동적 모듈 로더 (게임 코드는 들어갈 때 받음)
 ├── games/                    # ⭐️ 모든 게임 소스 (Single Source of Truth)
-│   ├── manifest.json         # 등록된 게임 리스트
+│   ├── manifest.json         # 등록된 게임 리스트 (자동 갱신)
+│   ├── catalog.json          # 첫 화면에 쓰는 게임 제목·설명 등의 정보 (자동 갱신)
 │   ├── dodge-poop/           # 똥피하기
 │   ├── fruit-merge/          # 과일 합치기
 │   ├── ladder-climb/         # 사다리 탈출

@@ -44,6 +44,13 @@ MIME_TYPES = {
 
 DEFAULT_PORT = int(os.environ.get('PORT', 3000))
 
+# 게임 index.js의 `export const meta` 읽기 규칙 (scripts/catalog.js와 같은 규칙이므로 고칠 때 함께 맞춤)
+META_BLOCK = re.compile(r'^export const meta = \{\n(.*?)\n\};', re.MULTILINE | re.DOTALL)
+META_FIELD = re.compile(
+    r'''^[ \t]*(\w+)[ \t]*:[ \t]*(?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|(true|false))''',
+    re.MULTILINE
+)
+
 def get_discovered_games():
     games_dir = os.path.join(ROOT_DIR, 'games')
     if not os.path.exists(games_dir):
@@ -79,6 +86,47 @@ def get_discovered_games():
 
     return game_ids
 
+def read_game_meta(games_dir, game_id):
+    """게임 코드를 실행하지 않고 글자로만 읽는다. 읽지 못하면 None (라운지가 게임을 직접 받아 확인함)"""
+    with open(os.path.join(games_dir, game_id, 'index.js'), 'r', encoding='utf-8') as f:
+        block = META_BLOCK.search(f.read())
+    if not block:
+        return None
+
+    meta = {}
+    for key, single, double, flag in META_FIELD.findall(block.group(1)):
+        meta[key] = flag == 'true' if flag else re.sub(r'\\(.)', r'\1', single or double)
+    return meta if meta.get('id') == game_id and meta.get('title') else None
+
+def get_game_catalog(game_ids):
+    """라운지가 그릴 게임 정보를 모으고, 정적 호스팅용 games/catalog.json을 갱신한다"""
+    games_dir = os.path.join(ROOT_DIR, 'games')
+    catalog = []
+    for game_id in game_ids:
+        try:
+            meta = read_game_meta(games_dir, game_id)
+            if meta:
+                catalog.append(meta)
+        except Exception as e:
+            print(f"⚠️ {game_id} 게임 정보 읽기 실패: {e}")
+
+    try:
+        catalog_path = os.path.join(games_dir, 'catalog.json')
+        current_content = ""
+        if os.path.exists(catalog_path):
+            with open(catalog_path, 'r', encoding='utf-8') as f:
+                current_content = f.read()
+
+        new_content = json.dumps(catalog, indent=2, ensure_ascii=False) + '\n'
+        if current_content != new_content:
+            with open(catalog_path, 'w', encoding='utf-8', newline='\n') as f:
+                f.write(new_content)
+            print("🔄 [Auto Sync] games/catalog.json이 최신 게임 정보로 자동 갱신되었습니다.")
+    except Exception as e:
+        print(f"⚠️ catalog.json 동기화 실패: {e}")
+
+    return catalog
+
 class ArcadeHTTPRequestHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
@@ -87,9 +135,11 @@ class ArcadeHTTPRequestHandler(BaseHTTPRequestHandler):
         parsed_url = urlparse(self.path)
         req_path = unquote(parsed_url.path)
 
-        if req_path in ('/api/games', '/games/manifest.json'):
-            game_ids = get_discovered_games()
-            response_data = json.dumps(game_ids, indent=2).encode('utf-8')
+        if req_path in ('/api/games', '/games/manifest.json', '/games/catalog.json'):
+            result = get_discovered_games()
+            if req_path == '/games/catalog.json':
+                result = get_game_catalog(result)
+            response_data = json.dumps(result, indent=2, ensure_ascii=False).encode('utf-8')
             self.send_response(200)
             self.send_header('Content-Type', 'application/json; charset=utf-8')
             self.send_header('Access-Control-Allow-Origin', '*')
@@ -149,6 +199,7 @@ def start_server(port):
     try:
         server = ThreadingHTTPServer(('localhost', port), ArcadeHTTPRequestHandler)
         detected = get_discovered_games()
+        get_game_catalog(detected)
         print(f"""
 ==========================================================
 🕹️  [Web Arcade Dev Server (Python)] 실행 완료!

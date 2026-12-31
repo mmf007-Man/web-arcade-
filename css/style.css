@@ -408,6 +408,55 @@ html.is-fullscreen .fullscreen-btn .fs-icon-exit {
   flex: 1;
 }
 
+/* 게임 코드를 받는 동안과 받지 못했을 때의 안내 (js/main.js가 생성) */
+.game-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.game-loading p {
+  margin: 0;
+}
+
+.game-loading-icon {
+  font-size: 3rem;
+  line-height: 1;
+  animation: game-loading-bounce 0.9s ease-in-out infinite alternate;
+}
+
+.game-loading-icon.is-still {
+  animation: none;
+}
+
+.game-loading-retry {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--accent-neon);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--accent-neon);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@keyframes game-loading-bounce {
+  from { transform: translateY(4px); }
+  to { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-loading-icon {
+    animation: none;
+  }
+}
+
 /* 게임 무대 (js/main.js가 생성, 태블릿·전체화면에서만 켜고 확대는 transform으로만 처리) */
 .modal-content.has-stage {
   position: relative;

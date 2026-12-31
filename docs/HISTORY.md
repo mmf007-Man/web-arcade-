@@ -176,3 +176,13 @@
   - 야구는 자체 창 크기 규칙이 있어 같은 조건을 따로 추가해 화면 끝까지 채움.
   - 휴대폰 가로 방향, 태블릿, PC 화면은 그대로임.
 - **관련 파일**: [`js/main.js`](../js/main.js), [`css/style.css`](../css/style.css), [`games/fruit-merge/style.css`](../games/fruit-merge/style.css), [`games/baseball/style.css`](../games/baseball/style.css)
+
+---
+
+### 19. ⚡ 게임 코드를 들어갈 때 받기
+- **배경**: 첫 화면이 모든 게임의 코드를 차례로 받은 뒤에야 목록을 보여 주어, 느린 인터넷에서는 1분 가까이 비어 있었음. 게임에 들어갈 때 받자는 의견.
+- **조치 사항**:
+  - 게임의 `meta`만 모은 `games/catalog.json`을 추가하고 첫 화면은 이 파일로 목록을 그림. 개발 서버와 GitHub Actions가 자동으로 갱신.
+  - 게임 코드는 들어갈 때 받고, 받는 동안 안내를 표시. 받지 못하면 다시 시도 버튼을 표시.
+  - 요청마다 0.3초 늦는 조건에서 목록이 뜨는 시간이 13.7초에서 1.3초로 줄어듦.
+- **관련 파일**: [`js/registry.js`](../js/registry.js), [`js/main.js`](../js/main.js), [`css/style.css`](../css/style.css), [`scripts/server.py`](../scripts/server.py), [`scripts/catalog.js`](../scripts/catalog.js), [`games/catalog.json`](../games/catalog.json)

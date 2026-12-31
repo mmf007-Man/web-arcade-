@@ -31,17 +31,17 @@ jobs:
         with:
           node-version: 20
 
-      - name: Sync games/manifest.json
+      - name: Sync games/manifest.json and games/catalog.json
         run: node scripts/sync-manifest.js
 
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [ -n "$(git status --porcelain games/manifest.json)" ]; then
-            git add games/manifest.json
-            git commit -m "chore: auto-sync games/manifest.json [skip ci]"
+          if [ -n "$(git status --porcelain games/manifest.json games/catalog.json)" ]; then
+            git add games/manifest.json games/catalog.json
+            git commit -m "chore: auto-sync games/manifest.json, games/catalog.json [skip ci]"
             git push
           else
-            echo "No changes in games/manifest.json"
+            echo "No changes in games/manifest.json, games/catalog.json"
           fi

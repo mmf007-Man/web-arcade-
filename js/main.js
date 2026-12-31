@@ -56,6 +56,7 @@ class ArcadeLoungeApp {
     this.fullscreenButtons = ['lounge-fullscreen-btn', 'modal-fullscreen-btn'].map((id) => document.getElementById(id));
 
     this.currentGameInstance = null;
+    this.openTicket = 0; // 게임을 여닫을 때마다 바뀌는 번호 (받는 도중 닫거나 다른 게임을 연 경우를 가려냄)
     this.stageEl = null;
     this.stageObserver = null;
     this.stageFrame = 0;
@@ -69,7 +70,7 @@ class ArcadeLoungeApp {
     this.bindEvents();
     this.setupFullscreen();
     this.setupDragScroll();
-    const games = await gameRegistry.loadAllGames();
+    const games = await gameRegistry.loadCatalog();
     this.renderCatalog(games);
   }
 
@@ -175,7 +176,7 @@ class ArcadeLoungeApp {
       return;
     }
 
-    games.forEach(({ meta, GameClass }) => {
+    games.forEach((meta) => {
       const card = document.createElement('div');
       card.className = 'game-card';
       card.innerHTML = `
@@ -200,14 +201,17 @@ class ArcadeLoungeApp {
           e.stopPropagation();
           return;
         }
-        this.openGameModal(meta, GameClass);
+        this.openGameModal(meta);
       });
 
       this.gameGridEl.appendChild(card);
     });
   }
 
-  openGameModal(meta, GameClass) {
+  // 게임 코드는 들어갈 때 받는다. 창을 먼저 열고, 다 받으면 그 자리에 게임을 올린다
+  async openGameModal(meta) {
+    this.openTicket += 1;
+    const ticket = this.openTicket;
     if (this.currentGameInstance) {
       try { this.currentGameInstance.unmount(); } catch (e) { console.error(e); }
       this.currentGameInstance = null;
@@ -216,7 +220,43 @@ class ArcadeLoungeApp {
 
     this.modalGameName.textContent = meta.title;
     this.modalEl.classList.add('active');
+    this.showGameLoading(meta);
 
+    let game;
+    try {
+      game = await gameRegistry.loadGame(meta.id);
+    } catch (err) {
+      console.error(`[Arcade] 게임을 불러오지 못했습니다: ${meta.id}`, err);
+      if (ticket === this.openTicket) this.showGameLoadError(meta);
+      return;
+    }
+    if (ticket !== this.openTicket) return;
+
+    this.modalGameContainer.innerHTML = '';
+    this.mountGame(game);
+  }
+
+  showGameLoading(meta) {
+    this.modalGameContainer.innerHTML = `
+      <div class="game-loading" role="status">
+        <span class="game-loading-icon">${meta.icon || '🎮'}</span>
+        <p>게임을 불러오는 중...</p>
+      </div>
+    `;
+  }
+
+  showGameLoadError(meta) {
+    this.modalGameContainer.innerHTML = `
+      <div class="game-loading" role="alert">
+        <span class="game-loading-icon is-still">📡</span>
+        <p>게임을 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.<br>계속 안 되면 새로고침해 주세요.</p>
+        <button type="button" class="game-loading-retry">다시 시도</button>
+      </div>
+    `;
+    this.modalGameContainer.querySelector('button').addEventListener('click', () => this.openGameModal(meta));
+  }
+
+  mountGame({ meta, GameClass }) {
     this.currentGameInstance = new GameClass();
 
     if (meta.responsive === true) {
@@ -395,6 +435,7 @@ class ArcadeLoungeApp {
   }
 
   closeGameModal() {
+    this.openTicket += 1;
     if (this.currentGameInstance) {
       try { this.currentGameInstance.unmount(); } catch (e) { console.error(e); }
       this.currentGameInstance = null;

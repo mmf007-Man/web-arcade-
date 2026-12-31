@@ -1,0 +1,148 @@
+[
+  {
+    "id": "baseball",
+    "title": "KBO 올스타 야구 (9이닝)",
+    "description": "10개 구단 190명 레전드 총출동! 구속·구종 무브먼트와 마우스 최적화 타격·주루·수비를 즐기는 9회 야구 게임",
+    "author": "Antigravity Team",
+    "category": "스포츠 / 시뮬레이션",
+    "icon": "⚾",
+    "thumbnailColor": "linear-gradient(135deg, #0284c7 0%, #1e3a8a 55%, #dc2626 100%)",
+    "responsive": true
+  },
+  {
+    "id": "dodge-poop",
+    "title": "똥 피하기 (Avoid Poop)",
+    "description": "하늘에서 떨어지는 똥을 피하고 황금 코인 50개를 모아 탈출하세요! 춤추는 졸라맨의 유쾌한 액션!",
+    "author": "Antigravity Team",
+    "category": "아케이드 / 액션",
+    "icon": "💩",
+    "thumbnailColor": "linear-gradient(135deg, #d97706 0%, #78350f 100%)",
+    "version": "1.0.0"
+  },
+  {
+    "id": "dot-survivor",
+    "title": "도트 서바이벌 (Dot Survivor)",
+    "description": "도트를 층층이 쌓아 만든 입체 세상에서 별 조각을 모아 무기를 진화시키고, 시련을 버텨 용기의 나무를 키우며, 몰려오는 슬라임과 그림자 박쥐, 슬라임 대왕과 고대 탑의 거인을 버티며 몇 번째 웨이브까지 가는지 겨뤄 보세요! (시험판)",
+    "author": "Antigravity Team",
+    "category": "액션 / 서바이벌",
+    "icon": "🗡️",
+    "thumbnailColor": "linear-gradient(135deg, #1e3a5f 0%, #2f7d6b 55%, #f6b23e 100%)",
+    "version": "0.8.0",
+    "responsive": true
+  },
+  {
+    "id": "fruit-merge",
+    "title": "과일 합치기 (Fruit Merge)",
+    "description": "우주에서 과일을 떨어뜨려 같은 과일끼리 합치세요! 수박까지 키우는 무한 점수 도전",
+    "author": "Antigravity Team",
+    "category": "퍼즐 / 아케이드",
+    "icon": "🍉",
+    "thumbnailColor": "linear-gradient(135deg, #312e81 0%, #a855f7 50%, #22c55e 100%)",
+    "version": "1.0.0",
+    "responsive": true
+  },
+  {
+    "id": "ladder-climb",
+    "title": "사다리 탈출 (Ladder Escape)",
+    "description": "위에서 떨어지는 굵은 통나무를 피해 사다리를 타고 정상까지 탈출하세요! 아래 방향키를 누르면 빠르게 하강합니다.",
+    "author": "Antigravity Team",
+    "category": "아케이드 / 액션",
+    "icon": "🪜",
+    "thumbnailColor": "linear-gradient(135deg, #eab308 0%, #854d0e 100%)",
+    "version": "1.0.0"
+  },
+  {
+    "id": "match-3",
+    "title": "매치 3 (Match 3)",
+    "description": "보석을 바꿔 같은 모양 3개를 맞추세요! 콤보와 특수 보석으로 시간을 늘리는 무한 점수 도전",
+    "author": "Antigravity Team",
+    "category": "퍼즐 / 아케이드",
+    "icon": "💎",
+    "thumbnailColor": "linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #f59e0b 100%)",
+    "version": "1.0.0",
+    "responsive": true
+  },
+  {
+    "id": "merge-2048",
+    "title": "2048 머지 (Merge 2048)",
+    "description": "같은 숫자를 합쳐 2048을 완성하세요! 스와이프·방향키 조작과 에너지 게이지 랜덤 아이템 지원",
+    "author": "Arcade Contributor",
+    "category": "퍼즐 / 아케이드",
+    "icon": "🔢",
+    "thumbnailColor": "linear-gradient(135deg, #f59e0b 0%, #ec4899 100%)",
+    "version": "1.0.0"
+  },
+  {
+    "id": "minesweeper",
+    "title": "지뢰찾기 (Minesweeper)",
+    "description": "지뢰를 피해 모든 안전한 칸을 열어보세요! 추억의 명작 스릴 게임",
+    "author": "Antigravity Team",
+    "category": "퍼즐 / 전략",
+    "icon": "💣",
+    "thumbnailColor": "linear-gradient(135deg, #ef4444 0%, #991b1b 100%)",
+    "version": "1.0.7"
+  },
+  {
+    "id": "pastel-rhythm",
+    "title": "파스텔 리듬 (Pastel Rhythm)",
+    "description": "부드러운 파스텔 선율에 맞춰 4키 단타와 롱노트를 연주하는 캐주얼 리듬게임",
+    "author": "Antigravity Team",
+    "category": "리듬 / 아케이드",
+    "icon": "🎵",
+    "thumbnailColor": "linear-gradient(135deg, #ffd1dc 0%, #c8e7ff 50%, #e4d4ff 100%)",
+    "version": "1.0.0",
+    "responsive": true
+  },
+  {
+    "id": "pinball",
+    "title": "핀볼 (Pinball Classic)",
+    "description": "우하단 스프링을 당겨 공을 상단 게임장으로 유연하게 발사하고 핀볼 테이블을 공략하세요!",
+    "author": "Antigravity Team",
+    "category": "아케이드 / 액션",
+    "icon": "🎰",
+    "thumbnailColor": "linear-gradient(135deg, #eab308 0%, #854d0e 100%)",
+    "version": "1.0.0"
+  },
+  {
+    "id": "rail-link",
+    "title": "기찻길 잇기 (Rail Link)",
+    "description": "빈칸에 알맞은 선로를 골라 넣어 기차를 도착역까지 보내세요! 터널과 교차로가 있는 50개 스테이지",
+    "author": "Antigravity Team",
+    "category": "퍼즐",
+    "icon": "🚂",
+    "thumbnailColor": "linear-gradient(135deg, #7cc35a 0%, #f2b632 55%, #d9483b 100%)",
+    "version": "1.0.0",
+    "responsive": true
+  },
+  {
+    "id": "snake",
+    "title": "스네이크 (Snake Game)",
+    "description": "먹이를 먹으며 몸집을 키우세요! 모바일 스와이프 제스처 및 가상 D-Pad 터치 조작 완벽 지원",
+    "author": "Arcade Contributor",
+    "category": "아케이드 / 액션",
+    "icon": "🐍",
+    "thumbnailColor": "linear-gradient(135deg, #10b981 0%, #064e3b 100%)",
+    "version": "2.0.0"
+  },
+  {
+    "id": "tetris",
+    "title": "테트리스 (Tetris)",
+    "description": "블록을 회전시키고 가득 채워 줄을 지워보세요! 모바일 버튼 조작 완벽 지원",
+    "author": "Arcade Contributor",
+    "category": "퍼즐 / 아케이드",
+    "icon": "🧱",
+    "thumbnailColor": "linear-gradient(135deg, #a855f7 0%, #581c87 100%)",
+    "version": "2.0.0"
+  },
+  {
+    "id": "water-sort",
+    "title": "컬러 워터 소트 (Water Sort)",
+    "description": "여러 색이 섞인 유리병의 액체를 옮겨 부어 같은 색끼리 깔끔하게 정리하는 힐링 퍼즐!",
+    "author": "Antigravity Team",
+    "category": "퍼즐",
+    "icon": "🧪",
+    "thumbnailColor": "linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #f472b6 100%)",
+    "version": "1.0.0",
+    "responsive": true
+  }
+]

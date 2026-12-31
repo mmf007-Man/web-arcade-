@@ -2,13 +2,14 @@
  * scripts/sync-manifest.js
  *
  * games/ 디렉터리를 스캔하여 index.js를 보유한 모든 게임 폴더를 찾고
- * games/manifest.json 파일을 자동으로 갱신합니다.
+ * games/manifest.json(게임 목록)과 games/catalog.json(게임 정보)을 자동으로 갱신합니다.
  * (GitHub Actions 및 로컬 공용)
  */
 
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { syncCatalog } from './catalog.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,6 +42,9 @@ function syncManifest() {
   } else {
     console.log(`✨ [Up to Date] games/manifest.json is already up to date (${gameIds.length} games).`);
   }
+
+  const { catalog, isChanged } = syncCatalog(gamesDir, gameIds);
+  console.log(`${isChanged ? '✅ [Auto Sync]' : '✨ [Up to Date]'} games/catalog.json (${catalog.length} games)`);
 }
 
 syncManifest();

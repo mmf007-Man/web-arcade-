@@ -18,6 +18,7 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { syncCatalog } from './catalog.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -88,6 +89,22 @@ function startServer(port) {
       });
       res.end(JSON.stringify(gameIds, null, 2));
       return;
+    }
+
+    // 라운지가 그릴 게임 정보도 요청받을 때마다 최신으로 만들어 반환
+    if (reqPath === '/games/catalog.json') {
+      try {
+        const { catalog } = syncCatalog(path.join(ROOT_DIR, 'games'), getDiscoveredGames());
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'no-cache, no-store, must-revalidate'
+        });
+        res.end(JSON.stringify(catalog, null, 2));
+        return;
+      } catch (err) {
+        console.warn('⚠️ catalog.json 동기화 실패:', err);
+      }
     }
 
     if (reqPath === '/') {
