@@ -22,7 +22,6 @@ function sanitize(raw, stageCount) {
       if (!(stars >= 1 && stars <= MAX_STARS)) continue;
       const best = Number(entry.best);
       progress.stages[number] = { stars, best: Number.isFinite(best) && best > 0 ? best : null };
-      progress.unlocked = Math.max(progress.unlocked, number + 1);
     }
   }
   const unlocked = Math.floor(Number(raw.unlocked));
@@ -32,8 +31,9 @@ function sanitize(raw, stageCount) {
 }
 
 export class ProgressStore {
-  constructor(stageCount) {
+  constructor(stageCount, stagesPerChapter = 10) {
     this.stageCount = stageCount;
+    this.stagesPerChapter = stagesPerChapter;
     let raw = null;
     try {
       raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -53,7 +53,10 @@ export class ProgressStore {
   }
 
   isUnlocked(number) {
-    return number <= this.data.unlocked;
+    if (number < 1 || number > this.stageCount) return false;
+    // 각 장의 첫 스테이지(1-1, 2-1, 3-1, ...)는 저장 없이도 바로 도전할 수 있다
+    if ((number - 1) % this.stagesPerChapter === 0) return true;
+    return number <= this.data.unlocked || Boolean(this.data.stages[number - 1]);
   }
 
   get unlocked() {
@@ -80,7 +83,9 @@ export class ProgressStore {
       stars: Math.max(this.starsOf(number), stars),
       best: isBest ? Math.max(0.1, Math.round(seconds * 10) / 10) : before
     };
-    this.data.unlocked = Math.min(this.stageCount, Math.max(this.data.unlocked, number + 1));
+    if (number === this.data.unlocked) {
+      this.data.unlocked = Math.min(this.stageCount, number + 1);
+    }
     this._save();
     return isBest && before !== null;
   }

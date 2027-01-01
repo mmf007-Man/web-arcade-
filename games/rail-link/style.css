@@ -239,16 +239,40 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.4em;
   font-size: 1.15em;
   font-weight: 800;
 }
 
+.rl-chapter-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  min-width: 0;
+}
+
+.rl-chapter-diff {
+  flex: none;
+  padding: 0.14em 0.5em;
+  background: color-mix(in srgb, var(--rl-on-sky) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rl-on-sky) 24%, transparent);
+  border-radius: 999px;
+  color: var(--rl-on-sky);
+  font-size: 0.68em;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
 .rl-chapter-stars {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 0.25em;
   font-size: 0.85em;
   font-weight: 700;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -275,9 +299,12 @@
 }
 
 .rl-stage-btn b {
-  font-size: 1.4em;
+  font-size: 1.15em;
   font-weight: 900;
   line-height: 1.1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .rl-stage-btn:disabled {

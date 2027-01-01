@@ -11,11 +11,11 @@
  */
 
 export const CHAPTERS = [
-  { id: 'meadow', name: '초원', title: '1장 초원' },
-  { id: 'mountain', name: '산악', title: '2장 산악' },
-  { id: 'snow', name: '설원', title: '3장 터널과 설원' },
-  { id: 'desert', name: '사막', title: '4장 사막 협곡' },
-  { id: 'city', name: '도시', title: '5장 별밤 도시' }
+  { id: 'meadow', name: '초원', title: '1장 초원', difficulty: '입문' },
+  { id: 'mountain', name: '산악', title: '2장 산악', difficulty: '보통' },
+  { id: 'snow', name: '설원', title: '3장 터널과 설원', difficulty: '어려움' },
+  { id: 'desert', name: '사막', title: '4장 사막 협곡', difficulty: '고급' },
+  { id: 'city', name: '도시', title: '5장 별밤 도시', difficulty: '마스터' }
 ];
 
 export const STAGES_PER_CHAPTER = 10;

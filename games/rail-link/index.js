@@ -80,6 +80,7 @@ const FAIL_TEXT = {
    ────────────────────────────────────────── */
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
 const chapterOf = (number) => CHAPTERS[Math.floor((number - 1) / STAGES_PER_CHAPTER)];
+const stageCode = (number) => `${Math.floor((number - 1) / STAGES_PER_CHAPTER) + 1}-${(number - 1) % STAGES_PER_CHAPTER + 1}`;
 
 function formatTime(seconds) {
   const whole = Math.floor(seconds);
@@ -155,7 +156,7 @@ export class Game {
     this.container = container;
     this.alive = true;
     this.loadStyle();
-    this.store = new ProgressStore(STAGES.length);
+    this.store = new ProgressStore(STAGES.length, STAGES_PER_CHAPTER);
     this.sound = new RailSound(this.store.muted);
     this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -518,10 +519,18 @@ export class Game {
   /* ────────────── 스테이지 선택 ────────────── */
 
   showSelect() {
-    // 예전 스테이지를 다시 하다가 돌아오면 그 자리를, 아니면 지금 도전할 스테이지를 보여 준다
-    const { unlocked } = this.store;
-    const isReplay = this.screen === 'game' && this.stageNumber + 1 < unlocked;
-    this.focusNumber = isReplay ? this.stageNumber : unlocked;
+    if (this.screen === 'game') {
+      const next = this.stageNumber + 1;
+      const isSameChapter = next <= STAGES.length && chapterOf(next) === chapterOf(this.stageNumber);
+      const justClearedChapterEnd = this.stageNumber % STAGES_PER_CHAPTER === 0 && this.phase === 'result';
+      const shouldFocusNext = next <= STAGES.length
+        && (isSameChapter || justClearedChapterEnd)
+        && this.store.isUnlocked(next)
+        && this.store.starsOf(next) === 0;
+      this.focusNumber = shouldFocusNext ? next : this.stageNumber;
+    } else {
+      this.focusNumber = this.store.unlocked;
+    }
     this.stopLoop();
     this.clearTimers();
     this.cancelDrag();
@@ -545,28 +554,32 @@ export class Game {
       const first = index * STAGES_PER_CHAPTER + 1;
       const numbers = Array.from({ length: STAGES_PER_CHAPTER }, (_, i) => first + i);
       const stars = numbers.reduce((sum, number) => sum + store.starsOf(number), 0);
+      // 각 장에서 열려 있고 아직 별을 받지 못한 가장 앞선 스테이지를 강조한다
+      const currentNumber = numbers.find((number) => store.isUnlocked(number) && store.starsOf(number) === 0);
       return `
         <section class="rl-chapter" data-theme="${chapter.id}">
-          <h3 class="rl-chapter-title"><span>${chapter.title}</span>
+          <h3 class="rl-chapter-title">
+            <span class="rl-chapter-heading"><span>${chapter.title}</span><span class="rl-chapter-diff">${chapter.difficulty}</span></span>
             <span class="rl-chapter-stars">${starSvg(true)}${stars}/${STAGES_PER_CHAPTER * 3}</span></h3>
-          <div class="rl-stage-grid">${numbers.map((number) => this.stageButton(number)).join('')}</div>
+          <div class="rl-stage-grid">${numbers.map((number) => this.stageButton(number, currentNumber)).join('')}</div>
         </section>`;
     }).join('');
   }
 
-  stageButton(number) {
+  stageButton(number, currentNumber) {
     const { store } = this;
     const isOpen = store.isUnlocked(number);
     const stars = store.starsOf(number);
     const { name } = STAGES[number - 1];
     const best = store.bestOf(number);
-    const isCurrent = number === store.unlocked && stars === 0;
-    const label = isOpen ? `${number}스테이지 ${name}, 별 ${stars}개` : `${number}스테이지 잠김`;
+    const code = stageCode(number);
+    const isCurrent = number === currentNumber;
+    const label = isOpen ? `${code} ${name}, 별 ${stars}개` : `${code} 잠김`;
     return `
       <button type="button" class="rl-stage-btn ${isCurrent ? 'rl-current' : ''}" data-stage="${number}"
         aria-label="${label}" title="${isOpen ? name + (best ? ` · 최단 ${formatTime(best)}` : '') : '앞 스테이지를 먼저 완주하세요'}"
         ${isOpen ? '' : 'disabled'}>
-        ${isOpen ? `<b>${number}</b><span class="rl-mini-stars">${starsSvg(stars)}</span>` : iconSvg('lock')}
+        ${isOpen ? `<b>${code}</b><span class="rl-mini-stars">${starsSvg(stars)}</span>` : iconSvg('lock')}
       </button>`;
   }
 
@@ -634,7 +647,7 @@ export class Game {
     el.result.hidden = true;
     el.game.hidden = false;
     el['chapter-name'].textContent = chapter.title;
-    el['stage-name'].textContent = `${number}. ${stage.name}`;
+    el['stage-name'].textContent = `${stageCode(number)} ${stage.name}`;
     el.cursor.setAttribute('visibility', 'hidden');
     this.renderBoard();
     this.renderTray();
