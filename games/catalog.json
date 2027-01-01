@@ -10,6 +10,17 @@
     "responsive": true
   },
   {
+    "id": "brick-breaker",
+    "title": "벽돌깨기 (Brick Breaker)",
+    "description": "30개 네온 스테이지와 쉬움·보통·어려움 난이도 선택! 콤보와 파워업으로 벽돌을 정복하세요.",
+    "author": "Antigravity Team",
+    "category": "아케이드 / 액션",
+    "icon": "🧱",
+    "thumbnailColor": "linear-gradient(135deg, #0f172a 0%, #3b82f6 50%, #ec4899 100%)",
+    "version": "1.0.0",
+    "responsive": true
+  },
+  {
     "id": "dodge-poop",
     "title": "똥 피하기 (Avoid Poop)",
     "description": "하늘에서 떨어지는 똥을 피하고 황금 코인 50개를 모아 탈출하세요! 춤추는 졸라맨의 유쾌한 액션!",

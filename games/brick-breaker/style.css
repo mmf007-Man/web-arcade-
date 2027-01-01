@@ -1,0 +1,636 @@
+/* 벽돌깨기 게임 스타일 (모든 선택자에 bb- 접두어 적용) */
+
+.bb-root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  color: #e2e8f0;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: radial-gradient(circle at 50% 10%, #172554 0%, #0b1120 55%, #060913 100%);
+}
+
+/* 상단 HUD 영역 */
+.bb-hud {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  box-shadow: 0 6px 20px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+.bb-hud-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.bb-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  border-radius: 9px;
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  min-width: 0;
+}
+
+.bb-stat-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.bb-stat-value {
+  font-size: 14px;
+  font-weight: 800;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.bb-stat-value-stage {
+  color: #38bdf8;
+}
+
+.bb-stat-value-best {
+  color: #fbbf24;
+}
+
+.bb-stat-value-lives {
+  color: #fb7185;
+  letter-spacing: -0.5px;
+  font-size: 11px;
+  text-overflow: clip;
+}
+
+.bb-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bb-icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+  padding: 0;
+}
+
+.bb-icon-btn:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(51, 65, 85, 0.9);
+}
+
+.bb-icon-btn:active {
+  transform: scale(0.94);
+}
+
+.bb-icon-btn.active {
+  border-color: rgba(244, 63, 94, 0.6);
+  background: rgba(136, 19, 55, 0.45);
+  color: #fda4af;
+}
+
+/* 활성 효과 및 콤보 바 */
+.bb-effects-bar {
+  width: 100%;
+  max-width: 520px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.bb-effects-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bb-diff-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bb-diff-badge.bb-diff-easy {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+}
+
+.bb-diff-badge.bb-diff-normal {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+}
+
+.bb-diff-badge.bb-diff-hard {
+  color: #fda4af;
+  background: rgba(244, 63, 94, 0.22);
+  border-color: rgba(251, 113, 133, 0.6);
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.28);
+}
+
+.bb-effects-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bb-effect-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bb-effect-wide {
+  background: rgba(6, 182, 212, 0.18);
+  border-color: rgba(34, 211, 238, 0.5);
+  color: #67e8f9;
+}
+
+.bb-effect-fire {
+  background: rgba(249, 115, 22, 0.2);
+  border-color: rgba(251, 146, 60, 0.55);
+  color: #fdba74;
+}
+
+.bb-effect-slow {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+}
+
+.bb-stage-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bb-combo-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fef08a;
+  background: rgba(234, 179, 8, 0.2);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.25);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bb-combo-pill.hidden {
+  visibility: hidden;
+}
+
+/* 캔버스 래퍼 */
+.bb-stage-wrap {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.bb-canvas-frame {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #070d1d;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow:
+    0 12px 34px rgba(2, 6, 23, 0.72),
+    0 0 24px rgba(59, 130, 246, 0.2),
+    inset 0 0 24px rgba(15, 23, 42, 0.8);
+}
+
+.bb-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* 준비 상태 비차단 안내 배너 */
+.bb-ready-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  width: 86%;
+  max-width: 310px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.76);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.bb-ready-banner.hidden {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+.bb-ready-banner.hidden .bb-ready-diff-wrap {
+  pointer-events: none;
+}
+
+.bb-ready-stage {
+  font-size: 13px;
+  font-weight: 800;
+  color: #38bdf8;
+  margin-bottom: 4px;
+}
+
+.bb-ready-diff-wrap {
+  margin: 8px 0 9px;
+  pointer-events: auto;
+}
+
+.bb-ready-diff-wrap.hidden {
+  display: none;
+}
+
+.bb-diff-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bb-diff-btn {
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.8);
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bb-diff-btn:hover {
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.6);
+  background: rgba(30, 41, 59, 0.92);
+}
+
+.bb-diff-btn:active {
+  transform: scale(0.96);
+}
+
+.bb-diff-btn.bb-diff-easy.active {
+  color: #ecfdf5;
+  background: rgba(16, 185, 129, 0.28);
+  border-color: rgba(52, 211, 153, 0.85);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+}
+
+.bb-diff-btn.bb-diff-normal.active {
+  color: #f0f9ff;
+  background: rgba(56, 189, 248, 0.28);
+  border-color: rgba(56, 189, 248, 0.85);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+
+.bb-diff-btn.bb-diff-hard.active {
+  color: #fff1f2;
+  background: rgba(244, 63, 94, 0.28);
+  border-color: rgba(251, 113, 133, 0.88);
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.38);
+}
+
+.bb-diff-desc {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+.bb-ready-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+  animation: bb-pulse-hint 1.6s ease-in-out infinite;
+}
+
+@keyframes bb-pulse-hint {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 상태 오버레이 (일시정지 / 스테이지 클리어 / 게임 오버) */
+.bb-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(5px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 10;
+}
+
+.bb-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bb-overlay-card {
+  width: 100%;
+  max-width: 296px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 18px 16px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 18px 40px rgba(2, 6, 23, 0.75), 0 0 22px rgba(59, 130, 246, 0.22);
+  text-align: center;
+}
+
+.bb-overlay-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #0f172a;
+  background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+}
+
+.bb-overlay-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #f8fafc;
+  letter-spacing: -0.02em;
+}
+
+.bb-overlay-subtitle {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.bb-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.bb-summary-item {
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.bb-summary-item-wide {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+}
+
+.bb-summary-item-wide .bb-summary-label {
+  margin-bottom: 0;
+}
+
+.bb-summary-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-bottom: 3px;
+}
+
+.bb-summary-value {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+.bb-summary-highlight {
+  color: #38bdf8;
+}
+
+.bb-overlay-diff {
+  margin-bottom: 12px;
+  padding: 10px;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.bb-overlay-diff-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  margin-bottom: 7px;
+}
+
+.bb-overlay-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bb-btn {
+  width: 100%;
+  height: 40px;
+  border: none;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+
+.bb-btn:hover {
+  filter: brightness(1.08);
+}
+
+.bb-btn:active {
+  transform: scale(0.97);
+}
+
+.bb-btn-primary {
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #ec4899 100%);
+  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.35);
+}
+
+.bb-btn-secondary {
+  color: #cbd5e1;
+  background: rgba(51, 65, 85, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+/* 좁은 모바일 화면 대응 */
+@media (max-width: 480px) {
+  .bb-root {
+    padding: 6px 8px 8px;
+    gap: 6px;
+  }
+
+  .bb-hud {
+    padding: 6px 8px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+
+  .bb-hud-stats {
+    gap: 4px;
+  }
+
+  .bb-stat-card {
+    padding: 3px 4px;
+  }
+
+  .bb-stat-label {
+    font-size: 9px;
+  }
+
+  .bb-stat-value {
+    font-size: 12px;
+  }
+
+  .bb-stat-value-lives {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  .bb-icon-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+
+  .bb-effects-bar {
+    height: 22px;
+  }
+
+  .bb-diff-badge,
+  .bb-effect-badge,
+  .bb-combo-pill {
+    height: 20px;
+    font-size: 10px;
+    padding: 0 7px;
+  }
+
+  .bb-diff-btn {
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .bb-diff-desc {
+    font-size: 10px;
+  }
+
+  .bb-overlay-card {
+    padding: 14px 12px;
+  }
+
+  .bb-overlay-title {
+    font-size: 18px;
+  }
+}
