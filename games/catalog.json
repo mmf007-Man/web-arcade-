@@ -1,5 +1,16 @@
 [
   {
+    "id": "badminton",
+    "title": "배드민턴 3D",
+    "description": "3등신 캐릭터와 BWF 규격 3D 경기장, 차지 타격과 10가지 기술을 즐기는 실시간 배드민턴 경기",
+    "author": "Antigravity Team",
+    "category": "스포츠 / 3D",
+    "icon": "🏸",
+    "thumbnailColor": "linear-gradient(135deg, #16a34a 0%, #0f766e 55%, #1e3a8a 100%)",
+    "responsive": true,
+    "version": "1.0.0"
+  },
+  {
     "id": "baseball",
     "title": "KBO 올스타 야구 (9이닝)",
     "description": "10개 구단 190명 레전드 총출동! 구속·구종 무브먼트와 마우스 최적화 타격·주루·수비를 즐기는 9회 야구 게임",
