@@ -1,0 +1,1203 @@
+/* ============================================================================
+ * 🏸 배드민턴 3D 아레나 (가로형 16:9 와이드 모달 및 글래스모피즘 HUD 스타일시트)
+ * ============================================================================ */
+
+/* 모달이 배드민턴 게임을 실행할 때 전체 가로형(Landscape) 16:9 와이드 화면으로 확장 */
+.modal-overlay.bm-landscape-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  padding: 4px !important;
+  background: rgba(3, 7, 18, 0.96) !important;
+}
+
+.modal-overlay.bm-landscape-modal .modal-window {
+  width: 98vw !important;
+  max-width: 1720px !important;
+  height: 96vh !important;
+  max-height: 980px !important;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px !important;
+  border: 1.5px solid rgba(52, 211, 153, 0.42) !important;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.85), 0 0 28px rgba(16, 185, 129, 0.18) !important;
+}
+
+.modal-overlay.bm-landscape-modal .modal-header {
+  padding: 6px 14px !important;
+  background: #081018 !important;
+  border-bottom: 1px solid rgba(52, 211, 153, 0.18) !important;
+}
+
+.modal-overlay.bm-landscape-modal .modal-content {
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #050b12 !important;
+}
+
+/* ============================================================================
+ * 메인 게임 루트 및 3D 뷰포트 컨테이너
+ * ============================================================================ */
+.bm-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #0c1f2c 0%, #050a12 72%, #020509 100%);
+  color: #f8fafc;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  user-select: none;
+}
+
+.bm-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bm-viewport canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+/* ============================================================================
+ * 1. 상단 좌측(Top-Left): 타이틀 및 모델 정보 배지
+ * ============================================================================ */
+.bm-hud-topleft {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(260px, calc(50% - 190px));
+  pointer-events: auto;
+}
+
+.bm-title-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(8, 15, 28, 0.72);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.bm-title-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(14, 165, 233, 0.25) 100%);
+  border: 1px solid rgba(110, 231, 183, 0.4);
+}
+
+.bm-title-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bm-game-name {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+}
+
+.bm-model-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.bm-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.bm-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+}
+
+/* ============================================================================
+ * 2. 상단 우측(Top-Right): 카메라 시점 프리셋 버튼 바
+ * ============================================================================ */
+.bm-hud-topright {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(8, 15, 28, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  pointer-events: auto;
+}
+
+.bm-cam-label {
+  padding: 0 8px 0 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.02em;
+}
+
+.bm-cam-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(15, 23, 42, 0.7);
+  color: #cbd5e1;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bm-cam-btn:hover {
+  color: #f8fafc;
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(30, 41, 59, 0.9);
+  transform: translateY(-1px);
+}
+
+.bm-cam-btn.active {
+  color: #04130d;
+  background: linear-gradient(135deg, #34d399 0%, #38bdf8 100%);
+  border-color: rgba(167, 243, 208, 0.85);
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.42);
+}
+
+/* ============================================================================
+ * 3. 하단 중앙(Bottom-Center): 캐릭터 포즈 및 애니메이션 테스트 바
+ * ============================================================================ */
+.bm-hud-bottom {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: rgba(8, 15, 28, 0.76);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  pointer-events: auto;
+  max-width: calc(100% - 32px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.bm-pose-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #6ee7b7;
+  padding-right: 6px;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+}
+
+.bm-pose-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.bm-pose-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.bm-pose-btn:hover {
+  color: #ffffff;
+  border-color: rgba(52, 211, 153, 0.65);
+  background: rgba(20, 42, 56, 0.88);
+  transform: translateY(-1px);
+}
+
+.bm-pose-btn.active {
+  color: #05140e;
+  background: linear-gradient(135deg, #6ee7b7 0%, #34d399 100%);
+  border-color: #a7f3d0;
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.45);
+}
+
+.bm-pose-btn:active {
+  transform: translateY(0);
+}
+
+/* ============================================================================
+ * 4. 상단 중앙(Top-Center): 경기 스코어보드 (블루 vs 레드, 세트/서브 표시)
+ * ============================================================================ */
+.bm-scoreboard {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 16px;
+  background: rgba(8, 15, 28, 0.78);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.bm-score-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 96px;
+}
+
+.bm-score-team.blue {
+  justify-content: flex-start;
+}
+
+.bm-score-team.red {
+  justify-content: flex-end;
+  flex-direction: row-reverse;
+}
+
+.bm-score-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bm-score-team.red .bm-score-meta {
+  align-items: flex-end;
+}
+
+.bm-score-name {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bm-score-team.blue .bm-score-name {
+  color: #60a5fa;
+}
+
+.bm-score-team.red .bm-score-name {
+  color: #f87171;
+}
+
+.bm-score-sets {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.bm-score-value {
+  min-width: 34px;
+  text-align: center;
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+.bm-score-team.blue .bm-score-value {
+  color: #93c5fd;
+}
+
+.bm-score-team.red .bm-score-value {
+  color: #fca5a5;
+}
+
+.bm-score-serve {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: all 0.2s ease;
+}
+
+.bm-score-serve.active {
+  background: #fbbf24;
+  border-color: #fde68a;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+}
+
+.bm-score-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bm-set-info {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #6ee7b7;
+  white-space: nowrap;
+}
+
+.bm-serve-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  white-space: nowrap;
+}
+
+/* ============================================================================
+ * 5. 하단 중앙(Bottom-Center): 스윙 차지 게이지 패널
+ * ============================================================================ */
+.bm-charge-panel {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  left: auto;
+  transform: none;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: min(320px, calc(100% - 32px));
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(8, 15, 28, 0.78);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bm-charge-panel.charging {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.6), 0 0 18px rgba(56, 189, 248, 0.22);
+}
+
+.bm-charge-panel.sweet {
+  border-color: rgba(52, 211, 153, 0.85);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.6), 0 0 22px rgba(52, 211, 153, 0.36);
+}
+
+.bm-charge-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #e2e8f0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bm-charge-track {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.bm-charge-sweet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 65%;
+  width: 20%;
+  z-index: 1;
+  background: rgba(52, 211, 153, 0.26);
+  border-left: 2px solid rgba(110, 231, 183, 0.85);
+  border-right: 2px solid rgba(110, 231, 183, 0.85);
+  box-shadow: inset 0 0 10px rgba(52, 211, 153, 0.38);
+}
+
+.bm-charge-fill {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #34d399 68%, #fbbf24 100%);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+  transition: width 0.04s linear, filter 0.12s ease;
+}
+
+.bm-charge-fill.sweet {
+  background: linear-gradient(90deg, #10b981 0%, #6ee7b7 60%, #fde047 100%);
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.8);
+}
+
+.bm-charge-fill.over {
+  background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%);
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.7);
+}
+
+.bm-charge-hint {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-align: center;
+}
+
+/* ============================================================================
+ * 6. 상단 중앙 하부: 타격 및 심판 판정 배지
+ * ============================================================================ */
+@keyframes bm-badge-pop {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-8px) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+.bm-call-badge {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.bm-call-badge:empty {
+  opacity: 0;
+}
+
+.bm-call-badge.active,
+.bm-call-badge.show {
+  animation: bm-badge-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.bm-call-badge.good {
+  color: #ecfdf5;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.9) 0%, rgba(14, 165, 233, 0.88) 100%);
+  border-color: rgba(167, 243, 208, 0.9);
+  box-shadow: 0 8px 28px rgba(16, 185, 129, 0.45);
+}
+
+.bm-call-badge.warn {
+  color: #fffbeb;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.9) 0%, rgba(234, 88, 12, 0.88) 100%);
+  border-color: rgba(253, 230, 138, 0.9);
+  box-shadow: 0 8px 28px rgba(245, 158, 11, 0.42);
+}
+
+.bm-call-badge.bad {
+  color: #fef2f2;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.92) 0%, rgba(190, 18, 60, 0.9) 100%);
+  border-color: rgba(254, 202, 202, 0.88);
+  box-shadow: 0 8px 28px rgba(239, 68, 68, 0.46);
+}
+
+/* ============================================================================
+ * 7. 시작 및 경기 종료 반투명 오버레이
+ * ============================================================================ */
+.bm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 7, 18, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.bm-overlay-card {
+  width: min(500px, 100%);
+  max-height: 92%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 28px 26px;
+  border-radius: 22px;
+  background: rgba(8, 15, 28, 0.88);
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.bm-overlay-title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+}
+
+.bm-overlay-subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #94a3b8;
+}
+
+.bm-overlay-score {
+  padding: 10px 20px;
+  border-radius: 14px;
+  font-size: 1.35rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+}
+
+.bm-controls-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.bm-control-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bm-key-cap {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  background: rgba(30, 41, 59, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+/* 선수 색상 선택 영역 */
+.bm-color-picker {
+  position: relative;
+  width: 100%;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bm-color-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #cbd5e1;
+  text-align: left;
+}
+
+.bm-color-list {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bm-color-btn {
+  appearance: none;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.72);
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.bm-color-btn:hover {
+  background: rgba(30, 41, 59, 0.92);
+  border-color: rgba(148, 163, 184, 0.48);
+  transform: translateY(-1px);
+}
+
+.bm-color-btn.active {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.18);
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.35);
+}
+
+.bm-color-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* 3D 캐릭터 썸네일 이미지 */
+.bm-color-avatar {
+  width: 48px;
+  height: 60px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+}
+
+.bm-color-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+/* 선수 능력치 표시 영역 (카드 내부 고정 높이로 스크롤 및 흔들림 방지) */
+.bm-stat-tooltip {
+  min-height: 82px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  text-align: left;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.bm-stat-tooltip.is-idle {
+  border-color: rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.52);
+}
+
+.bm-stat-tooltip.hidden {
+  display: none;
+}
+
+.bm-stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bm-stat-player {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.bm-stat-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.bm-stat-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.bm-stat-badge.up {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.bm-stat-badge.down {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.bm-stat-badge.neutral {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.16);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.bm-stat-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+.bm-stat-ability {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #fde68a;
+  line-height: 1.35;
+}
+
+.bm-stat-ability.hidden {
+  display: none;
+}
+
+/* 시작 화면 단계별 선택 UI (선수 -> 손잡이 -> 코트 시간대 -> 서브 순서) */
+.bm-step-bar {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.bm-step-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #64748b;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.bm-step-pill.done {
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.bm-step-pill.active {
+  color: #05140e;
+  background: linear-gradient(135deg, #6ee7b7 0%, #34d399 100%);
+  border-color: #a7f3d0;
+}
+
+.bm-choice-grid {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  margin: 4px 0;
+}
+
+.bm-choice-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bm-choice-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bm-choice-btn {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.78);
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.bm-choice-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(30, 41, 59, 0.92);
+}
+
+.bm-choice-btn.active {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.18);
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
+}
+
+.bm-choice-icon {
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+.bm-choice-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.bm-choice-desc {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #94a3b8;
+  line-height: 1.3;
+}
+
+.bm-overlay-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.bm-back-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-radius: 14px;
+  padding: 12px 18px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.8);
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.bm-back-btn:hover {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: rgba(148, 163, 184, 0.55);
+}
+
+.bm-start-btn {
+  appearance: none;
+  border: 1px solid rgba(167, 243, 208, 0.85);
+  border-radius: 14px;
+  padding: 12px 28px;
+  margin-top: 4px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #04130d;
+  background: linear-gradient(135deg, #34d399 0%, #38bdf8 100%);
+  box-shadow: 0 8px 24px rgba(52, 211, 153, 0.42);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.bm-start-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 30px rgba(52, 211, 153, 0.56);
+}
+
+.bm-start-btn:active {
+  transform: translateY(0);
+}
+
+/* ============================================================================
+ * 7-1. TV 중계식 하이라이트 리플레이 배너 & 시네마틱 레터박스
+ * ============================================================================ */
+.bm-replay-banner {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 36;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(9, 13, 24, 0.86);
+  border: 1px solid rgba(248, 113, 113, 0.65);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(239, 68, 68, 0.35);
+  color: #f8fafc;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.bm-replay-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 10px #ef4444;
+  animation: bm-replay-blink 0.9s infinite alternate;
+}
+
+.bm-replay-slow {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.2);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #fde047;
+  font-size: 0.72rem;
+}
+
+.bm-replay-hint {
+  color: #94a3b8;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+@keyframes bm-replay-blink {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0.35; transform: scale(0.8); }
+}
+
+.bm-letterbox-top,
+.bm-letterbox-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 36px;
+  z-index: 25;
+  background: linear-gradient(to bottom, rgba(3, 7, 18, 0.92), rgba(3, 7, 18, 0));
+  pointer-events: none;
+}
+
+.bm-letterbox-top {
+  top: 0;
+}
+
+.bm-letterbox-bottom {
+  bottom: 0;
+  background: linear-gradient(to top, rgba(3, 7, 18, 0.92), rgba(3, 7, 18, 0));
+}
+
+.bm-replay-banner.hidden,
+.bm-letterbox-top.hidden,
+.bm-letterbox-bottom.hidden {
+  display: none !important;
+}
+
+/* 좌측 하단 선수 특수능력 슬롯 HUD (능력 활성화 시 표시) */
+.bm-ability-hud {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: rgba(8, 15, 28, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.bm-ability-hud.ready {
+  border-color: rgba(52, 211, 153, 0.55);
+}
+
+.bm-ability-hud.active {
+  border-color: #fbbf24;
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.45);
+}
+
+.bm-ability-key {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #04130d;
+  background: linear-gradient(135deg, #6ee7b7 0%, #34d399 100%);
+}
+
+.bm-ability-name {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.bm-ability-cd {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+ * 8. 공통 유틸리티 및 반응형 조정
+ * ============================================================================ */
+.bm-hud-panel.hidden,
+.bm-call-badge.hidden,
+.bm-overlay.hidden,
+.bm-scoreboard.hidden,
+.bm-charge-panel.hidden,
+.bm-ability-hud.hidden {
+  display: none !important;
+}
+
+@media (max-width: 1080px) {
+  .bm-scoreboard {
+    top: 68px;
+  }
+
+  .bm-call-badge {
+    top: 138px;
+  }
+}
+
+@media (max-width: 900px) {
+  .bm-hud-topleft {
+    top: 10px;
+    left: 10px;
+  }
+
+  .bm-hud-topright {
+    top: 10px;
+    right: 10px;
+    flex-wrap: wrap;
+    max-width: 52%;
+  }
+
+  .bm-cam-label {
+    display: none;
+  }
+
+  .bm-cam-btn {
+    padding: 5px 9px;
+    font-size: 0.7rem;
+  }
+
+  .bm-scoreboard {
+    top: 64px;
+    gap: 8px;
+    padding: 6px 12px;
+  }
+
+  .bm-score-team {
+    min-width: 70px;
+    gap: 6px;
+  }
+
+  .bm-score-value {
+    font-size: 1.35rem;
+    min-width: 26px;
+  }
+
+  .bm-score-center {
+    padding: 0 8px;
+  }
+
+  .bm-call-badge {
+    top: 126px;
+    font-size: 0.82rem;
+    padding: 6px 14px;
+  }
+
+  .bm-hud-bottom,
+  .bm-charge-panel {
+    bottom: 10px;
+    right: 10px;
+    left: auto;
+    transform: none;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+
+  .bm-pose-btn {
+    padding: 6px 10px;
+    font-size: 0.72rem;
+  }
+
+  .bm-color-list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
