@@ -10,6 +10,8 @@ const AUDIO_PROFILE = {
   lowShelfGainDb: 5.0,
   highShelfGainDb: 3.2,
   compThreshold: -8,
+  drumKit: 'edm909',
+  hitSoundStyle: 'edm',
 };
 
 // 반음 전조 유틸리티
@@ -195,100 +197,100 @@ function buildMelodyEvents() {
   };
 
   // 인트로 신스브라스 리프 (0~16박)
-  push(0, 0.45, 'D5', 'synthBrass', 0.32);
-  push(0.5, 0.45, 'F5', 'synthBrass', 0.32);
-  push(1, 0.45, 'A5', 'synthBrass', 0.34);
-  push(2, 1.4, 'D6', 'synthBrass', 0.36);
-  push(4, 0.7, 'C6', 'synthBrass', 0.34);
-  push(5, 0.7, 'G5', 'synthBrass', 0.34);
-  push(6, 1.4, 'E5', 'synthBrass', 0.36);
+  push(0, 0.45, 'D4', 'synthBrass', 0.32);
+  push(0.5, 0.45, 'F4', 'synthBrass', 0.32);
+  push(1, 0.45, 'A4', 'synthBrass', 0.34);
+  push(2, 1.4, 'D5', 'synthBrass', 0.36);
+  push(4, 0.7, 'C5', 'synthBrass', 0.34);
+  push(5, 0.7, 'G4', 'synthBrass', 0.34);
+  push(6, 1.4, 'E4', 'synthBrass', 0.36);
 
-  push(8, 0.45, 'F5', 'synthBrass', 0.34);
-  push(8.5, 0.45, 'G5', 'synthBrass', 0.34);
-  push(9, 0.45, 'A5', 'synthBrass', 0.36);
-  push(9.5, 0.45, 'Bb5', 'synthBrass', 0.36);
-  push(10, 0.45, 'A5', 'synthBrass', 0.34);
-  push(10.5, 0.45, 'G5', 'synthBrass', 0.34);
-  push(11, 0.45, 'F5', 'synthBrass', 0.34);
-  push(11.5, 0.45, 'D5', 'synthBrass', 0.32);
-  push(12, 0.45, 'E5', 'synthBrass', 0.34);
-  push(12.5, 0.45, 'G5', 'synthBrass', 0.34);
-  push(13, 0.45, 'A5', 'synthBrass', 0.36);
-  push(13.5, 0.45, 'C#6', 'synthBrass', 0.36);
-  push(14, 1.5, 'E6', 'synthBrass', 0.38);
+  push(8, 0.45, 'F4', 'synthBrass', 0.34);
+  push(8.5, 0.45, 'G4', 'synthBrass', 0.34);
+  push(9, 0.45, 'A4', 'synthBrass', 0.36);
+  push(9.5, 0.45, 'Bb4', 'synthBrass', 0.36);
+  push(10, 0.45, 'A4', 'synthBrass', 0.34);
+  push(10.5, 0.45, 'G4', 'synthBrass', 0.34);
+  push(11, 0.45, 'F4', 'synthBrass', 0.34);
+  push(11.5, 0.45, 'D4', 'synthBrass', 0.32);
+  push(12, 0.45, 'E4', 'synthBrass', 0.34);
+  push(12.5, 0.45, 'G4', 'synthBrass', 0.34);
+  push(13, 0.45, 'A4', 'synthBrass', 0.36);
+  push(13.5, 0.45, 'C#5', 'synthBrass', 0.36);
+  push(14, 1.5, 'E5', 'synthBrass', 0.38);
 
   // 1절 A 파트 (16~48박): 시원한 슈퍼소우 보컬 멜로디
-  push(16, 0.75, 'D5', 'supersaw', 0.32);
-  push(17, 0.45, 'F5', 'supersaw', 0.32);
-  push(17.5, 0.45, 'A5', 'supersaw', 0.34);
-  push(18, 0.75, 'G5', 'supersaw', 0.32);
-  push(19, 0.45, 'F5', 'supersaw', 0.32);
-  push(19.5, 0.45, 'E5', 'supersaw', 0.3);
-  push(20, 0.75, 'D5', 'supersaw', 0.32);
-  push(21, 0.45, 'F5', 'supersaw', 0.32);
-  push(21.5, 0.45, 'G5', 'supersaw', 0.32);
-  push(22, 1.2, 'F5', 'supersaw', 0.34);
-  push(24, 0.75, 'E5', 'supersaw', 0.32);
-  push(25, 0.45, 'G5', 'supersaw', 0.32);
-  push(25.5, 0.45, 'C6', 'supersaw', 0.34);
-  push(26, 0.75, 'G5', 'supersaw', 0.32);
-  push(27, 0.45, 'A5', 'supersaw', 0.34);
-  push(27.5, 0.45, 'G5', 'supersaw', 0.32);
-  push(28, 0.75, 'A5', 'supersaw', 0.34);
-  push(29, 0.75, 'G5', 'supersaw', 0.32);
-  push(30, 1.2, 'E5', 'supersaw', 0.34);
+  push(16, 0.75, 'D4', 'supersaw', 0.32);
+  push(17, 0.45, 'F4', 'supersaw', 0.32);
+  push(17.5, 0.45, 'A4', 'supersaw', 0.34);
+  push(18, 0.75, 'G4', 'supersaw', 0.32);
+  push(19, 0.45, 'F4', 'supersaw', 0.32);
+  push(19.5, 0.45, 'E4', 'supersaw', 0.3);
+  push(20, 0.75, 'D4', 'supersaw', 0.32);
+  push(21, 0.45, 'F4', 'supersaw', 0.32);
+  push(21.5, 0.45, 'G4', 'supersaw', 0.32);
+  push(22, 1.2, 'F4', 'supersaw', 0.34);
+  push(24, 0.75, 'E4', 'supersaw', 0.32);
+  push(25, 0.45, 'G4', 'supersaw', 0.32);
+  push(25.5, 0.45, 'C5', 'supersaw', 0.34);
+  push(26, 0.75, 'G4', 'supersaw', 0.32);
+  push(27, 0.45, 'A4', 'supersaw', 0.34);
+  push(27.5, 0.45, 'G4', 'supersaw', 0.32);
+  push(28, 0.75, 'A4', 'supersaw', 0.34);
+  push(29, 0.75, 'G4', 'supersaw', 0.32);
+  push(30, 1.2, 'E4', 'supersaw', 0.34);
 
-  push(32, 0.75, 'A5', 'supersaw', 0.34);
-  push(33, 0.45, 'G5', 'supersaw', 0.32);
-  push(33.5, 0.45, 'F5', 'supersaw', 0.32);
-  push(34, 0.45, 'D5', 'supersaw', 0.32);
-  push(34.5, 0.45, 'F5', 'supersaw', 0.32);
-  push(35, 0.75, 'A5', 'supersaw', 0.34);
-  push(36, 0.75, 'Bb5', 'supersaw', 0.34);
-  push(37, 0.45, 'A5', 'supersaw', 0.32);
-  push(37.5, 0.45, 'G5', 'supersaw', 0.32);
-  push(38, 1.2, 'F5', 'supersaw', 0.34);
-  push(40, 0.45, 'G5', 'supersaw', 0.32);
-  push(40.5, 0.45, 'A5', 'supersaw', 0.34);
-  push(41, 0.45, 'G5', 'supersaw', 0.32);
-  push(41.5, 0.45, 'E5', 'supersaw', 0.32);
-  push(42, 0.75, 'C5', 'supersaw', 0.32);
-  push(43, 0.45, 'E5', 'supersaw', 0.32);
-  push(43.5, 0.45, 'G5', 'supersaw', 0.34);
-  push(44, 0.75, 'A5', 'synthBrass', 0.36);
-  push(45, 0.75, 'G5', 'synthBrass', 0.34);
-  push(46, 1.2, 'E5', 'synthBrass', 0.36);
+  push(32, 0.75, 'A4', 'supersaw', 0.34);
+  push(33, 0.45, 'G4', 'supersaw', 0.32);
+  push(33.5, 0.45, 'F4', 'supersaw', 0.32);
+  push(34, 0.45, 'D4', 'supersaw', 0.32);
+  push(34.5, 0.45, 'F4', 'supersaw', 0.32);
+  push(35, 0.75, 'A4', 'supersaw', 0.34);
+  push(36, 0.75, 'Bb4', 'supersaw', 0.34);
+  push(37, 0.45, 'A4', 'supersaw', 0.32);
+  push(37.5, 0.45, 'G4', 'supersaw', 0.32);
+  push(38, 1.2, 'F4', 'supersaw', 0.34);
+  push(40, 0.45, 'G4', 'supersaw', 0.32);
+  push(40.5, 0.45, 'A4', 'supersaw', 0.34);
+  push(41, 0.45, 'G4', 'supersaw', 0.32);
+  push(41.5, 0.45, 'E4', 'supersaw', 0.32);
+  push(42, 0.75, 'C4', 'supersaw', 0.32);
+  push(43, 0.45, 'E4', 'supersaw', 0.32);
+  push(43.5, 0.45, 'G4', 'supersaw', 0.34);
+  push(44, 0.75, 'A4', 'synthBrass', 0.36);
+  push(45, 0.75, 'G4', 'synthBrass', 0.34);
+  push(46, 1.2, 'E4', 'synthBrass', 0.36);
 
   // 1차 빌드업 (48~64박, 63~64박 완전 무음!)
   const addBuildup = (baseBeat, isFinal) => {
     const g = isFinal ? 0.38 : 0.34;
-    push(baseBeat + 0, 0.75, 'F5', 'supersaw', g);
-    push(baseBeat + 1, 0.75, 'G5', 'supersaw', g);
-    push(baseBeat + 2, 0.45, 'A5', 'supersaw', g);
-    push(baseBeat + 2.5, 0.45, 'Bb5', 'supersaw', g);
-    push(baseBeat + 3, 0.75, 'A5', 'supersaw', g);
-    push(baseBeat + 4, 0.75, 'G5', 'supersaw', g);
-    push(baseBeat + 5, 0.75, 'A5', 'supersaw', g);
-    push(baseBeat + 6, 0.75, 'C6', 'synthBrass', g + 0.02);
-    push(baseBeat + 7, 0.75, 'D6', 'synthBrass', g + 0.02);
+    push(baseBeat + 0, 0.75, 'F4', 'supersaw', g);
+    push(baseBeat + 1, 0.75, 'G4', 'supersaw', g);
+    push(baseBeat + 2, 0.45, 'A4', 'supersaw', g);
+    push(baseBeat + 2.5, 0.45, 'Bb4', 'supersaw', g);
+    push(baseBeat + 3, 0.75, 'A4', 'supersaw', g);
+    push(baseBeat + 4, 0.75, 'G4', 'supersaw', g);
+    push(baseBeat + 5, 0.75, 'A4', 'supersaw', g);
+    push(baseBeat + 6, 0.75, 'C5', 'synthBrass', g + 0.02);
+    push(baseBeat + 7, 0.75, 'D5', 'synthBrass', g + 0.02);
     // 8~11.5: 8분음표 신스브라스 컷팅 가속
-    push(baseBeat + 8, 0.45, 'D6', 'synthBrass', g + 0.02);
-    push(baseBeat + 8.5, 0.45, 'C6', 'synthBrass', g);
-    push(baseBeat + 9, 0.45, 'A5', 'synthBrass', g);
-    push(baseBeat + 9.5, 0.45, 'C6', 'synthBrass', g + 0.02);
-    push(baseBeat + 10, 0.45, 'D6', 'synthBrass', g + 0.02);
-    push(baseBeat + 10.5, 0.45, 'E6', 'synthBrass', g + 0.04);
-    push(baseBeat + 11, 0.45, 'D6', 'synthBrass', g + 0.02);
-    push(baseBeat + 11.5, 0.45, 'C6', 'synthBrass', g + 0.02);
+    push(baseBeat + 8, 0.45, 'D5', 'synthBrass', g + 0.02);
+    push(baseBeat + 8.5, 0.45, 'C5', 'synthBrass', g);
+    push(baseBeat + 9, 0.45, 'A4', 'synthBrass', g);
+    push(baseBeat + 9.5, 0.45, 'C5', 'synthBrass', g + 0.02);
+    push(baseBeat + 10, 0.45, 'D5', 'synthBrass', g + 0.02);
+    push(baseBeat + 10.5, 0.45, 'E5', 'synthBrass', g + 0.04);
+    push(baseBeat + 11, 0.45, 'D5', 'synthBrass', g + 0.02);
+    push(baseBeat + 11.5, 0.45, 'C5', 'synthBrass', g + 0.02);
     // 12~14.75: 신스브라스 컷팅 -> 15~16박 완전 무음!
-    push(baseBeat + 12, 0.24, 'E5', 'synthBrass', g + 0.02);
-    push(baseBeat + 12.25, 0.24, 'G5', 'synthBrass', g + 0.02);
-    push(baseBeat + 12.5, 0.24, 'A5', 'synthBrass', g + 0.04);
-    push(baseBeat + 12.75, 0.24, 'C#6', 'synthBrass', g + 0.04);
-    push(baseBeat + 13, 0.45, 'E6', 'synthBrass', g + 0.04);
-    push(baseBeat + 13.5, 0.45, 'C#6', 'synthBrass', g + 0.04);
-    push(baseBeat + 14, 0.45, 'E6', 'synthBrass', g + 0.06);
-    push(baseBeat + 14.5, 0.4, 'G6', 'synthBrass', g + 0.06);
+    push(baseBeat + 12, 0.24, 'E4', 'synthBrass', g + 0.02);
+    push(baseBeat + 12.25, 0.24, 'G4', 'synthBrass', g + 0.02);
+    push(baseBeat + 12.5, 0.24, 'A4', 'synthBrass', g + 0.04);
+    push(baseBeat + 12.75, 0.24, 'C#5', 'synthBrass', g + 0.04);
+    push(baseBeat + 13, 0.45, 'E5', 'synthBrass', g + 0.04);
+    push(baseBeat + 13.5, 0.45, 'C#5', 'synthBrass', g + 0.04);
+    push(baseBeat + 14, 0.45, 'E5', 'synthBrass', g + 0.06);
+    push(baseBeat + 14.5, 0.4, 'G5', 'synthBrass', g + 0.06);
   };
 
   addBuildup(48, false);
@@ -306,172 +308,172 @@ function buildMelodyEvents() {
     };
 
     // 마디 0 (Dm / Em)
-    addHit(0, 0.7, 'D6', 'synthBrass', 1.08, true);
-    addHit(1, 0.45, 'C6', 'synthBrass', 1.0);
-    addHit(1.5, 0.45, 'D6', 'synthBrass', 1.04);
-    addHit(2, 0.45, 'A5', 'synthBrass', 1.0);
-    addHit(2.5, 0.45, 'G5', 'synthBrass', 0.98);
-    addHit(3, 0.45, 'F5', 'synthBrass', 0.98);
-    addHit(3.5, 0.45, 'D5', 'synthBrass', 0.96);
+    addHit(0, 0.7, 'D5', 'synthBrass', 1.08, true);
+    addHit(1, 0.45, 'C5', 'synthBrass', 1.0);
+    addHit(1.5, 0.45, 'D5', 'synthBrass', 1.04);
+    addHit(2, 0.45, 'A4', 'synthBrass', 1.0);
+    addHit(2.5, 0.45, 'G4', 'synthBrass', 0.98);
+    addHit(3, 0.45, 'F4', 'synthBrass', 0.98);
+    addHit(3.5, 0.45, 'D4', 'synthBrass', 0.96);
 
     // 마디 1 (Bb / C)
-    addHit(4, 0.45, 'F5', 'synthBrass', 1.0);
-    addHit(4.5, 0.45, 'G5', 'synthBrass', 1.0);
-    addHit(5, 0.7, 'Bb5', 'synthBrass', 1.04);
-    addHit(6, 0.7, 'A5', 'synthBrass', 1.04);
-    addHit(7, 0.45, 'G5', 'synthBrass', 1.0);
-    addHit(7.5, 0.45, 'A5', 'synthBrass', 1.02);
+    addHit(4, 0.45, 'F4', 'synthBrass', 1.0);
+    addHit(4.5, 0.45, 'G4', 'synthBrass', 1.0);
+    addHit(5, 0.7, 'Bb4', 'synthBrass', 1.04);
+    addHit(6, 0.7, 'A4', 'synthBrass', 1.04);
+    addHit(7, 0.45, 'G4', 'synthBrass', 1.0);
+    addHit(7.5, 0.45, 'A4', 'synthBrass', 1.02);
 
     // 마디 2 (C / D)
-    addHit(8, 0.7, 'C6', 'synthBrass', 1.08, true);
-    addHit(9, 0.45, 'Bb5', 'synthBrass', 1.0);
-    addHit(9.5, 0.45, 'C6', 'synthBrass', 1.04);
-    addHit(10, 0.45, 'G5', 'synthBrass', 1.0);
-    addHit(10.5, 0.45, 'A5', 'synthBrass', 1.0);
-    addHit(11, 0.45, 'G5', 'synthBrass', 0.98);
-    addHit(11.5, 0.45, 'E5', 'synthBrass', 0.96);
+    addHit(8, 0.7, 'C5', 'synthBrass', 1.08, true);
+    addHit(9, 0.45, 'Bb4', 'synthBrass', 1.0);
+    addHit(9.5, 0.45, 'C5', 'synthBrass', 1.04);
+    addHit(10, 0.45, 'G4', 'synthBrass', 1.0);
+    addHit(10.5, 0.45, 'A4', 'synthBrass', 1.0);
+    addHit(11, 0.45, 'G4', 'synthBrass', 0.98);
+    addHit(11.5, 0.45, 'E4', 'synthBrass', 0.96);
 
     // 마디 3 (F / G)
-    addHit(12, 0.7, 'F5', 'synthBrass', 1.02);
-    addHit(13, 0.45, 'A5', 'synthBrass', 1.04);
-    addHit(13.5, 0.45, 'C6', 'synthBrass', 1.06);
-    addHit(14, 1.2, 'D6', 'synthBrass', 1.08, isFinal);
+    addHit(12, 0.7, 'F4', 'synthBrass', 1.02);
+    addHit(13, 0.45, 'A4', 'synthBrass', 1.04);
+    addHit(13.5, 0.45, 'C5', 'synthBrass', 1.06);
+    addHit(14, 1.2, 'D5', 'synthBrass', 1.08, isFinal);
 
     // 마디 4 (Gm / Am)
-    addHit(16, 0.7, 'Bb5', 'synthBrass', 1.08, true);
-    addHit(17, 0.45, 'A5', 'synthBrass', 1.0);
-    addHit(17.5, 0.45, 'G5', 'synthBrass', 1.0);
-    addHit(18, 0.45, 'F5', 'synthBrass', 0.98);
-    addHit(18.5, 0.45, 'D5', 'synthBrass', 0.96);
-    addHit(19, 0.45, 'F5', 'synthBrass', 1.0);
-    addHit(19.5, 0.45, 'G5', 'synthBrass', 1.02);
+    addHit(16, 0.7, 'Bb4', 'synthBrass', 1.08, true);
+    addHit(17, 0.45, 'A4', 'synthBrass', 1.0);
+    addHit(17.5, 0.45, 'G4', 'synthBrass', 1.0);
+    addHit(18, 0.45, 'F4', 'synthBrass', 0.98);
+    addHit(18.5, 0.45, 'D4', 'synthBrass', 0.96);
+    addHit(19, 0.45, 'F4', 'synthBrass', 1.0);
+    addHit(19.5, 0.45, 'G4', 'synthBrass', 1.02);
 
     // 마디 5 (Dm / Em)
-    addHit(20, 0.45, 'A5', 'synthBrass', 1.04, isFinal);
-    addHit(20.5, 0.45, 'G5', 'synthBrass', 1.0);
-    addHit(21, 0.7, 'F5', 'synthBrass', 1.02);
-    addHit(22, 1.2, 'D5', 'synthBrass', 1.04);
+    addHit(20, 0.45, 'A4', 'synthBrass', 1.04, isFinal);
+    addHit(20.5, 0.45, 'G4', 'synthBrass', 1.0);
+    addHit(21, 0.7, 'F4', 'synthBrass', 1.02);
+    addHit(22, 1.2, 'D4', 'synthBrass', 1.04);
 
     // 마디 6 (Bb / C)
-    addHit(24, 0.45, 'F5', 'synthBrass', 1.02);
-    addHit(24.5, 0.45, 'G5', 'synthBrass', 1.02);
-    addHit(25, 0.45, 'Bb5', 'synthBrass', 1.04);
-    addHit(25.5, 0.45, 'A5', 'synthBrass', 1.02);
-    addHit(26, 0.7, 'G5', 'synthBrass', 1.02);
-    addHit(27, 0.7, 'F5', 'synthBrass', 1.0);
+    addHit(24, 0.45, 'F4', 'synthBrass', 1.02);
+    addHit(24.5, 0.45, 'G4', 'synthBrass', 1.02);
+    addHit(25, 0.45, 'Bb4', 'synthBrass', 1.04);
+    addHit(25.5, 0.45, 'A4', 'synthBrass', 1.02);
+    addHit(26, 0.7, 'G4', 'synthBrass', 1.02);
+    addHit(27, 0.7, 'F4', 'synthBrass', 1.0);
 
     // 마디 7 (A7 / B7)
-    addHit(28, 0.7, 'E5', 'synthBrass', 1.04);
-    addHit(29, 0.7, 'G5', 'synthBrass', 1.04);
-    addHit(30, 0.7, 'A5', 'synthBrass', 1.08, true);
-    addHit(31, 0.45, 'C#6', 'synthBrass', 1.08);
-    addHit(31.5, 0.45, 'E6', 'synthBrass', 1.1);
+    addHit(28, 0.7, 'E4', 'synthBrass', 1.04);
+    addHit(29, 0.7, 'G4', 'synthBrass', 1.04);
+    addHit(30, 0.7, 'A4', 'synthBrass', 1.08, true);
+    addHit(31, 0.45, 'C#5', 'synthBrass', 1.08);
+    addHit(31.5, 0.45, 'E5', 'synthBrass', 1.1);
 
     // 마디 8 (Bb / C) - 사비 2차 절정!
-    addHit(32, 0.7, 'D6', 'supersaw', 1.1, true);
-    addHit(33, 0.45, 'C6', 'supersaw', 1.04);
-    addHit(33.5, 0.45, 'Bb5', 'supersaw', 1.04);
-    addHit(34, 0.45, 'A5', 'supersaw', 1.02);
-    addHit(34.5, 0.45, 'Bb5', 'supersaw', 1.02);
-    addHit(35, 0.45, 'C6', 'supersaw', 1.04);
-    addHit(35.5, 0.45, 'D6', 'supersaw', 1.08);
+    addHit(32, 0.7, 'D5', 'supersaw', 1.1, true);
+    addHit(33, 0.45, 'C5', 'supersaw', 1.04);
+    addHit(33.5, 0.45, 'Bb4', 'supersaw', 1.04);
+    addHit(34, 0.45, 'A4', 'supersaw', 1.02);
+    addHit(34.5, 0.45, 'Bb4', 'supersaw', 1.02);
+    addHit(35, 0.45, 'C5', 'supersaw', 1.04);
+    addHit(35.5, 0.45, 'D5', 'supersaw', 1.08);
 
     // 마디 9 (C / D)
-    addHit(36, 0.45, 'C6', 'supersaw', 1.06, isFinal);
-    addHit(36.5, 0.45, 'A5', 'supersaw', 1.02);
-    addHit(37, 0.7, 'G5', 'supersaw', 1.02);
-    addHit(38, 1.2, 'E5', 'supersaw', 1.04);
+    addHit(36, 0.45, 'C5', 'supersaw', 1.06, isFinal);
+    addHit(36.5, 0.45, 'A4', 'supersaw', 1.02);
+    addHit(37, 0.7, 'G4', 'supersaw', 1.02);
+    addHit(38, 1.2, 'E4', 'supersaw', 1.04);
 
     // 마디 10 (Am / Bm)
-    addHit(40, 0.45, 'A5', 'supersaw', 1.04);
-    addHit(40.5, 0.45, 'C6', 'supersaw', 1.06);
-    addHit(41, 0.7, 'B5', 'supersaw', 1.04);
-    addHit(42, 0.45, 'A5', 'supersaw', 1.02);
-    addHit(42.5, 0.45, 'G5', 'supersaw', 1.0);
-    addHit(43, 0.7, 'A5', 'supersaw', 1.04);
+    addHit(40, 0.45, 'A4', 'supersaw', 1.04);
+    addHit(40.5, 0.45, 'C5', 'supersaw', 1.06);
+    addHit(41, 0.7, 'B4', 'supersaw', 1.04);
+    addHit(42, 0.45, 'A4', 'supersaw', 1.02);
+    addHit(42.5, 0.45, 'G4', 'supersaw', 1.0);
+    addHit(43, 0.7, 'A4', 'supersaw', 1.04);
 
     // 마디 11 (Dm / Em)
-    addHit(44, 0.7, 'D6', 'synthBrass', 1.1, true);
-    addHit(45, 0.45, 'A5', 'synthBrass', 1.04);
-    addHit(45.5, 0.45, 'C6', 'synthBrass', 1.06);
-    addHit(46, 1.2, 'D6', 'synthBrass', 1.1, true);
+    addHit(44, 0.7, 'D5', 'synthBrass', 1.1, true);
+    addHit(45, 0.45, 'A4', 'synthBrass', 1.04);
+    addHit(45.5, 0.45, 'C5', 'synthBrass', 1.06);
+    addHit(46, 1.2, 'D5', 'synthBrass', 1.1, true);
   };
 
   // 1차 사비 (64~112박, Dm)
   addSabiPhrase(64, 0, false);
 
   // 브릿지: 오버드라이브 기타(rockGuitar) 솔로 (112~144박)
-  push(112, 1.5, 'Bb5', 'rockGuitar', 0.34);
-  push(114, 0.9, 'A5', 'rockGuitar', 0.32);
-  push(115, 0.9, 'G5', 'rockGuitar', 0.32);
-  push(116, 1.5, 'A5', 'rockGuitar', 0.34);
-  push(118, 1.5, 'C#5', 'rockGuitar', 0.34);
+  push(112, 1.5, 'Bb4', 'rockGuitar', 0.34);
+  push(114, 0.9, 'A4', 'rockGuitar', 0.32);
+  push(115, 0.9, 'G4', 'rockGuitar', 0.32);
+  push(116, 1.5, 'A4', 'rockGuitar', 0.34);
+  push(118, 1.5, 'C#4', 'rockGuitar', 0.34);
   // 기타 속주 시작 (120~128박)
-  push(120, 0.45, 'D5', 'rockGuitar', 0.34);
-  push(120.5, 0.45, 'F5', 'rockGuitar', 0.34);
-  push(121, 0.45, 'A5', 'rockGuitar', 0.36);
-  push(121.5, 0.45, 'D6', 'rockGuitar', 0.38);
-  push(122, 0.45, 'C6', 'rockGuitar', 0.36);
-  push(122.5, 0.45, 'A5', 'rockGuitar', 0.34);
-  push(123, 0.75, 'F5', 'rockGuitar', 0.34);
-  push(124, 0.45, 'Bb5', 'rockGuitar', 0.36);
-  push(124.5, 0.45, 'A5', 'rockGuitar', 0.34);
-  push(125, 0.45, 'G5', 'rockGuitar', 0.34);
-  push(125.5, 0.45, 'F5', 'rockGuitar', 0.34);
-  push(126, 1.2, 'D5', 'rockGuitar', 0.36);
+  push(120, 0.45, 'D4', 'rockGuitar', 0.34);
+  push(120.5, 0.45, 'F4', 'rockGuitar', 0.34);
+  push(121, 0.45, 'A4', 'rockGuitar', 0.36);
+  push(121.5, 0.45, 'D5', 'rockGuitar', 0.38);
+  push(122, 0.45, 'C5', 'rockGuitar', 0.36);
+  push(122.5, 0.45, 'A4', 'rockGuitar', 0.34);
+  push(123, 0.75, 'F4', 'rockGuitar', 0.34);
+  push(124, 0.45, 'Bb4', 'rockGuitar', 0.36);
+  push(124.5, 0.45, 'A4', 'rockGuitar', 0.34);
+  push(125, 0.45, 'G4', 'rockGuitar', 0.34);
+  push(125.5, 0.45, 'F4', 'rockGuitar', 0.34);
+  push(126, 1.2, 'D4', 'rockGuitar', 0.36);
   // 기타 솔로 절정 (128~144박)
-  push(128, 0.75, 'Bb5', 'rockGuitar', 0.36);
-  push(129, 0.45, 'A5', 'rockGuitar', 0.34);
-  push(129.5, 0.45, 'G5', 'rockGuitar', 0.34);
-  push(130, 0.75, 'G5', 'rockGuitar', 0.34);
-  push(131, 0.75, 'F5', 'rockGuitar', 0.34);
-  push(132, 0.75, 'A5', 'rockGuitar', 0.36);
-  push(133, 0.45, 'F5', 'rockGuitar', 0.34);
-  push(133.5, 0.45, 'D5', 'rockGuitar', 0.34);
-  push(134, 1.2, 'F5', 'rockGuitar', 0.36);
-  push(136, 0.75, 'G5', 'rockGuitar', 0.36);
-  push(137, 0.75, 'F5', 'rockGuitar', 0.34);
-  push(138, 0.75, 'D5', 'rockGuitar', 0.34);
-  push(139, 0.75, 'G5', 'rockGuitar', 0.36);
-  push(140, 0.45, 'A5', 'rockGuitar', 0.36);
-  push(140.5, 0.45, 'C#6', 'rockGuitar', 0.38);
-  push(141, 0.45, 'E6', 'rockGuitar', 0.38);
-  push(141.5, 0.45, 'G6', 'rockGuitar', 0.4);
-  push(142, 1.5, 'A6', 'rockGuitar', 0.4);
+  push(128, 0.75, 'Bb4', 'rockGuitar', 0.36);
+  push(129, 0.45, 'A4', 'rockGuitar', 0.34);
+  push(129.5, 0.45, 'G4', 'rockGuitar', 0.34);
+  push(130, 0.75, 'G4', 'rockGuitar', 0.34);
+  push(131, 0.75, 'F4', 'rockGuitar', 0.34);
+  push(132, 0.75, 'A4', 'rockGuitar', 0.36);
+  push(133, 0.45, 'F4', 'rockGuitar', 0.34);
+  push(133.5, 0.45, 'D4', 'rockGuitar', 0.34);
+  push(134, 1.2, 'F4', 'rockGuitar', 0.36);
+  push(136, 0.75, 'G4', 'rockGuitar', 0.36);
+  push(137, 0.75, 'F4', 'rockGuitar', 0.34);
+  push(138, 0.75, 'D4', 'rockGuitar', 0.34);
+  push(139, 0.75, 'G4', 'rockGuitar', 0.36);
+  push(140, 0.45, 'A4', 'rockGuitar', 0.36);
+  push(140.5, 0.45, 'C#5', 'rockGuitar', 0.38);
+  push(141, 0.45, 'E5', 'rockGuitar', 0.38);
+  push(141.5, 0.45, 'G5', 'rockGuitar', 0.4);
+  push(142, 1.5, 'A5', 'rockGuitar', 0.4);
 
   // 2절 고속 질주 변주 (144~176박)
-  push(144, 0.75, 'D5', 'supersaw', 0.34);
-  push(145, 0.75, 'A5', 'supersaw', 0.34);
-  push(146, 0.75, 'G5', 'supersaw', 0.34);
-  push(147, 0.75, 'D5', 'supersaw', 0.32);
-  push(148, 0.75, 'F5', 'supersaw', 0.34);
-  push(149, 0.45, 'G5', 'supersaw', 0.34);
-  push(149.5, 0.45, 'Bb5', 'supersaw', 0.36);
-  push(150, 1.2, 'A5', 'supersaw', 0.36);
-  push(152, 0.75, 'G5', 'supersaw', 0.34);
-  push(153, 0.75, 'C6', 'supersaw', 0.36);
-  push(154, 0.75, 'G5', 'supersaw', 0.34);
-  push(155, 0.75, 'E5', 'supersaw', 0.32);
-  push(156, 0.75, 'A5', 'supersaw', 0.36);
-  push(157, 0.75, 'G5', 'supersaw', 0.34);
-  push(158, 1.2, 'E5', 'supersaw', 0.36);
+  push(144, 0.75, 'D4', 'supersaw', 0.34);
+  push(145, 0.75, 'A4', 'supersaw', 0.34);
+  push(146, 0.75, 'G4', 'supersaw', 0.34);
+  push(147, 0.75, 'D4', 'supersaw', 0.32);
+  push(148, 0.75, 'F4', 'supersaw', 0.34);
+  push(149, 0.45, 'G4', 'supersaw', 0.34);
+  push(149.5, 0.45, 'Bb4', 'supersaw', 0.36);
+  push(150, 1.2, 'A4', 'supersaw', 0.36);
+  push(152, 0.75, 'G4', 'supersaw', 0.34);
+  push(153, 0.75, 'C5', 'supersaw', 0.36);
+  push(154, 0.75, 'G4', 'supersaw', 0.34);
+  push(155, 0.75, 'E4', 'supersaw', 0.32);
+  push(156, 0.75, 'A4', 'supersaw', 0.36);
+  push(157, 0.75, 'G4', 'supersaw', 0.34);
+  push(158, 1.2, 'E4', 'supersaw', 0.36);
 
-  push(160, 0.75, 'A5', 'supersaw', 0.36);
-  push(161, 0.75, 'G5', 'supersaw', 0.34);
-  push(162, 0.45, 'Bb5', 'supersaw', 0.36);
-  push(162.5, 0.45, 'A5', 'supersaw', 0.34);
-  push(163, 0.75, 'F5', 'supersaw', 0.34);
-  push(164, 0.75, 'D5', 'supersaw', 0.34);
-  push(165, 0.75, 'F5', 'supersaw', 0.34);
-  push(166, 1.2, 'Bb5', 'supersaw', 0.36);
-  push(168, 0.75, 'C6', 'supersaw', 0.36);
-  push(169, 0.45, 'A5', 'supersaw', 0.34);
-  push(169.5, 0.45, 'G5', 'supersaw', 0.34);
-  push(170, 0.75, 'E5', 'supersaw', 0.34);
-  push(171, 0.75, 'G5', 'supersaw', 0.34);
-  push(172, 0.75, 'A5', 'synthBrass', 0.36);
-  push(173, 0.75, 'G5', 'synthBrass', 0.36);
-  push(174, 1.2, 'E5', 'synthBrass', 0.38);
+  push(160, 0.75, 'A4', 'supersaw', 0.36);
+  push(161, 0.75, 'G4', 'supersaw', 0.34);
+  push(162, 0.45, 'Bb4', 'supersaw', 0.36);
+  push(162.5, 0.45, 'A4', 'supersaw', 0.34);
+  push(163, 0.75, 'F4', 'supersaw', 0.34);
+  push(164, 0.75, 'D4', 'supersaw', 0.34);
+  push(165, 0.75, 'F4', 'supersaw', 0.34);
+  push(166, 1.2, 'Bb4', 'supersaw', 0.36);
+  push(168, 0.75, 'C5', 'supersaw', 0.36);
+  push(169, 0.45, 'A4', 'supersaw', 0.34);
+  push(169.5, 0.45, 'G4', 'supersaw', 0.34);
+  push(170, 0.75, 'E4', 'supersaw', 0.34);
+  push(171, 0.75, 'G4', 'supersaw', 0.34);
+  push(172, 0.75, 'A4', 'synthBrass', 0.36);
+  push(173, 0.75, 'G4', 'synthBrass', 0.36);
+  push(174, 1.2, 'E4', 'synthBrass', 0.38);
 
   // 파이널 4마디 빌드업 (176~192박, 191~192박 완전 무음!)
   addBuildup(176, true);
@@ -481,28 +483,28 @@ function buildMelodyEvents() {
 
   // 아웃트로 & 엔딩 (240~264박, Em 전조 유지)
   const tf = (n) => transposeNote(n, 2);
-  push(240, 0.75, tf('Bb5'), 'synthBrass', 0.38);
-  push(241, 0.45, tf('A5'), 'synthBrass', 0.36);
-  push(241.5, 0.45, tf('G5'), 'synthBrass', 0.36);
-  push(242, 0.75, tf('F5'), 'synthBrass', 0.36);
-  push(243, 0.75, tf('G5'), 'synthBrass', 0.36);
-  push(244, 0.75, tf('A5'), 'synthBrass', 0.38);
-  push(245, 0.75, tf('G5'), 'synthBrass', 0.36);
-  push(246, 1.2, tf('E5'), 'synthBrass', 0.38);
-  push(248, 0.75, tf('F5'), 'synthBrass', 0.36);
-  push(249, 0.75, tf('Bb5'), 'synthBrass', 0.38);
-  push(250, 1.2, tf('A5'), 'synthBrass', 0.38);
-  push(252, 0.75, tf('G5'), 'synthBrass', 0.38);
-  push(253, 0.75, tf('C6'), 'synthBrass', 0.38);
-  push(254, 1.2, tf('E6'), 'synthBrass', 0.4);
-  push(256, 0.45, tf('D6'), 'synthBrass', 0.4);
-  push(256.5, 0.45, tf('C6'), 'synthBrass', 0.38);
-  push(257, 0.45, tf('A5'), 'synthBrass', 0.38);
-  push(257.5, 0.45, tf('G5'), 'synthBrass', 0.38);
-  push(258, 0.75, tf('F5'), 'synthBrass', 0.38);
-  push(259, 0.75, tf('A5'), 'synthBrass', 0.4);
-  push(260, 2.8, tf('D6'), 'synthBrass', 0.42);
-  push(260, 2.8, tf('D5'), 'supersaw', 0.36);
+  push(240, 0.75, tf('Bb4'), 'synthBrass', 0.38);
+  push(241, 0.45, tf('A4'), 'synthBrass', 0.36);
+  push(241.5, 0.45, tf('G4'), 'synthBrass', 0.36);
+  push(242, 0.75, tf('F4'), 'synthBrass', 0.36);
+  push(243, 0.75, tf('G4'), 'synthBrass', 0.36);
+  push(244, 0.75, tf('A4'), 'synthBrass', 0.38);
+  push(245, 0.75, tf('G4'), 'synthBrass', 0.36);
+  push(246, 1.2, tf('E4'), 'synthBrass', 0.38);
+  push(248, 0.75, tf('F4'), 'synthBrass', 0.36);
+  push(249, 0.75, tf('Bb4'), 'synthBrass', 0.38);
+  push(250, 1.2, tf('A4'), 'synthBrass', 0.38);
+  push(252, 0.75, tf('G4'), 'synthBrass', 0.38);
+  push(253, 0.75, tf('C5'), 'synthBrass', 0.38);
+  push(254, 1.2, tf('E5'), 'synthBrass', 0.4);
+  push(256, 0.45, tf('D5'), 'synthBrass', 0.4);
+  push(256.5, 0.45, tf('C5'), 'synthBrass', 0.38);
+  push(257, 0.45, tf('A4'), 'synthBrass', 0.38);
+  push(257.5, 0.45, tf('G4'), 'synthBrass', 0.38);
+  push(258, 0.75, tf('F4'), 'synthBrass', 0.38);
+  push(259, 0.75, tf('A4'), 'synthBrass', 0.4);
+  push(260, 2.8, tf('D5'), 'synthBrass', 0.42);
+  push(260, 2.8, tf('D4'), 'supersaw', 0.36);
 
   return events;
 }
@@ -928,9 +930,9 @@ function buildNotes() {
   addSabiChart(64, false);
 
   // 브릿지 기타 솔로 (112~144박): 롱노트 대비 -> 8분 기타 속주!
-  add(112, 3, 1.75);
+  add(112, 3, 1.5);
   add(114, 1, 1.5);
-  add(116, 0, 1.75);
+  add(116, 0, 1.5);
   add(118, 2, 1.5);
   // 기타 속주 계단 (120~128박)
   add(120, 0);
@@ -1011,7 +1013,261 @@ function buildNotes() {
   return notes;
 }
 
-const NOTES = buildNotes();
+// 멜로디 음정 도약과 롱노트 릴리즈 여유(0.25박)를 반영한 레인 다양화
+function diversifyNoteLanes(rawNotes, melodyEvents) {
+  const noteSemitones = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const toMidi = (noteName) => {
+    if (!noteName || typeof noteName !== 'string') return null;
+    const match = /^([A-G])([#b]?)(-?\d)$/.exec(noteName.trim());
+    if (!match) return null;
+    let semi = noteSemitones[match[1]];
+    if (match[2] === '#') semi += 1;
+    else if (match[2] === 'b') semi -= 1;
+    return (Number(match[3]) + 1) * 12 + semi;
+  };
+
+  const releaseGap = 0.25;
+  const eps = 1e-6;
+  const melodyByBeat = new Map();
+  for (const ev of melodyEvents) {
+    if (!ev || typeof ev.beat !== 'number' || !ev.note) continue;
+    const key = ev.beat.toFixed(4);
+    if (!melodyByBeat.has(key)) {
+      melodyByBeat.set(key, ev.note);
+    }
+  }
+
+  const groups = [];
+  const groupByBeat = new Map();
+  rawNotes.forEach((note, idx) => {
+    const key = note.beat.toFixed(4);
+    let grp = groupByBeat.get(key);
+    if (!grp) {
+      grp = { beat: note.beat, key, items: [] };
+      groupByBeat.set(key, grp);
+      groups.push(grp);
+    }
+    grp.items.push({ note, idx });
+  });
+  groups.sort((a, b) => a.beat - b.beat);
+
+  const chordPairs = [
+    [0, 2],
+    [1, 3],
+    [0, 3],
+    [0, 2],
+    [1, 3],
+    [0, 1],
+    [2, 3],
+    [1, 2],
+  ];
+
+  const holdEndByLane = [-Infinity, -Infinity, -Infinity, -Infinity];
+  const result = rawNotes.map((note) => ({ ...note }));
+  let prevLane = null;
+  let prev2Lane = null;
+  let prevMidi = null;
+  let prevBeat = -Infinity;
+  let repeatCount = 0;
+  let consecutiveStep1 = 0;
+  let chordPairIdx = 0;
+  let lastChordKey = '';
+  let lastDir = 1;
+
+  for (let gi = 0; gi < groups.length; gi += 1) {
+    const grp = groups[gi];
+    const midi = toMidi(melodyByBeat.get(grp.key));
+    const freeLanes = [];
+    for (let l = 0; l < 4; l += 1) {
+      if (grp.beat >= holdEndByLane[l] + releaseGap - eps) {
+        freeLanes.push(l);
+      }
+    }
+
+    if (grp.items.length === 1) {
+      const { note, idx } = grp.items[0];
+      const beatGap = grp.beat - prevBeat;
+      let lane;
+
+      if (freeLanes.length === 0) {
+        let bestLane = 0;
+        for (let l = 1; l < 4; l += 1) {
+          if (holdEndByLane[l] < holdEndByLane[bestLane]) bestLane = l;
+        }
+        lane = bestLane;
+      } else if (prevLane === null) {
+        const initTarget = midi !== null ? Math.max(0, Math.min(3, Math.floor((midi - 60) / 5))) : 1;
+        lane = freeLanes.includes(initTarget) ? initTarget : freeLanes[0];
+      } else {
+        const delta = midi !== null && prevMidi !== null ? midi - prevMidi : 0;
+        const absDelta = Math.abs(delta);
+        const dir = delta > 0 ? 1 : delta < 0 ? -1 : lastDir;
+        if (delta !== 0) lastDir = dir;
+
+        const maxRepeat = 5 <= 2 && beatGap < 0.75 ? 2 : 3;
+        let preferredDist = 1;
+        let desiredCandidates = [];
+        const wouldPingPong = (cand) => (
+          prev2Lane !== null
+          && cand === prev2Lane
+          && Math.abs(prevLane - prev2Lane) === 1
+        );
+
+        if (absDelta === 0 && midi !== null && prevMidi !== null) {
+          if (repeatCount < maxRepeat && freeLanes.includes(prevLane)) {
+            desiredCandidates = [prevLane];
+          } else {
+            preferredDist = 2;
+            desiredCandidates = [
+              prevLane + 2 * dir,
+              prevLane - 2 * dir,
+              prevLane + dir,
+              prevLane - dir,
+              3 - prevLane,
+            ];
+          }
+        } else if (absDelta <= 2) {
+          const targetStep1 = prevLane + dir;
+          const breakMonotony = consecutiveStep1 >= 3 || wouldPingPong(targetStep1);
+          if (breakMonotony) {
+            preferredDist = 2;
+            desiredCandidates = [
+              prevLane + 2 * dir,
+              prevLane - 2 * dir,
+              prevLane + 3 * dir,
+              prevLane - 3 * dir,
+              prevLane + dir,
+              prevLane - dir,
+            ];
+          } else {
+            desiredCandidates = [
+              targetStep1,
+              prevLane - dir,
+              prevLane + 2 * dir,
+              prevLane - 2 * dir,
+            ];
+          }
+        } else if (absDelta <= 5) {
+          const preferTwo = absDelta >= 5 || (absDelta === 4 && gi % 2 === 0) || (absDelta === 3 && gi % 3 === 0);
+          if (preferTwo) {
+            preferredDist = 2;
+            desiredCandidates = [
+              prevLane + 2 * dir,
+              prevLane - 2 * dir,
+              prevLane + 3 * dir,
+              prevLane - 3 * dir,
+              prevLane + dir,
+              prevLane - dir,
+            ];
+          } else {
+            desiredCandidates = [
+              prevLane + dir,
+              prevLane + 2 * dir,
+              prevLane - dir,
+              prevLane - 2 * dir,
+            ];
+          }
+        } else {
+          const canJump3 = prevLane === 0 || prevLane === 3;
+          const preferThree = canJump3 && absDelta >= 6;
+          preferredDist = preferThree ? 3 : 2;
+          if (preferThree) {
+            desiredCandidates = [
+              prevLane === 0 ? 3 : 0,
+              prevLane + 2 * dir,
+              prevLane - 2 * dir,
+              prevLane + dir,
+              prevLane - dir,
+            ];
+          } else {
+            desiredCandidates = [
+              prevLane + 2 * dir,
+              prevLane - 2 * dir,
+              prevLane === 0 ? 3 : prevLane === 3 ? 0 : prevLane + 2 * dir,
+              prevLane + dir,
+              prevLane - dir,
+            ];
+          }
+        }
+
+        lane = null;
+        for (const cand of desiredCandidates) {
+          if (cand >= 0 && cand <= 3 && freeLanes.includes(cand)) {
+            lane = cand;
+            break;
+          }
+        }
+        if (lane === null) {
+          lane = freeLanes.slice().sort((a, b) => {
+            const da = Math.abs(Math.abs(a - prevLane) - preferredDist);
+            const db = Math.abs(Math.abs(b - prevLane) - preferredDist);
+            return da - db;
+          })[0];
+        }
+      }
+
+      if (prevLane !== null) {
+        const moved = Math.abs(lane - prevLane);
+        if (moved === 0) {
+          repeatCount += 1;
+          consecutiveStep1 = 0;
+        } else {
+          repeatCount = 1;
+          consecutiveStep1 = moved === 1 ? consecutiveStep1 + 1 : 0;
+        }
+      } else {
+        repeatCount = 1;
+        consecutiveStep1 = 0;
+      }
+
+      result[idx].lane = lane;
+      if (typeof note.length === 'number' && note.length > 0) {
+        holdEndByLane[lane] = grp.beat + note.length;
+      }
+      prev2Lane = prevLane;
+      prevLane = lane;
+      if (midi !== null) prevMidi = midi;
+      prevBeat = grp.beat;
+    } else {
+      const pairPool = [];
+      for (let k = 0; k < chordPairs.length; k += 1) {
+        const pair = chordPairs[(chordPairIdx + k) % chordPairs.length];
+        if (freeLanes.includes(pair[0]) && freeLanes.includes(pair[1])) {
+          pairPool.push(pair);
+        }
+      }
+      let chosen = pairPool.find((pair) => `${pair[0]}-${pair[1]}` !== lastChordKey) || pairPool[0];
+      if (!chosen) {
+        if (freeLanes.length >= 2) {
+          chosen = [freeLanes[0], freeLanes[freeLanes.length - 1]];
+        } else {
+          const sorted = [0, 1, 2, 3].sort((a, b) => holdEndByLane[a] - holdEndByLane[b]);
+          chosen = [sorted[0], sorted[1]].sort((a, b) => a - b);
+        }
+      }
+      chordPairIdx = (chordPairIdx + 1) % chordPairs.length;
+      lastChordKey = `${chosen[0]}-${chosen[1]}`;
+
+      grp.items.forEach(({ note, idx }, j) => {
+        const lane = chosen[j % chosen.length];
+        result[idx].lane = lane;
+        if (typeof note.length === 'number' && note.length > 0) {
+          holdEndByLane[lane] = grp.beat + note.length;
+        }
+      });
+      prev2Lane = null;
+      prevLane = gi % 2 === 0 ? chosen[0] : chosen[1];
+      if (midi !== null) prevMidi = midi;
+      prevBeat = grp.beat;
+      repeatCount = 0;
+      consecutiveStep1 = 0;
+    }
+  }
+
+  return result;
+}
+
+const NOTES = diversifyNoteLanes(buildNotes(), MELODY_EVENTS);
 
 function getHarmonyNote(beat, primaryNote) {
   const bar = Math.floor(beat / 4);
@@ -1097,6 +1353,8 @@ export const hyperEurobeat = {
   title: '하이퍼 유로비트',
   subtitle: 'Hyper Eurobeat',
   artist: 'Antigravity Synth',
+  category: 'original',
+  tag: '156 BPM 유로비트',
   bpm: BPM,
   difficulty: '어려움',
   level: 5,

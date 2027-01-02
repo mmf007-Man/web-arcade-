@@ -291,4 +291,35 @@ export function getSongById(id) {
 - **동작 및 오프라인 폴백**:
   - 곡 시작 전(`prepare(song)`) 해당 곡에서 실제로 사용하는 악기와 음정만 CDN(jsDelivr 기본, GitHub Pages 폴백)에서 선택적으로 불러와 디코딩하며, 한 번 불러온 샘플은 곡 전환·재실행 시 캐시에서 즉시 재사용합니다.
   - 펀치감과 즉각적인 응답이 중요한 드럼 3종(`kick`, `snare`, `hat`)은 Web Audio API 합성을 유지합니다.
-  - 오프라인 상태이거나 네트워크 지연(최대 5초 타임아웃)·로드 실패가 발생해도 게임 진입이 막히지 않으며, 기존 Web Audio API 내장 신스로 자동 폴백되어 정상 연주할 수 있습니다.
+  - 오프라인 상태이거나 네트워크 지연(최대 8초 타임아웃)·로드 실패가 발생해도 게임 진입이 막히지 않으며, 기존 Web Audio API 내장 신스로 자동 폴백되어 정상 연주할 수 있습니다.
+
+---
+
+## 🎼 명곡 MIDI 수록 출처 및 확장 오디오 옵션
+
+### 1. 연주 사운드 모드 (`soundMode`) & 곡별 프로파일 (`audioProfile`)
+- **연주 사운드 모드**: 로비 하단 `연주 사운드` 토글(`arcade_pastel_rhythm_sound_mode`)에서 선택할 수 있습니다.
+  - **`full` (`완성곡 + 타격음`, 기본값)**: 곡 전체 선율·반주를 끊김 없이 재생하고, 노트 타격 시 장르별 타격음(`crisp`, `wood`, `soft`, `bell`, `8bit`, `edm`)을 얹습니다.
+  - **`keysound` (`키음 직접 연주`)**: 플레이어가 노트를 칠 때 해당 노트의 멜로디 음정을 직접 연주합니다. (`isFullMixSynth: true`인 명곡 MIDI는 `isChartMelody` 마킹 이벤트만 반주에서 자동 제외됩니다.)
+- **곡별 드럼 키트 (`audioProfile.drumKit`)**: `acoustic`, `edm909`, `trap808`, `rock`, `chiptune`, `orchestra` 6종을 곡 특성에 맞게 지정할 수 있습니다.
+- **실제 MIDI 정밀 타이밍 포맷 (`songs/midi-utils.js`)**:
+  - `unpackMidiSongData(rawEvents, rawNotes, instTable)`를 통해 초 단위(`timeSec`, `durationSec`, `lengthSec`)와 강약·동시발음 정규화가 반영된 명곡 MIDI 데이터를 경량 튜플 배열로 관리합니다.
+  - `RhythmEngine`과 `RhythmAudio`는 기존 `beat`/`length`/`durationBeat` 포맷과 `timeSec`/`lengthSec`/`durationSec` 포맷을 모두 지원합니다.
+
+### 2. 명곡 MIDI 출처 및 라이선스
+`marmooo/classical-midi-db`를 통해 수집한 퍼블릭 도메인 및 CC-BY-4.0 악보 데이터를 변환해 수록했습니다.
+
+- **Public Domain (Mutopia Project)**:
+  - 에릭 사티 — *Gymnopédie No. 1* (`gymnopedie-no1`)
+  - 베토벤 — *Für Elise* (`fur-elise`)
+  - 스콧 조플린 — *The Entertainer* (`the-entertainer`)
+  - 모차르트 — *Rondo Alla Turca* (`turkish-march`)
+  - 그리그 — *In the Hall of the Mountain King* (`mountain-king`)
+  - 쇼팽 — *Valse Op. 64, No. 1 (Minute Waltz)* (`minute-waltz`)
+  - 바흐 — *Toccata and Fugue in D Minor BWV 565* (`toccata-fugue`)
+  - 쇼팽 — *Étude Op. 10, No. 12 (Revolutionary)* (`revolutionary-etude`)
+- **Public Domain (Classical Music Symposium)**:
+  - 차이콥스키 — *Dance of the Sugar Plum Fairy* (`sugar-plum-fairy`)
+  - 바그너 — *Ride of the Valkyrie* (`ride-of-valkyrie`)
+- **CC-BY-4.0 (Mutopia Project)**:
+  - 요한 파헬벨 — *Canon per 3 Violini e Basso (Canon in D)* (`canon-bloom`)

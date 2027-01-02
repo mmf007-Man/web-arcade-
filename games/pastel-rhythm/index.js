@@ -28,9 +28,15 @@ export const meta = {
    ────────────────────────────────────────── */
 const STYLE_ID = 'style-pastel-rhythm';
 const STORAGE_SPEED_KEY = 'arcade_pastel_rhythm_speed';
+const STORAGE_SOUND_MODE_KEY = 'arcade_pastel_rhythm_sound_mode';
 
 const SPEED_OPTIONS = [1.0, 1.25, 1.5, 1.75];
 const DEFAULT_SPEED = 1.25;
+const SOUND_MODE_OPTIONS = [
+  { id: 'full', label: '🎵 완성곡+타격음' },
+  { id: 'keysound', label: '🎹 키음 연주' }
+];
+const DEFAULT_SOUND_MODE = 'full';
 const BASE_TRAVEL_SEC = 1.6;       // 1.0x 기준 노트가 상단에서 판정선까지 내려오는 시간(초)
 
 const JUDGE_LINE_RATIO = 0.86;     // 캔버스 높이 대비 판정선 세로 위치
@@ -122,6 +128,28 @@ function saveSpeed(speed) {
   }
 }
 
+function loadSavedSoundMode() {
+  try {
+    const raw = localStorage.getItem(STORAGE_SOUND_MODE_KEY);
+    if (SOUND_MODE_OPTIONS.some((opt) => opt.id === raw)) return raw;
+  } catch (e) {
+    // 저장소 접근이 막혀도 기본 사운드 모드로 동작한다
+  }
+  return DEFAULT_SOUND_MODE;
+}
+
+function saveSoundMode(mode) {
+  try {
+    localStorage.setItem(STORAGE_SOUND_MODE_KEY, String(mode));
+  } catch (e) {
+    // 저장 실패 시 무시한다
+  }
+}
+
+function getSongCategory(song) {
+  return song && song.category === 'classic' ? 'classic' : 'original';
+}
+
 function drawRoundedRect(ctx, x, y, w, h, r) {
   const radius = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
@@ -172,6 +200,8 @@ export class Game {
     this.songs = Array.isArray(SONGS) ? SONGS : [];
     this.selectedSongId = this.songs[0] ? this.songs[0].id : null;
     this.speed = loadSavedSpeed();
+    this.soundMode = loadSavedSoundMode();
+    this.categoryFilter = 'all';
     this.records = loadAllScores() || {};
 
     // 로비 미리 듣기 상태
@@ -247,6 +277,9 @@ export class Game {
 
     try {
       this.audio = new RhythmAudio();
+      if (typeof this.audio.setSoundMode === 'function') {
+        this.audio.setSoundMode(this.soundMode);
+      }
     } catch (e) {
       console.error('파스텔 리듬 오디오 초기화에 실패했습니다.', e);
       this.audio = null;
@@ -258,8 +291,10 @@ export class Game {
     }
 
     this.buildDOM();
+    this.renderFilterTabs();
     this.renderSongList();
     this.renderSpeedChips();
+    this.renderSoundModeChips();
     this.updateMuteButton();
     this.bindEvents();
     this.showScreen('lobby');
@@ -363,12 +398,18 @@ export class Game {
             </button>
           </header>
 
+          <div class="pr-filter-tabs" id="pr-filter-tabs" role="tablist" aria-label="곡 분류"></div>
+
           <div class="pr-song-list" id="pr-song-list" role="listbox" aria-label="연주할 곡 목록"></div>
 
           <div class="pr-lobby-footer">
             <div class="pr-speed-row">
               <span class="pr-speed-label">노트 낙하 속도</span>
               <div class="pr-speed-chips" id="pr-speed-chips" role="group" aria-label="노트 낙하 속도 선택"></div>
+            </div>
+            <div class="pr-mode-row">
+              <span class="pr-mode-label">연주 사운드</span>
+              <div class="pr-mode-chips" id="pr-mode-chips" role="group" aria-label="연주 사운드 모드 선택"></div>
             </div>
             <div class="pr-guide-box">
               <span class="pr-guide-item">
@@ -513,8 +554,10 @@ export class Game {
       muteBtn: byId('pr-mute-btn'),
       muteIcon: byId('pr-mute-icon'),
       muteLabel: byId('pr-mute-label'),
+      filterTabs: byId('pr-filter-tabs'),
       songList: byId('pr-song-list'),
       speedChips: byId('pr-speed-chips'),
+      modeChips: byId('pr-mode-chips'),
       startBtn: byId('pr-start-btn'),
       pauseBtn: byId('pr-pause-btn'),
       hudTitle: byId('pr-hud-title'),
@@ -556,16 +599,69 @@ export class Game {
 
   /* ────────────── 로비 렌더링 ────────────── */
 
+  getFilteredSongs() {
+    if (this.categoryFilter === 'all') return this.songs;
+    return this.songs.filter((song) => getSongCategory(song) === this.categoryFilter);
+  }
+
+  renderFilterTabs() {
+    const wrap = this.dom.filterTabs;
+    if (!wrap) return;
+    wrap.innerHTML = '';
+
+    const totalCount = this.songs.length;
+    const classicCount = this.songs.filter((song) => getSongCategory(song) === 'classic').length;
+    const originalCount = totalCount - classicCount;
+
+    const tabs = [
+      { id: 'all', label: `전체 (${totalCount})` },
+      { id: 'classic', label: `🎼 명곡 (${classicCount})` },
+      { id: 'original', label: `✨ 오리지널 (${originalCount})` }
+    ];
+
+    tabs.forEach((tab) => {
+      const isActive = this.categoryFilter === tab.id;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `pr-filter-tab${isActive ? ' active' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(isActive));
+      btn.setAttribute('aria-controls', 'pr-song-list');
+      btn.textContent = tab.label;
+      btn.addEventListener('click', () => {
+        if (this.categoryFilter === tab.id) return;
+        this.categoryFilter = tab.id;
+        const filtered = this.getFilteredSongs();
+        if (filtered.length > 0 && !filtered.some((s) => s.id === this.selectedSongId)) {
+          this.selectedSongId = filtered[0].id;
+        }
+        this.renderFilterTabs();
+        this.renderSongList();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
   renderSongList() {
     const listEl = this.dom.songList;
     if (!listEl) return;
     listEl.innerHTML = '';
 
-    this.songs.forEach((song) => {
+    const filteredSongs = this.getFilteredSongs();
+    if (filteredSongs.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'pr-song-empty';
+      empty.textContent = '해당 분류에 등록된 곡이 없습니다.';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    filteredSongs.forEach((song) => {
       const record = this.records[song.id];
       const isSelected = song.id === this.selectedSongId;
       const isPreviewLoading = this.previewLoadingId === song.id;
       const isPreviewPlaying = this.previewSongId === song.id;
+      const isClassic = getSongCategory(song) === 'classic';
 
       const card = document.createElement('div');
       card.className = `pr-song-card${isSelected ? ' selected' : ''}`;
@@ -604,15 +700,23 @@ export class Game {
 
       top.appendChild(title);
 
-      if (song.subtitle) {
+      const subText = song.subtitle || (isClassic ? (song.composer || song.artist || '') : '');
+      if (subText) {
         const sub = document.createElement('span');
         sub.className = 'pr-song-sub';
-        sub.textContent = song.subtitle;
+        sub.textContent = subText;
         top.appendChild(sub);
       }
 
       const badges = document.createElement('div');
       badges.className = 'pr-song-badges';
+
+      if (isClassic) {
+        const classicBadge = document.createElement('span');
+        classicBadge.className = 'pr-badge pr-badge-classic';
+        classicBadge.textContent = '🎼 명곡';
+        badges.appendChild(classicBadge);
+      }
 
       const diffBadge = document.createElement('span');
       diffBadge.className = 'pr-badge pr-badge-diff';
@@ -625,6 +729,13 @@ export class Game {
 
       badges.appendChild(diffBadge);
       badges.appendChild(bpmBadge);
+
+      if (song.tag) {
+        const tagBadge = document.createElement('span');
+        tagBadge.className = 'pr-badge pr-badge-tag';
+        tagBadge.textContent = song.tag;
+        badges.appendChild(tagBadge);
+      }
 
       main.appendChild(top);
       main.appendChild(badges);
@@ -747,6 +858,30 @@ export class Game {
         this.speed = spd;
         saveSpeed(spd);
         this.renderSpeedChips();
+      });
+      wrap.appendChild(chip);
+    });
+  }
+
+  renderSoundModeChips() {
+    const wrap = this.dom.modeChips;
+    if (!wrap) return;
+    wrap.innerHTML = '';
+
+    SOUND_MODE_OPTIONS.forEach((opt) => {
+      const isActive = this.soundMode === opt.id;
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = `pr-mode-chip${isActive ? ' active' : ''}`;
+      chip.textContent = opt.label;
+      chip.setAttribute('aria-pressed', String(isActive));
+      chip.addEventListener('click', () => {
+        this.soundMode = opt.id;
+        saveSoundMode(opt.id);
+        if (this.audio && typeof this.audio.setSoundMode === 'function') {
+          this.audio.setSoundMode(opt.id);
+        }
+        this.renderSoundModeChips();
       });
       wrap.appendChild(chip);
     });
@@ -925,7 +1060,10 @@ export class Game {
     this.showScreen('playing');
 
     if (this.audio) {
-      this.audio.start(song, LEAD_IN_SEC);
+      if (typeof this.audio.setSoundMode === 'function') {
+        this.audio.setSoundMode(this.soundMode);
+      }
+      this.audio.start(song, LEAD_IN_SEC, { soundMode: this.soundMode });
     }
   }
 
@@ -969,7 +1107,9 @@ export class Game {
     this.engine = null;
     this.dom.pauseModal.classList.add('hidden');
     this.records = loadAllScores() || {};
+    this.renderFilterTabs();
     this.renderSongList();
+    this.renderSoundModeChips();
     this.showScreen('lobby');
   }
 

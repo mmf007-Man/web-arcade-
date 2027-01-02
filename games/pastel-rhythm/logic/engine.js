@@ -34,10 +34,16 @@ export class RhythmEngine {
       const timeSec = typeof note.timeSec === 'number'
         ? note.timeSec
         : note.beat * secPerBeat;
-      const isHold = typeof note.length === 'number' && note.length > 0;
-      const endTimeSec = isHold ? timeSec + note.length * secPerBeat : timeSec;
+      const isHold = (typeof note.lengthSec === 'number' && note.lengthSec > 0) ||
+        (typeof note.length === 'number' && note.length > 0);
+      const holdDurSec = typeof note.lengthSec === 'number'
+        ? note.lengthSec
+        : (note.length || 0) * secPerBeat;
+      const endTimeSec = isHold ? timeSec + holdDurSec : timeSec;
       const soundDurationSec = note.sound
-        ? (note.sound.durationBeat || 0.6) * secPerBeat
+        ? (typeof note.sound.durationSec === 'number'
+          ? note.sound.durationSec
+          : (note.sound.durationBeat || 0.5) * secPerBeat)
         : 0;
       const sound = note.sound
         ? { ...note.sound, durationSec: soundDurationSec }

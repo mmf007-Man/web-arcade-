@@ -1,722 +1,709 @@
-// 숲속의 피리 - 플루트·켈틱 피들·하프·나일론기타·보드란 북이 어우러진 켈틱 판타지 및 4키 채보 (전면 리뉴얼)
+// 숲속의 피리 - 186 BPM 6/8박자 켈틱 지그 춤곡 및 4키 채보
 
-const BPM = 104;
-const DURATION_SEC = 104;
+const BPM = 186;
+const BAR_BEATS = 6;
+const TOTAL_BARS = 50;
+const DURATION_SEC = 98;
 const KEY_INSTRUMENT = 'flute';
 
-// 로비 미리듣기 시작 박자 (1절 프리코러스 끝 빌드업 ~ 1후렴 축제 하이라이트)
-const PREVIEW_START_BEAT = 52;
+// 로비 미리듣기 시작 박자 (빌드업 후반부 -> 1후렴 켈틱 지그 축제)
+const PREVIEW_START_BEAT = 114;
 
-// 맑은 숲속 잔향과 경쾌한 보드란 북 어택을 살리는 오디오 프로파일
+// 맑은 숲속 잔향과 보드란 북 목재 어택을 살리는 오디오 프로파일
 const AUDIO_PROFILE = {
-  reverbReturn: 0.36,
+  reverbReturn: 0.34,
   lowShelfGainDb: 2.5,
   highShelfGainDb: 2.0,
   compThreshold: -7,
+  drumKit: 'orchestra',
+  hitSoundStyle: 'wood',
 };
 
-// 코드 진행별 구성음 정의 (G 메이저 켈틱 모달 + 파이널 +2반음 전조 A 메이저)
+// 코드 진행별 구성음 정의 (G 메이저 켈틱 모달 + 파이널 +2반음 전조 A 메이저, 중음역 중심)
 const CHORDS = {
   // G 메이저 계열
-  Gmaj7: { bass: 'G2', pad: ['G3', 'B3', 'D4', 'F#4'], arp: ['G4', 'B4', 'D5', 'F#5'], fiddle: ['D5', 'B4'] },
-  Dadd9: { bass: 'D2', pad: ['D3', 'F#3', 'A3', 'E4'], arp: ['D4', 'F#4', 'A4', 'E5'], fiddle: ['A4', 'F#5'] },
-  Em7: { bass: 'E2', pad: ['E3', 'G3', 'B3', 'D4'], arp: ['E4', 'G4', 'B4', 'D5'], fiddle: ['B4', 'G5'] },
-  Cmaj7: { bass: 'C2', pad: ['C3', 'E3', 'G3', 'B3'], arp: ['C4', 'E4', 'G4', 'B4'], fiddle: ['G4', 'E5'] },
-  Bm7: { bass: 'B2', pad: ['B3', 'D4', 'F#4', 'A4'], arp: ['B4', 'D5', 'F#5', 'A5'], fiddle: ['F#5', 'D5'] },
-  Am7: { bass: 'A2', pad: ['A3', 'C4', 'E4', 'G4'], arp: ['A4', 'C5', 'E5', 'G5'], fiddle: ['E5', 'C5'] },
-  // A 메이저 계열 (파이널 +2반음 전조!)
-  Amaj7: { bass: 'A2', pad: ['A3', 'C#4', 'E4', 'G#4'], arp: ['A4', 'C#5', 'E5', 'G#5'], fiddle: ['E5', 'C#5'] },
-  Eadd9: { bass: 'E2', pad: ['E3', 'G#3', 'B3', 'F#4'], arp: ['E4', 'G#4', 'B4', 'F#5'], fiddle: ['B4', 'G#5'] },
-  Fsm7: { bass: 'F#2', pad: ['F#3', 'A3', 'C#4', 'E4'], arp: ['F#4', 'A4', 'C#5', 'E5'], fiddle: ['C#5', 'A5'] },
-  Dmaj7: { bass: 'D2', pad: ['D3', 'F#3', 'A3', 'C#4'], arp: ['D4', 'F#4', 'A4', 'C#5'], fiddle: ['A4', 'F#5'] },
-  Csm7: { bass: 'C#2', pad: ['C#3', 'E3', 'G#3', 'B3'], arp: ['C#5', 'E5', 'G#5', 'B5'], fiddle: ['G#5', 'E5'] },
-  Bm7_A: { bass: 'B2', pad: ['B3', 'D4', 'F#4', 'A4'], arp: ['B4', 'D5', 'F#5', 'A5'], fiddle: ['F#5', 'D5'] },
+  Gmaj7: { bass: 'G2', pad: ['G3', 'B3', 'D4'], arp: ['G3', 'B3', 'D4', 'F#4'], fiddle: ['D4', 'B4'] },
+  Dadd9: { bass: 'D3', pad: ['D3', 'F#3', 'A3'], arp: ['D3', 'F#3', 'A3', 'E4'], fiddle: ['A4', 'F#4'] },
+  Em7: { bass: 'E2', pad: ['E3', 'G3', 'B3'], arp: ['E3', 'G3', 'B3', 'D4'], fiddle: ['B4', 'G4'] },
+  Cmaj7: { bass: 'C3', pad: ['C3', 'E3', 'G3'], arp: ['C3', 'E3', 'G3', 'B3'], fiddle: ['G4', 'E4'] },
+  Bm7: { bass: 'B2', pad: ['B3', 'D4', 'F#4'], arp: ['B3', 'D4', 'F#4', 'A4'], fiddle: ['D4', 'F#4'] },
+  Am7: { bass: 'A2', pad: ['A3', 'C4', 'E4'], arp: ['A3', 'C4', 'E4', 'G4'], fiddle: ['E4', 'C4'] },
+  // A 메이저 계열 (파이널 +2반음 전조)
+  Amaj7: { bass: 'A2', pad: ['A3', 'C#4', 'E4'], arp: ['A3', 'C#4', 'E4', 'G#4'], fiddle: ['E4', 'C#5'] },
+  Eadd9: { bass: 'E2', pad: ['E3', 'G#3', 'B3'], arp: ['E3', 'G#3', 'B3', 'F#4'], fiddle: ['B4', 'G#4'] },
+  Fsm7: { bass: 'F#2', pad: ['F#3', 'A3', 'C#4'], arp: ['F#3', 'A3', 'C#4', 'E4'], fiddle: ['C#5', 'A4'] },
+  Dmaj7: { bass: 'D3', pad: ['D3', 'F#3', 'A3'], arp: ['D3', 'F#3', 'A3', 'C#4'], fiddle: ['A4', 'F#4'] },
+  Csm7: { bass: 'C#3', pad: ['C#3', 'E3', 'G#3'], arp: ['C#4', 'E4', 'G#4', 'B4'], fiddle: ['E4', 'G#4'] },
+  Bm7A: { bass: 'B2', pad: ['B3', 'D4', 'F#4'], arp: ['B3', 'D4', 'F#4', 'A4'], fiddle: ['F#4', 'D4'] },
 };
 
-// 마디별 코드 진행 (총 45마디 = 180박, 약 103.8초 + 여운)
+// 마디별 코드 진행 (6/8박자 느낌 총 50마디 = 300박, 186 BPM 기준 약 96.8초 + 여운)
 const PROGRESSION = [
-  // 인트로 (마디 0~1, 0~8박): 나일론기타 + 켈틱 하프 미니멀 서주
+  // 인트로 (마디 0~3, 0~24박): 켈틱 하프와 나일론기타 여백 도입
   { bar: 0, chord: 'Gmaj7', section: 'intro' },
   { bar: 1, chord: 'Dadd9', section: 'intro' },
-  // 1절 A 파트 (마디 2~5, 8~24박): 켈틱 지그/릴 3+3+2 플루트 & 보드란 북
-  { bar: 2, chord: 'Gmaj7', section: 'verseA' },
-  { bar: 3, chord: 'Dadd9', section: 'verseA' },
-  { bar: 4, chord: 'Em7', section: 'verseA' },
-  { bar: 5, chord: 'Cmaj7', chord2: 'Dadd9', section: 'verseA' },
-  // 1절 B 파트 (마디 6~9, 24~40박): 켈틱 피들(violin) 응답 + 피치카토
-  { bar: 6, chord: 'Gmaj7', section: 'verseB' },
-  { bar: 7, chord: 'Bm7', section: 'verseB' },
-  { bar: 8, chord: 'Cmaj7', section: 'verseB' },
-  { bar: 9, chord: 'Dadd9', section: 'verseB' },
-  // 1절 프리코러스 (마디 10~13, 40~56박): 상승 빌드업 + 라이저 + 55~56박 무음 브레이크
-  { bar: 10, chord: 'Em7', section: 'pre' },
-  { bar: 11, chord: 'Cmaj7', section: 'pre' },
-  { bar: 12, chord: 'Gmaj7', section: 'pre' },
-  { bar: 13, chord: 'Dadd9', section: 'pre' },
-  // 1후렴 (마디 14~19, 56~80박): 크래시 폭발, 플루트+피들+하프+보드란 북 숲의 축제
-  { bar: 14, chord: 'Gmaj7', section: 'chorus' },
-  { bar: 15, chord: 'Dadd9', section: 'chorus' },
-  { bar: 16, chord: 'Em7', section: 'chorus' },
-  { bar: 17, chord: 'Cmaj7', section: 'chorus' },
-  { bar: 18, chord: 'Am7', section: 'chorus' },
-  { bar: 19, chord: 'Dadd9', section: 'chorus' },
-  // 브릿지 (마디 20~25, 80~104박): 드럼·베이스 제거, 켈틱 하프(pluck)+나일론기타 정적!
-  { bar: 20, chord: 'Em7', section: 'bridge' },
-  { bar: 21, chord: 'Cmaj7', section: 'bridge' },
-  { bar: 22, chord: 'Gmaj7', section: 'bridge' },
-  { bar: 23, chord: 'Dadd9', section: 'bridge' },
-  { bar: 24, chord: 'Am7', section: 'bridge' },
-  { bar: 25, chord: 'Dadd9', section: 'bridge' },
-  // 2절 (마디 26~29, 104~120박): 피들(violin) 리드 켈틱 릴 변주
-  { bar: 26, chord: 'Gmaj7', section: 'verse2' },
-  { bar: 27, chord: 'Dadd9', section: 'verse2' },
-  { bar: 28, chord: 'Em7', section: 'verse2' },
-  { bar: 29, chord: 'Cmaj7', section: 'verse2' },
-  // 파이널 빌드업 (마디 30~33, 120~136박): 라이저 + 보드란 북 가속 롤 + 135~136박 무음 브레이크
-  { bar: 30, chord: 'Bm7', section: 'finalBuild' },
-  { bar: 31, chord: 'Em7', section: 'finalBuild' },
-  { bar: 32, chord: 'Cmaj7', section: 'finalBuild' },
-  { bar: 33, chord: 'Dadd9', chord2: 'Eadd9', section: 'finalBuild' },
-  // 파이널 클라이막스 (마디 34~41, 136~168박): G -> A (+2반음 전조!) 플루트+피들 축제 클라이막스
+  { bar: 2, chord: 'Em7', section: 'intro' },
+  { bar: 3, chord: 'Dadd9', section: 'intro' },
+  // 1절 A (마디 4~11, 24~72박): 플루트 6/8 지그 테마
+  { bar: 4, chord: 'Gmaj7', section: 'verseA' },
+  { bar: 5, chord: 'Dadd9', section: 'verseA' },
+  { bar: 6, chord: 'Em7', section: 'verseA' },
+  { bar: 7, chord: 'Cmaj7', section: 'verseA' },
+  { bar: 8, chord: 'Gmaj7', section: 'verseA' },
+  { bar: 9, chord: 'Bm7', section: 'verseA' },
+  { bar: 10, chord: 'Am7', section: 'verseA' },
+  { bar: 11, chord: 'Dadd9', section: 'verseA' },
+  // 1절 B (마디 12~15, 72~96박): 켈틱 피들 응답 춤곡
+  { bar: 12, chord: 'Em7', section: 'verseB' },
+  { bar: 13, chord: 'Cmaj7', section: 'verseB' },
+  { bar: 14, chord: 'Gmaj7', section: 'verseB' },
+  { bar: 15, chord: 'Dadd9', section: 'verseB' },
+  // 프리코러스 빌드업 (마디 16~19, 96~120박): 라이저 + 보드란 가속 + 118~120박 정적
+  { bar: 16, chord: 'Cmaj7', section: 'pre' },
+  { bar: 17, chord: 'Am7', section: 'pre' },
+  { bar: 18, chord: 'Bm7', section: 'pre' },
+  { bar: 19, chord: 'Dadd9', section: 'preBreak' },
+  // 1후렴 (마디 20~27, 120~168박): 크래시 폭발, 숲속 지그 축제
+  { bar: 20, chord: 'Gmaj7', section: 'chorus' },
+  { bar: 21, chord: 'Dadd9', section: 'chorus' },
+  { bar: 22, chord: 'Em7', section: 'chorus' },
+  { bar: 23, chord: 'Cmaj7', section: 'chorus' },
+  { bar: 24, chord: 'Gmaj7', section: 'chorus' },
+  { bar: 25, chord: 'Bm7', section: 'chorus' },
+  { bar: 26, chord: 'Am7', section: 'chorus' },
+  { bar: 27, chord: 'Dadd9', section: 'chorus' },
+  // 브릿지 (마디 28~31, 168~192박): 보드란 휴지, 하프+기타 숲의 정적
+  { bar: 28, chord: 'Em7', section: 'bridge' },
+  { bar: 29, chord: 'Cmaj7', section: 'bridge' },
+  { bar: 30, chord: 'Am7', section: 'bridge' },
+  { bar: 31, chord: 'Dadd9', section: 'bridge' },
+  // 파이널 빌드업 (마디 32~33, 192~204박): A전조 피벗 Eadd9 + 202~204박 정적
+  { bar: 32, chord: 'Dadd9', section: 'finalBuild' },
+  { bar: 33, chord: 'Eadd9', section: 'finalBreak' },
+  // 파이널 클라이막스 (마디 34~45, 204~276박): G -> A (+2반음 전조!) 대축제
   { bar: 34, chord: 'Amaj7', section: 'finalChorus' },
   { bar: 35, chord: 'Eadd9', section: 'finalChorus' },
   { bar: 36, chord: 'Fsm7', section: 'finalChorus' },
   { bar: 37, chord: 'Dmaj7', section: 'finalChorus' },
   { bar: 38, chord: 'Amaj7', section: 'finalChorus' },
   { bar: 39, chord: 'Csm7', section: 'finalChorus' },
-  { bar: 40, chord: 'Bm7_A', section: 'finalChorus' },
+  { bar: 40, chord: 'Bm7A', section: 'finalChorus' },
   { bar: 41, chord: 'Eadd9', section: 'finalChorus' },
-  // 아웃트로 & 엔딩 (마디 42~44, 168~180박): A장조 숲속 여운 마무리
-  { bar: 42, chord: 'Fsm7', section: 'outro' },
-  { bar: 43, chord: 'Eadd9', section: 'outro' },
-  { bar: 44, chord: 'Amaj7', section: 'ending' },
+  { bar: 42, chord: 'Fsm7', section: 'finalChorus' },
+  { bar: 43, chord: 'Dmaj7', section: 'finalChorus' },
+  { bar: 44, chord: 'Bm7A', section: 'finalChorus' },
+  { bar: 45, chord: 'Eadd9', section: 'finalChorus' },
+  // 아웃트로 & 엔딩 (마디 46~49, 276~300박): A장조 여운 마무리
+  { bar: 46, chord: 'Fsm7', section: 'outro' },
+  { bar: 47, chord: 'Dmaj7', section: 'outro' },
+  { bar: 48, chord: 'Eadd9', section: 'outro' },
+  { bar: 49, chord: 'Amaj7', section: 'ending' },
 ];
 
-// 섹션별 메인 멜로디 (flute, violin, pluck, nylonGuitar 전환 + 3+3+2 켈틱 지그 리듬)
+// 마디 번호와 마디 내 박자(0~5)로 전체 박자 계산
+function at(bar, beatInBar = 0) {
+  return Math.round((bar * BAR_BEATS + beatInBar) * 1000) / 1000;
+}
+
+// 주선율 이벤트 (flute G4~E5, violin D4~E5 중음역 중심 — G#5 이상 0%!)
 const MELODY_EVENTS = [
-  // 인트로 (0~8박): 나일론기타 + 플루트 도입
-  { beat: 0, duration: 1.0, note: 'D5', instrument: 'nylonGuitar', gain: 0.23 },
-  { beat: 1.5, duration: 0.8, note: 'G5', instrument: 'nylonGuitar', gain: 0.24 },
-  { beat: 2.5, duration: 1.2, note: 'A5', instrument: 'pluck', gain: 0.24 },
-  { beat: 4, duration: 1.0, note: 'D5', instrument: 'flute', gain: 0.26 },
-  { beat: 5.5, duration: 0.8, note: 'F#5', instrument: 'flute', gain: 0.26 },
-  { beat: 6.5, duration: 1.2, note: 'A5', instrument: 'flute', gain: 0.28 },
+  // 인트로 (마디 0~3): 켈틱 하프와 플루트 도입
+  { beat: at(0, 0), duration: 2.5, note: 'G4', instrument: 'pluck', gain: 0.25 },
+  { beat: at(0, 3), duration: 2.2, note: 'B4', instrument: 'pluck', gain: 0.25 },
+  { beat: at(1, 0), duration: 2.5, note: 'A4', instrument: 'nylonGuitar', gain: 0.25 },
+  { beat: at(2, 0), duration: 2.0, note: 'G4', instrument: 'flute', gain: 0.27 },
+  { beat: at(2, 3), duration: 2.0, note: 'B4', instrument: 'flute', gain: 0.28 },
+  { beat: at(3, 0), duration: 3.5, note: 'D5', instrument: 'flute', gain: 0.29 },
 
-  // 1절 A 파트 (8~24박): 3+3+2 켈틱 지그 플루트
-  { beat: 8, duration: 1.2, note: 'B5', instrument: 'flute', gain: 0.29 },
-  { beat: 9.5, duration: 0.5, note: 'A5', instrument: 'flute', gain: 0.28 },
-  { beat: 10, duration: 0.45, note: 'G5', instrument: 'flute', gain: 0.28 },
-  { beat: 10.5, duration: 0.45, note: 'A5', instrument: 'flute', gain: 0.28 },
-  { beat: 11, duration: 0.85, note: 'B5', instrument: 'flute', gain: 0.29 },
-  { beat: 12, duration: 1.2, note: 'A5', instrument: 'flute', gain: 0.28 },
-  { beat: 13.5, duration: 0.5, note: 'F#5', instrument: 'flute', gain: 0.28 },
-  { beat: 14, duration: 1.5, note: 'D5', instrument: 'flute', gain: 0.29 },
-  { beat: 16, duration: 1.2, note: 'E5', instrument: 'flute', gain: 0.28 },
-  { beat: 17.5, duration: 0.5, note: 'G5', instrument: 'flute', gain: 0.29 },
-  { beat: 18, duration: 0.45, note: 'B5', instrument: 'flute', gain: 0.29 },
-  { beat: 18.5, duration: 0.45, note: 'A5', instrument: 'flute', gain: 0.28 },
-  { beat: 19, duration: 0.85, note: 'G5', instrument: 'flute', gain: 0.28 },
-  { beat: 20, duration: 1.2, note: 'E5', instrument: 'flute', gain: 0.28 },
-  { beat: 21.5, duration: 0.5, note: 'G5', instrument: 'flute', gain: 0.29 },
-  { beat: 22, duration: 1.5, note: 'A5', instrument: 'flute', gain: 0.3 },
+  // 1절 A (마디 4~11): 1-2-3 / 4-5-6 3박 아코디언 스킵 플루트 지그!
+  { beat: at(4, 0), duration: 1.6, note: 'B4', instrument: 'flute', gain: 0.30 },
+  { beat: at(4, 2), duration: 0.9, note: 'G4', instrument: 'flute', gain: 0.28 },
+  { beat: at(4, 3), duration: 1.6, note: 'D5', instrument: 'flute', gain: 0.31 },
+  { beat: at(4, 5), duration: 0.9, note: 'B4', instrument: 'flute', gain: 0.29 },
+  { beat: at(5, 0), duration: 1.6, note: 'A4', instrument: 'flute', gain: 0.30 },
+  { beat: at(5, 2), duration: 0.9, note: 'F#4', instrument: 'flute', gain: 0.28 },
+  { beat: at(5, 3), duration: 2.2, note: 'D4', instrument: 'flute', gain: 0.29 },
+  { beat: at(6, 0), duration: 1.6, note: 'G4', instrument: 'flute', gain: 0.29 },
+  { beat: at(6, 2), duration: 0.9, note: 'B4', instrument: 'flute', gain: 0.29 },
+  { beat: at(6, 3), duration: 1.6, note: 'E5', instrument: 'flute', gain: 0.31 },
+  { beat: at(6, 5), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.29 },
+  { beat: at(7, 0), duration: 1.6, note: 'C5', instrument: 'flute', gain: 0.30 },
+  { beat: at(7, 2), duration: 0.9, note: 'G4', instrument: 'flute', gain: 0.28 },
+  { beat: at(7, 3), duration: 2.2, note: 'E4', instrument: 'flute', gain: 0.29 },
+  { beat: at(8, 0), duration: 1.6, note: 'B4', instrument: 'flute', gain: 0.30 },
+  { beat: at(8, 2), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.31 },
+  { beat: at(8, 3), duration: 1.6, note: 'G4', instrument: 'flute', gain: 0.29 },
+  { beat: at(8, 5), duration: 0.9, note: 'B4', instrument: 'flute', gain: 0.30 },
+  { beat: at(9, 0), duration: 1.6, note: 'D5', instrument: 'flute', gain: 0.31 },
+  { beat: at(9, 2), duration: 0.9, note: 'B4', instrument: 'flute', gain: 0.29 },
+  { beat: at(9, 3), duration: 2.2, note: 'F#4', instrument: 'flute', gain: 0.29 },
+  { beat: at(10, 0), duration: 1.6, note: 'A4', instrument: 'flute', gain: 0.29 },
+  { beat: at(10, 2), duration: 0.9, note: 'C5', instrument: 'flute', gain: 0.30 },
+  { beat: at(10, 3), duration: 1.6, note: 'E5', instrument: 'flute', gain: 0.31 },
+  { beat: at(10, 5), duration: 0.9, note: 'C5', instrument: 'flute', gain: 0.29 },
+  { beat: at(11, 0), duration: 2.2, note: 'D5', instrument: 'flute', gain: 0.31 },
+  { beat: at(11, 3), duration: 2.2, note: 'A4', instrument: 'flute', gain: 0.29 },
 
-  // 1절 B 파트 (24~40박): 켈틱 피들(violin) 활기찬 응답
-  { beat: 24, duration: 1.2, note: 'B5', instrument: 'violin', gain: 0.29 },
-  { beat: 25.5, duration: 0.5, note: 'D6', instrument: 'violin', gain: 0.3 },
-  { beat: 26, duration: 0.45, note: 'B5', instrument: 'violin', gain: 0.29 },
-  { beat: 26.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.28 },
-  { beat: 27, duration: 0.85, note: 'G5', instrument: 'violin', gain: 0.29 },
-  { beat: 28, duration: 1.2, note: 'F#5', instrument: 'violin', gain: 0.28 },
-  { beat: 29.5, duration: 0.5, note: 'A5', instrument: 'violin', gain: 0.29 },
-  { beat: 30, duration: 1.5, note: 'B5', instrument: 'violin', gain: 0.3 },
-  { beat: 32, duration: 1.2, note: 'C6', instrument: 'violin', gain: 0.3 },
-  { beat: 33.5, duration: 0.5, note: 'B5', instrument: 'violin', gain: 0.29 },
-  { beat: 34, duration: 0.45, note: 'G5', instrument: 'violin', gain: 0.28 },
-  { beat: 34.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.29 },
-  { beat: 35, duration: 0.85, note: 'B5', instrument: 'violin', gain: 0.3 },
-  { beat: 36, duration: 1.2, note: 'A5', instrument: 'flute', gain: 0.29 },
-  { beat: 37.5, duration: 0.5, note: 'G5', instrument: 'flute', gain: 0.28 },
-  { beat: 38, duration: 1.5, note: 'F#5', instrument: 'flute', gain: 0.29 },
+  // 1절 B (마디 12~15): 켈틱 피들 활기찬 응답
+  { beat: at(12, 0), duration: 1.6, note: 'E4', instrument: 'violin', gain: 0.30 },
+  { beat: at(12, 2), duration: 0.9, note: 'G4', instrument: 'violin', gain: 0.29 },
+  { beat: at(12, 3), duration: 1.6, note: 'B4', instrument: 'violin', gain: 0.31 },
+  { beat: at(12, 5), duration: 0.9, note: 'G4', instrument: 'violin', gain: 0.29 },
+  { beat: at(13, 0), duration: 1.6, note: 'C5', instrument: 'violin', gain: 0.31 },
+  { beat: at(13, 2), duration: 0.9, note: 'G4', instrument: 'violin', gain: 0.29 },
+  { beat: at(13, 3), duration: 1.6, note: 'E4', instrument: 'violin', gain: 0.29 },
+  { beat: at(13, 5), duration: 0.9, note: 'G4', instrument: 'violin', gain: 0.29 },
+  { beat: at(14, 0), duration: 1.6, note: 'B4', instrument: 'violin', gain: 0.31 },
+  { beat: at(14, 2), duration: 0.9, note: 'D5', instrument: 'violin', gain: 0.32 },
+  { beat: at(14, 3), duration: 1.6, note: 'G4', instrument: 'violin', gain: 0.30 },
+  { beat: at(14, 5), duration: 0.9, note: 'B4', instrument: 'violin', gain: 0.30 },
+  { beat: at(15, 0), duration: 2.2, note: 'A4', instrument: 'flute', gain: 0.30 },
+  { beat: at(15, 3), duration: 2.2, note: 'D5', instrument: 'flute', gain: 0.31 },
 
-  // 1절 프리코러스 (40~55박): 상승 빌드업 + 55~56박 무음 브레이크!
-  { beat: 40, duration: 0.85, note: 'G5', instrument: 'flute', gain: 0.29 },
-  { beat: 41, duration: 0.85, note: 'B5', instrument: 'flute', gain: 0.3 },
-  { beat: 42, duration: 0.85, note: 'E6', instrument: 'flute', gain: 0.31 },
-  { beat: 43, duration: 0.85, note: 'D6', instrument: 'flute', gain: 0.3 },
-  { beat: 44, duration: 1.2, note: 'C6', instrument: 'flute', gain: 0.3 },
-  { beat: 45.5, duration: 0.5, note: 'B5', instrument: 'flute', gain: 0.29 },
-  { beat: 46, duration: 1.5, note: 'G5', instrument: 'flute', gain: 0.3 },
-  { beat: 48, duration: 0.85, note: 'D5', instrument: 'flute', gain: 0.29 },
-  { beat: 49, duration: 0.85, note: 'G5', instrument: 'flute', gain: 0.3 },
-  { beat: 50, duration: 0.45, note: 'B5', instrument: 'flute', gain: 0.31 },
-  { beat: 50.5, duration: 0.45, note: 'A5', instrument: 'flute', gain: 0.3 },
-  { beat: 51, duration: 0.85, note: 'G5', instrument: 'flute', gain: 0.3 },
-  { beat: 52, duration: 0.85, note: 'A5', instrument: 'flute', gain: 0.31 },
-  { beat: 53, duration: 0.85, note: 'B5', instrument: 'flute', gain: 0.32 },
-  { beat: 54, duration: 0.45, note: 'C6', instrument: 'flute', gain: 0.33 },
-  { beat: 54.5, duration: 0.45, note: 'D6', instrument: 'flute', gain: 0.34 },
+  // 프리코러스 빌드업 (마디 16~19, 118~120박 정적!)
+  { beat: at(16, 0), duration: 1.6, note: 'C5', instrument: 'flute', gain: 0.31 },
+  { beat: at(16, 2), duration: 0.9, note: 'G4', instrument: 'flute', gain: 0.30 },
+  { beat: at(16, 3), duration: 1.6, note: 'E5', instrument: 'flute', gain: 0.32 },
+  { beat: at(16, 5), duration: 0.9, note: 'C5', instrument: 'flute', gain: 0.30 },
+  { beat: at(17, 0), duration: 1.6, note: 'A4', instrument: 'violin', gain: 0.32 },
+  { beat: at(17, 2), duration: 0.9, note: 'C5', instrument: 'violin', gain: 0.32 },
+  { beat: at(17, 3), duration: 1.6, note: 'E5', instrument: 'violin', gain: 0.33 },
+  { beat: at(17, 5), duration: 0.9, note: 'C5', instrument: 'violin', gain: 0.31 },
+  { beat: at(18, 0), duration: 1.0, note: 'D5', instrument: 'flute', gain: 0.33 },
+  { beat: at(18, 1), duration: 0.9, note: 'B4', instrument: 'flute', gain: 0.32 },
+  { beat: at(18, 2), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.33 },
+  { beat: at(18, 3), duration: 1.0, note: 'F#5', instrument: 'flute', gain: 0.34 },
+  { beat: at(18, 4), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.33 },
+  { beat: at(18, 5), duration: 0.9, note: 'E5', instrument: 'flute', gain: 0.34 },
+  { beat: at(19, 0), duration: 0.9, note: 'F#5', instrument: 'flute', gain: 0.35 },
+  { beat: at(19, 1), duration: 0.9, note: 'E5', instrument: 'flute', gain: 0.34 },
+  { beat: at(19, 2), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.35 },
+  { beat: at(19, 3), duration: 0.9, note: 'F#5', instrument: 'flute', gain: 0.36 },
 
-  // 1후렴 (56~80박): 플루트+피들 3+3+2 켈틱 축제
-  { beat: 56, duration: 1.2, note: 'D6', instrument: 'flute', gain: 0.33 },
-  { beat: 56, duration: 1.2, note: 'B5', instrument: 'violin', gain: 0.3 },
-  { beat: 57.5, duration: 0.5, note: 'B5', instrument: 'flute', gain: 0.3 },
-  { beat: 58, duration: 0.45, note: 'C6', instrument: 'flute', gain: 0.31 },
-  { beat: 58.5, duration: 0.45, note: 'D6', instrument: 'flute', gain: 0.32 },
-  { beat: 59, duration: 0.85, note: 'B5', instrument: 'flute', gain: 0.3 },
-  { beat: 60, duration: 1.2, note: 'A5', instrument: 'flute', gain: 0.3 },
-  { beat: 61.5, duration: 0.5, note: 'B5', instrument: 'flute', gain: 0.3 },
-  { beat: 62, duration: 1.5, note: 'F#5', instrument: 'violin', gain: 0.31 },
-  { beat: 64, duration: 1.2, note: 'G5', instrument: 'flute', gain: 0.32 },
-  { beat: 64, duration: 1.2, note: 'E5', instrument: 'violin', gain: 0.29 },
-  { beat: 65.5, duration: 0.5, note: 'B5', instrument: 'flute', gain: 0.31 },
-  { beat: 66, duration: 0.45, note: 'A5', instrument: 'flute', gain: 0.3 },
-  { beat: 66.5, duration: 0.45, note: 'G5', instrument: 'flute', gain: 0.3 },
-  { beat: 67, duration: 0.85, note: 'E5', instrument: 'flute', gain: 0.29 },
-  { beat: 68, duration: 1.2, note: 'G5', instrument: 'flute', gain: 0.3 },
-  { beat: 69.5, duration: 0.5, note: 'A5', instrument: 'flute', gain: 0.31 },
-  { beat: 70, duration: 1.5, note: 'C6', instrument: 'flute', gain: 0.32 },
-  { beat: 72, duration: 1.2, note: 'C6', instrument: 'flute', gain: 0.32 },
-  { beat: 73.5, duration: 0.5, note: 'B5', instrument: 'flute', gain: 0.3 },
-  { beat: 74, duration: 0.45, note: 'A5', instrument: 'flute', gain: 0.3 },
-  { beat: 74.5, duration: 0.45, note: 'G5', instrument: 'flute', gain: 0.3 },
-  { beat: 75, duration: 0.85, note: 'E5', instrument: 'flute', gain: 0.29 },
-  { beat: 76, duration: 1.2, note: 'F#5', instrument: 'flute', gain: 0.3 },
-  { beat: 77.5, duration: 0.5, note: 'A5', instrument: 'flute', gain: 0.31 },
-  { beat: 78, duration: 1.5, note: 'D6', instrument: 'flute', gain: 0.32 },
+  // 1후렴 (마디 20~27): 플루트+피들 6/8 지그 대축제
+  { beat: at(20, 0), duration: 1.6, note: 'D5', instrument: 'flute', gain: 0.35 },
+  { beat: at(20, 0), duration: 1.6, note: 'G4', instrument: 'violin', gain: 0.31 },
+  { beat: at(20, 2), duration: 0.9, note: 'B4', instrument: 'flute', gain: 0.32 },
+  { beat: at(20, 3), duration: 1.6, note: 'G5', instrument: 'flute', gain: 0.35 },
+  { beat: at(20, 5), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.33 },
+  { beat: at(21, 0), duration: 1.6, note: 'F#5', instrument: 'flute', gain: 0.34 },
+  { beat: at(21, 2), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.32 },
+  { beat: at(21, 3), duration: 1.6, note: 'A4', instrument: 'violin', gain: 0.32 },
+  { beat: at(21, 5), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.32 },
+  { beat: at(22, 0), duration: 1.6, note: 'E5', instrument: 'flute', gain: 0.34 },
+  { beat: at(22, 0), duration: 1.6, note: 'B4', instrument: 'violin', gain: 0.31 },
+  { beat: at(22, 2), duration: 0.9, note: 'B4', instrument: 'flute', gain: 0.31 },
+  { beat: at(22, 3), duration: 1.6, note: 'G4', instrument: 'flute', gain: 0.32 },
+  { beat: at(22, 5), duration: 0.9, note: 'E5', instrument: 'flute', gain: 0.33 },
+  { beat: at(23, 0), duration: 1.6, note: 'C5', instrument: 'flute', gain: 0.34 },
+  { beat: at(23, 2), duration: 0.9, note: 'G4', instrument: 'flute', gain: 0.31 },
+  { beat: at(23, 3), duration: 2.2, note: 'E5', instrument: 'flute', gain: 0.34 },
+  { beat: at(24, 0), duration: 1.6, note: 'D5', instrument: 'flute', gain: 0.35 },
+  { beat: at(24, 0), duration: 1.6, note: 'B4', instrument: 'violin', gain: 0.31 },
+  { beat: at(24, 2), duration: 0.9, note: 'G4', instrument: 'flute', gain: 0.32 },
+  { beat: at(24, 3), duration: 1.6, note: 'B4', instrument: 'flute', gain: 0.33 },
+  { beat: at(24, 5), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.33 },
+  { beat: at(25, 0), duration: 1.6, note: 'F#5', instrument: 'violin', gain: 0.34 },
+  { beat: at(25, 2), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.32 },
+  { beat: at(25, 3), duration: 1.6, note: 'B4', instrument: 'flute', gain: 0.32 },
+  { beat: at(25, 5), duration: 0.9, note: 'F#4', instrument: 'violin', gain: 0.31 },
+  { beat: at(26, 0), duration: 1.0, note: 'A4', instrument: 'flute', gain: 0.33 },
+  { beat: at(26, 2), duration: 0.9, note: 'C5', instrument: 'flute', gain: 0.33 },
+  { beat: at(26, 3), duration: 1.0, note: 'E5', instrument: 'flute', gain: 0.34 },
+  { beat: at(26, 5), duration: 0.9, note: 'C5', instrument: 'flute', gain: 0.32 },
+  { beat: at(27, 0), duration: 3.0, note: 'D5', instrument: 'flute', gain: 0.35 },
+  { beat: at(27, 0), duration: 3.0, note: 'A4', instrument: 'violin', gain: 0.31 },
 
-  // 브릿지 (80~104박): 켈틱 하프(pluck)+나일론기타 신비로운 정적!
-  { beat: 80, duration: 1.5, note: 'B5', instrument: 'pluck', gain: 0.27 },
-  { beat: 82, duration: 1.5, note: 'E5', instrument: 'nylonGuitar', gain: 0.26 },
-  { beat: 84, duration: 1.2, note: 'G5', instrument: 'pluck', gain: 0.27 },
-  { beat: 86, duration: 1.5, note: 'B5', instrument: 'pluck', gain: 0.28 },
-  { beat: 88, duration: 1.2, note: 'D6', instrument: 'pluck', gain: 0.28 },
-  { beat: 89.5, duration: 0.5, note: 'B5', instrument: 'pluck', gain: 0.27 },
-  { beat: 90, duration: 1.5, note: 'A5', instrument: 'nylonGuitar', gain: 0.27 },
-  { beat: 92, duration: 1.2, note: 'F#5', instrument: 'nylonGuitar', gain: 0.26 },
-  { beat: 94, duration: 1.5, note: 'A5', instrument: 'pluck', gain: 0.28 },
-  { beat: 96, duration: 1.2, note: 'C6', instrument: 'flute', gain: 0.28 },
-  { beat: 97.5, duration: 0.5, note: 'B5', instrument: 'flute', gain: 0.27 },
-  { beat: 98, duration: 1.5, note: 'A5', instrument: 'flute', gain: 0.28 },
-  { beat: 100, duration: 0.9, note: 'A5', instrument: 'flute', gain: 0.28 },
-  { beat: 101, duration: 0.9, note: 'B5', instrument: 'flute', gain: 0.29 },
-  { beat: 102, duration: 1.5, note: 'D6', instrument: 'flute', gain: 0.3 },
+  // 브릿지 (마디 28~31): 켈틱 하프와 나일론기타 신비로운 정적 여백
+  { beat: at(28, 0), duration: 2.8, note: 'E4', instrument: 'pluck', gain: 0.27 },
+  { beat: at(28, 3), duration: 2.5, note: 'B4', instrument: 'pluck', gain: 0.28 },
+  { beat: at(29, 0), duration: 2.8, note: 'G4', instrument: 'nylonGuitar', gain: 0.27 },
+  { beat: at(30, 0), duration: 2.5, note: 'C5', instrument: 'pluck', gain: 0.28 },
+  { beat: at(30, 3), duration: 2.2, note: 'A4', instrument: 'nylonGuitar', gain: 0.27 },
+  { beat: at(31, 0), duration: 3.5, note: 'D5', instrument: 'pluck', gain: 0.29 },
 
-  // 2절 (104~120박): 피들(violin) 켈틱 릴 경쾌한 변주
-  { beat: 104, duration: 1.2, note: 'B5', instrument: 'violin', gain: 0.3 },
-  { beat: 105.5, duration: 0.5, note: 'D6', instrument: 'violin', gain: 0.31 },
-  { beat: 106, duration: 0.45, note: 'B5', instrument: 'violin', gain: 0.3 },
-  { beat: 106.5, duration: 0.45, note: 'A5', instrument: 'violin', gain: 0.29 },
-  { beat: 107, duration: 0.85, note: 'G5', instrument: 'violin', gain: 0.29 },
-  { beat: 108, duration: 1.2, note: 'A5', instrument: 'violin', gain: 0.29 },
-  { beat: 109.5, duration: 0.5, note: 'F#5', instrument: 'violin', gain: 0.28 },
-  { beat: 110, duration: 1.5, note: 'A5', instrument: 'violin', gain: 0.3 },
-  { beat: 112, duration: 1.2, note: 'B5', instrument: 'violin', gain: 0.3 },
-  { beat: 113.5, duration: 0.5, note: 'E6', instrument: 'violin', gain: 0.32 },
-  { beat: 114, duration: 0.45, note: 'D6', instrument: 'violin', gain: 0.3 },
-  { beat: 114.5, duration: 0.45, note: 'B5', instrument: 'violin', gain: 0.29 },
-  { beat: 115, duration: 0.85, note: 'G5', instrument: 'violin', gain: 0.29 },
-  { beat: 116, duration: 1.2, note: 'G5', instrument: 'flute', gain: 0.3 },
-  { beat: 117.5, duration: 0.5, note: 'A5', instrument: 'flute', gain: 0.3 },
-  { beat: 118, duration: 1.5, note: 'B5', instrument: 'flute', gain: 0.31 },
+  // 파이널 빌드업 (마디 32~33, 202~204박 정적!)
+  { beat: at(32, 0), duration: 1.0, note: 'A4', instrument: 'flute', gain: 0.33 },
+  { beat: at(32, 1), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.34 },
+  { beat: at(32, 2), duration: 0.9, note: 'F#5', instrument: 'flute', gain: 0.35 },
+  { beat: at(32, 3), duration: 1.0, note: 'D5', instrument: 'violin', gain: 0.34 },
+  { beat: at(32, 4), duration: 0.9, note: 'E5', instrument: 'violin', gain: 0.34 },
+  { beat: at(32, 5), duration: 0.9, note: 'F#5', instrument: 'flute', gain: 0.36 },
+  { beat: at(33, 0), duration: 0.9, note: 'E5', instrument: 'flute', gain: 0.36 },
+  { beat: at(33, 1), duration: 0.9, note: 'G#4', instrument: 'violin', gain: 0.33 },
+  { beat: at(33, 2), duration: 0.9, note: 'B4', instrument: 'flute', gain: 0.35 },
+  { beat: at(33, 3), duration: 0.9, note: 'E5', instrument: 'flute', gain: 0.37 },
 
-  // 파이널 빌드업 (120~135박): 보드란 북 가속 + 135~136박 정적 브레이크!
-  { beat: 120, duration: 0.85, note: 'D6', instrument: 'flute', gain: 0.31 },
-  { beat: 121, duration: 0.85, note: 'B5', instrument: 'flute', gain: 0.3 },
-  { beat: 122, duration: 0.85, note: 'A5', instrument: 'flute', gain: 0.3 },
-  { beat: 123, duration: 0.85, note: 'F#5', instrument: 'flute', gain: 0.29 },
-  { beat: 124, duration: 1.2, note: 'G5', instrument: 'violin', gain: 0.3 },
-  { beat: 125.5, duration: 0.5, note: 'B5', instrument: 'violin', gain: 0.31 },
-  { beat: 126, duration: 1.5, note: 'E6', instrument: 'violin', gain: 0.32 },
-  { beat: 128, duration: 0.85, note: 'C6', instrument: 'flute', gain: 0.31 },
-  { beat: 129, duration: 0.85, note: 'B5', instrument: 'flute', gain: 0.31 },
-  { beat: 130, duration: 0.85, note: 'G5', instrument: 'flute', gain: 0.3 },
-  { beat: 131, duration: 0.85, note: 'B5', instrument: 'flute', gain: 0.31 },
-  { beat: 132, duration: 0.85, note: 'B5', instrument: 'flute', gain: 0.32 },
-  { beat: 133, duration: 0.85, note: 'C#6', instrument: 'flute', gain: 0.33 },
-  { beat: 134, duration: 0.45, note: 'D6', instrument: 'flute', gain: 0.34 },
-  { beat: 134.5, duration: 0.45, note: 'E6', instrument: 'flute', gain: 0.35 },
+  // 파이널 클라이막스 (마디 34~45): G -> A (+2반음 전조!) 플루트+피들 대축제
+  { beat: at(34, 0), duration: 1.6, note: 'E5', instrument: 'flute', gain: 0.37 },
+  { beat: at(34, 0), duration: 1.6, note: 'A4', instrument: 'violin', gain: 0.32 },
+  { beat: at(34, 2), duration: 0.9, note: 'C#5', instrument: 'flute', gain: 0.34 },
+  { beat: at(34, 3), duration: 1.6, note: 'A4', instrument: 'flute', gain: 0.34 },
+  { beat: at(34, 5), duration: 0.9, note: 'E5', instrument: 'flute', gain: 0.35 },
+  { beat: at(35, 0), duration: 1.6, note: 'B4', instrument: 'flute', gain: 0.35 },
+  { beat: at(35, 2), duration: 0.9, note: 'G#4', instrument: 'violin', gain: 0.32 },
+  { beat: at(35, 3), duration: 1.6, note: 'E5', instrument: 'flute', gain: 0.36 },
+  { beat: at(35, 5), duration: 0.9, note: 'B4', instrument: 'flute', gain: 0.33 },
+  { beat: at(36, 0), duration: 1.6, note: 'F#5', instrument: 'flute', gain: 0.36 },
+  { beat: at(36, 0), duration: 1.6, note: 'C#5', instrument: 'violin', gain: 0.33 },
+  { beat: at(36, 2), duration: 0.9, note: 'C#5', instrument: 'flute', gain: 0.33 },
+  { beat: at(36, 3), duration: 1.6, note: 'A4', instrument: 'flute', gain: 0.34 },
+  { beat: at(36, 5), duration: 0.9, note: 'F#5', instrument: 'flute', gain: 0.35 },
+  { beat: at(37, 0), duration: 1.6, note: 'D5', instrument: 'flute', gain: 0.35 },
+  { beat: at(37, 2), duration: 0.9, note: 'A4', instrument: 'flute', gain: 0.32 },
+  { beat: at(37, 3), duration: 2.2, note: 'F#5', instrument: 'flute', gain: 0.36 },
+  { beat: at(38, 0), duration: 1.6, note: 'E5', instrument: 'flute', gain: 0.36 },
+  { beat: at(38, 0), duration: 1.6, note: 'C#5', instrument: 'violin', gain: 0.32 },
+  { beat: at(38, 2), duration: 0.9, note: 'A4', instrument: 'flute', gain: 0.33 },
+  { beat: at(38, 3), duration: 1.6, note: 'C#5', instrument: 'flute', gain: 0.34 },
+  { beat: at(38, 5), duration: 0.9, note: 'E5', instrument: 'flute', gain: 0.35 },
+  { beat: at(39, 0), duration: 1.6, note: 'E5', instrument: 'violin', gain: 0.35 },
+  { beat: at(39, 2), duration: 0.9, note: 'B4', instrument: 'flute', gain: 0.33 },
+  { beat: at(39, 3), duration: 1.6, note: 'G#4', instrument: 'flute', gain: 0.33 },
+  { beat: at(39, 5), duration: 0.9, note: 'C#5', instrument: 'violin', gain: 0.34 },
+  { beat: at(40, 0), duration: 1.6, note: 'B4', instrument: 'flute', gain: 0.35 },
+  { beat: at(40, 2), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.34 },
+  { beat: at(40, 3), duration: 1.6, note: 'F#5', instrument: 'flute', gain: 0.36 },
+  { beat: at(40, 5), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.34 },
+  { beat: at(41, 0), duration: 2.2, note: 'E5', instrument: 'flute', gain: 0.37 },
+  { beat: at(41, 0), duration: 2.2, note: 'B4', instrument: 'violin', gain: 0.33 },
+  { beat: at(41, 3), duration: 1.6, note: 'G#4', instrument: 'flute', gain: 0.34 },
+  { beat: at(41, 5), duration: 0.9, note: 'B4', instrument: 'flute', gain: 0.34 },
+  { beat: at(42, 0), duration: 1.6, note: 'C#5', instrument: 'flute', gain: 0.36 },
+  { beat: at(42, 0), duration: 1.6, note: 'A4', instrument: 'violin', gain: 0.32 },
+  { beat: at(42, 2), duration: 0.9, note: 'F#4', instrument: 'flute', gain: 0.33 },
+  { beat: at(42, 3), duration: 1.6, note: 'A4', instrument: 'flute', gain: 0.34 },
+  { beat: at(42, 5), duration: 0.9, note: 'F#5', instrument: 'flute', gain: 0.36 },
+  { beat: at(43, 0), duration: 1.6, note: 'D5', instrument: 'flute', gain: 0.36 },
+  { beat: at(43, 2), duration: 0.9, note: 'F#5', instrument: 'flute', gain: 0.35 },
+  { beat: at(43, 3), duration: 1.6, note: 'A4', instrument: 'flute', gain: 0.34 },
+  { beat: at(43, 5), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.35 },
+  { beat: at(44, 0), duration: 1.6, note: 'D5', instrument: 'violin', gain: 0.35 },
+  { beat: at(44, 2), duration: 0.9, note: 'B4', instrument: 'flute', gain: 0.34 },
+  { beat: at(44, 3), duration: 1.6, note: 'F#5', instrument: 'flute', gain: 0.36 },
+  { beat: at(44, 5), duration: 0.9, note: 'D5', instrument: 'flute', gain: 0.34 },
+  { beat: at(45, 0), duration: 3.0, note: 'E5', instrument: 'flute', gain: 0.38 },
+  { beat: at(45, 0), duration: 3.0, note: 'B4', instrument: 'violin', gain: 0.34 },
 
-  // 파이널 클라이막스 (136~168박): G -> A (+2반음 전조!) 플루트+피들 축제 대폭발
-  { beat: 136, duration: 1.2, note: 'E6', instrument: 'flute', gain: 0.35 },
-  { beat: 136, duration: 1.2, note: 'C#6', instrument: 'violin', gain: 0.32 },
-  { beat: 137.5, duration: 0.5, note: 'C#6', instrument: 'flute', gain: 0.32 },
-  { beat: 138, duration: 0.45, note: 'D6', instrument: 'flute', gain: 0.33 },
-  { beat: 138.5, duration: 0.45, note: 'E6', instrument: 'flute', gain: 0.34 },
-  { beat: 139, duration: 0.85, note: 'C#6', instrument: 'flute', gain: 0.32 },
-  { beat: 140, duration: 1.2, note: 'B5', instrument: 'flute', gain: 0.32 },
-  { beat: 141.5, duration: 0.5, note: 'C#6', instrument: 'flute', gain: 0.32 },
-  { beat: 142, duration: 1.5, note: 'G#5', instrument: 'violin', gain: 0.33 },
-  { beat: 144, duration: 1.2, note: 'A5', instrument: 'flute', gain: 0.34 },
-  { beat: 144, duration: 1.2, note: 'F#5', instrument: 'violin', gain: 0.31 },
-  { beat: 145.5, duration: 0.5, note: 'C#6', instrument: 'flute', gain: 0.33 },
-  { beat: 146, duration: 0.45, note: 'B5', instrument: 'flute', gain: 0.32 },
-  { beat: 146.5, duration: 0.45, note: 'A5', instrument: 'flute', gain: 0.32 },
-  { beat: 147, duration: 0.85, note: 'F#5', instrument: 'flute', gain: 0.31 },
-  { beat: 148, duration: 1.2, note: 'A5', instrument: 'flute', gain: 0.32 },
-  { beat: 149.5, duration: 0.5, note: 'B5', instrument: 'flute', gain: 0.33 },
-  { beat: 150, duration: 1.5, note: 'D6', instrument: 'flute', gain: 0.34 },
-  { beat: 152, duration: 1.2, note: 'E6', instrument: 'flute', gain: 0.35 },
-  { beat: 152, duration: 1.2, note: 'A5', instrument: 'violin', gain: 0.32 },
-  { beat: 153.5, duration: 0.5, note: 'F#6', instrument: 'flute', gain: 0.35 },
-  { beat: 154, duration: 0.85, note: 'E6', instrument: 'flute', gain: 0.34 },
-  { beat: 155, duration: 0.85, note: 'C#6', instrument: 'flute', gain: 0.32 },
-  { beat: 156, duration: 1.2, note: 'B5', instrument: 'flute', gain: 0.32 },
-  { beat: 157.5, duration: 0.5, note: 'C#6', instrument: 'flute', gain: 0.33 },
-  { beat: 158, duration: 1.5, note: 'E6', instrument: 'flute', gain: 0.35 },
-  { beat: 160, duration: 1.2, note: 'D6', instrument: 'flute', gain: 0.34 },
-  { beat: 160, duration: 1.2, note: 'B5', instrument: 'violin', gain: 0.31 },
-  { beat: 161.5, duration: 0.5, note: 'C#6', instrument: 'flute', gain: 0.33 },
-  { beat: 162, duration: 0.45, note: 'B5', instrument: 'flute', gain: 0.32 },
-  { beat: 162.5, duration: 0.45, note: 'A5', instrument: 'flute', gain: 0.32 },
-  { beat: 163, duration: 0.85, note: 'F#5', instrument: 'flute', gain: 0.31 },
-  { beat: 164, duration: 0.85, note: 'G#5', instrument: 'flute', gain: 0.32 },
-  { beat: 165, duration: 0.85, note: 'B5', instrument: 'flute', gain: 0.33 },
-  { beat: 166, duration: 1.5, note: 'E6', instrument: 'flute', gain: 0.35 },
-  { beat: 166, duration: 1.5, note: 'B5', instrument: 'violin', gain: 0.32 },
-
-  // 아웃트로 & 엔딩 (168~180박): A장조 여운 마무리
-  { beat: 168, duration: 1.2, note: 'C#6', instrument: 'flute', gain: 0.28 },
-  { beat: 169.5, duration: 0.5, note: 'B5', instrument: 'flute', gain: 0.27 },
-  { beat: 170, duration: 1.5, note: 'A5', instrument: 'flute', gain: 0.28 },
-  { beat: 172, duration: 1.2, note: 'G#5', instrument: 'flute', gain: 0.27 },
-  { beat: 173.5, duration: 0.5, note: 'B5', instrument: 'flute', gain: 0.27 },
-  { beat: 174, duration: 1.5, note: 'C#6', instrument: 'flute', gain: 0.28 },
-  { beat: 176, duration: 2.8, note: 'E6', instrument: 'flute', gain: 0.3 },
-  { beat: 176, duration: 2.8, note: 'A5', instrument: 'pluck', gain: 0.27 },
+  // 아웃트로 & 엔딩 (마디 46~49): A장조 여운 마무리
+  { beat: at(46, 0), duration: 2.2, note: 'C#5', instrument: 'flute', gain: 0.29 },
+  { beat: at(46, 3), duration: 2.2, note: 'A4', instrument: 'pluck', gain: 0.28 },
+  { beat: at(47, 0), duration: 2.4, note: 'D5', instrument: 'flute', gain: 0.29 },
+  { beat: at(48, 0), duration: 2.4, note: 'B4', instrument: 'flute', gain: 0.28 },
+  { beat: at(48, 3), duration: 2.2, note: 'G#4', instrument: 'pluck', gain: 0.27 },
+  { beat: at(49, 0), duration: 4.5, note: 'A4', instrument: 'flute', gain: 0.31 },
+  { beat: at(49, 0), duration: 4.5, note: 'E5', instrument: 'pluck', gain: 0.28 },
 ];
 
-// 반주(나일론기타, 켈틱 하프, 피들, 피치카토, 스트링, 보드란 북, 셰이커) 생성
+// 반주(SF 5종: flute, violin, pluck, nylonGuitar, taiko + 내장 합성 rimshot, shaker, crash, riser)
 function buildSynthEvents(usedMelodyIndices) {
   const events = MELODY_EVENTS.filter((_, index) => !usedMelodyIndices.has(index));
-  const arpPattern = [0, 1, 2, 3, 2, 1, 2, 3];
-  const bridgeArpPattern = [0, 2, 1, 3, 2, 3, 1, 2];
+  const jigArp = [0, 2, 1, 3, 2, 1];
 
-  // 1절 프리코러스 라이저 (52~55박, 55~56박 무음 브레이크!)
-  events.push({ beat: 52, duration: 3.0, note: null, instrument: 'riser', gain: 0.26 });
-  events.push({ beat: 56, duration: 2.6, note: null, instrument: 'crash', gain: 0.36 });
+  // 프리코러스 라이저 및 후렴 크래시
+  events.push({ beat: at(17, 0), duration: 15.0, note: null, instrument: 'riser', gain: 0.27 });
+  events.push({ beat: at(20, 0), duration: 3.5, note: null, instrument: 'crash', gain: 0.36 });
 
-  // 파이널 빌드업 라이저 (132~135박, 135~136박 정적 브레이크!)
-  events.push({ beat: 132, duration: 3.0, note: null, instrument: 'riser', gain: 0.34 });
-  // 파이널 A장조 전조 대폭발!
-  events.push({ beat: 136, duration: 3.2, note: null, instrument: 'crash', gain: 0.44 });
-  events.push({ beat: 136, duration: 2.0, note: null, instrument: 'impact', gain: 0.46 });
-  events.push({ beat: 152, duration: 2.8, note: null, instrument: 'crash', gain: 0.36 });
-  events.push({ beat: 176, duration: 2.8, note: null, instrument: 'crash', gain: 0.26 });
+  // 파이널 빌드업 라이저 및 전조 크래시
+  events.push({ beat: at(32, 0), duration: 10.0, note: null, instrument: 'riser', gain: 0.34 });
+  events.push({ beat: at(34, 0), duration: 4.0, note: null, instrument: 'crash', gain: 0.44 });
+  events.push({ beat: at(42, 0), duration: 3.5, note: null, instrument: 'crash', gain: 0.36 });
+  events.push({ beat: at(49, 0), duration: 3.8, note: null, instrument: 'crash', gain: 0.26 });
 
   for (const item of PROGRESSION) {
-    const startBeat = item.bar * 4;
+    const startBeat = at(item.bar, 0);
     const chord = CHORDS[item.chord];
-    const chord2 = item.chord2 ? CHORDS[item.chord2] : null;
-    const isIntro = item.section === 'intro';
-    const isVerseA = item.section === 'verseA';
-    const isVerseB = item.section === 'verseB';
-    const isPre = item.section === 'pre';
-    const isChorus = item.section === 'chorus';
-    const isBridge = item.section === 'bridge';
-    const isVerse2 = item.section === 'verse2';
-    const isFinalBuild = item.section === 'finalBuild';
-    const isFinalChorus = item.section === 'finalChorus';
-    const isOutro = item.section === 'outro';
-    const isEnding = item.section === 'ending';
-    const isBreakBar = item.bar === 13 || item.bar === 33;
+    const sec = item.section;
+    const isIntro = sec === 'intro';
+    const isVerseA = sec === 'verseA';
+    const isVerseB = sec === 'verseB';
+    const isPre = sec === 'pre';
+    const isPreBreak = sec === 'preBreak';
+    const isChorus = sec === 'chorus';
+    const isBridge = sec === 'bridge';
+    const isFinalBuild = sec === 'finalBuild';
+    const isFinalBreak = sec === 'finalBreak';
+    const isFinalChorus = sec === 'finalChorus';
+    const isOutro = sec === 'outro';
+    const isEnding = sec === 'ending';
+    const isBreakBar = isPreBreak || isFinalBreak;
 
-    // 1. 스트링 패드 (인트로·1절A·브릿지 제외하여 청량한 다이나믹 대비)
-    if (!isIntro && !isVerseA && !isBridge) {
-      const padGain = isFinalChorus
-        ? 0.15
-        : isChorus
-          ? 0.12
-          : isPre || isFinalBuild
-            ? 0.105
-            : 0.085;
-      for (const padNote of chord.pad) {
-        events.push({
-          beat: startBeat,
-          duration: isBreakBar ? 2.9 : isEnding ? 3.8 : 3.7,
-          note: padNote,
-          instrument: 'strings',
-          gain: padGain,
-        });
-      }
-      if (isFinalChorus) {
-        events.push({ beat: startBeat, duration: 3.7, note: chord.arp[3], instrument: 'strings', gain: 0.11 });
-      }
-    }
-
-    // 2. 나일론기타(nylonGuitar) 3+3+2 켈틱 스트럼 반주
-    if (!isEnding) {
-      const strumBeats = isIntro || isBridge || isOutro ? [0, 2] : [0, 1.5, 3];
-      strumBeats.forEach((off) => {
-        if (isBreakBar && off >= 3) {
+    // 1. 나일론기타 저음 근음 + 6/8 춤곡 스트럼 (1·4박 강세)
+    if (isEnding) {
+      events.push({ beat: startBeat, duration: 4.8, note: chord.bass, instrument: 'nylonGuitar', gain: 0.24 });
+      events.push({ beat: startBeat, duration: 4.6, note: chord.pad[1], instrument: 'nylonGuitar', gain: 0.16 });
+    } else {
+      const strumOffsets = isIntro || isBridge || isOutro ? [0, 3] : [0, 2, 3, 5];
+      strumOffsets.forEach((off) => {
+        if (isBreakBar && off >= 4) {
           return;
         }
-        const activeChord = chord2 && off >= 2 ? chord2 : chord;
+        const accent = off === 0 || off === 3 ? 1.0 : 0.72;
         events.push({
-          beat: startBeat + off,
-          duration: 0.9,
-          note: activeChord.pad[0],
+          beat: at(item.bar, off),
+          duration: off === 0 || off === 3 ? 1.6 : 0.9,
+          note: off === 0 || off === 3 ? chord.bass : chord.pad[0],
           instrument: 'nylonGuitar',
-          gain: isBridge ? 0.15 : isFinalChorus ? 0.17 : 0.14,
+          gain: (isFinalChorus ? 0.19 : isChorus ? 0.17 : 0.145) * accent,
         });
         events.push({
-          beat: startBeat + off,
-          duration: 0.9,
-          note: activeChord.pad[2],
+          beat: at(item.bar, off),
+          duration: 1.0,
+          note: chord.pad[2],
           instrument: 'nylonGuitar',
-          gain: isBridge ? 0.14 : isFinalChorus ? 0.16 : 0.13,
+          gain: (isFinalChorus ? 0.15 : 0.125) * accent,
         });
       });
     }
 
-    // 3. 켈틱 하프(pluck) 영롱한 아르페지오
+    // 2. 켈틱 하프 6/8 롤링 아르페지오
     if (isEnding) {
       chord.arp.forEach((arpNote, idx) => {
         events.push({
-          beat: startBeat + idx * 0.25,
-          duration: 2.8 - idx * 0.2,
+          beat: at(item.bar, idx * 0.5),
+          duration: 3.5,
           note: arpNote,
           instrument: 'pluck',
-          gain: 0.2,
+          gain: 0.20,
         });
       });
-    } else if (isIntro || isOutro) {
-      for (let step = 0; step < 4; step += 1) {
+    } else if (isIntro || isBridge || isOutro) {
+      [0, 1, 2, 3, 4, 5].forEach((step) => {
         events.push({
-          beat: startBeat + step,
-          duration: 1.0,
-          note: chord.arp[step % chord.arp.length],
+          beat: at(item.bar, step),
+          duration: 1.1,
+          note: chord.arp[jigArp[step]],
           instrument: 'pluck',
-          gain: 0.16,
+          gain: isBridge ? 0.17 : 0.14,
         });
-      }
+      });
     } else {
-      const pattern = isBridge ? bridgeArpPattern : arpPattern;
-      const arpGain = isFinalChorus ? 0.2 : isBridge ? 0.19 : isChorus ? 0.18 : 0.15;
-      for (let step = 0; step < 8; step += 1) {
-        const off = step * 0.5;
-        if (isBreakBar && off >= 3.0) {
-          continue;
-        }
-        const activeChord = chord2 && off >= 2 ? chord2 : chord;
+      const limit = isBreakBar ? 4 : 6;
+      const harpGain = isFinalChorus ? 0.18 : isChorus ? 0.16 : 0.135;
+      for (let step = 0; step < limit; step += 1) {
         events.push({
-          beat: startBeat + off,
-          duration: 0.65,
-          note: activeChord.arp[pattern[step]],
+          beat: at(item.bar, step),
+          duration: 0.85,
+          note: chord.arp[jigArp[step]],
           instrument: 'pluck',
-          gain: arpGain,
+          gain: step === 0 || step === 3 ? harpGain : harpGain * 0.78,
         });
       }
     }
 
-    // 4. 켈틱 피들(violin) 대선율 (코러스·파이널 클라이막스 옥타브 보강)
+    // 3. 켈틱 피들 화음 더블링 (코러스·파이널)
     if (isChorus || isFinalChorus) {
       events.push({
         beat: startBeat,
-        duration: 1.85,
+        duration: 2.6,
         note: chord.fiddle[0],
         instrument: 'violin',
-        gain: isFinalChorus ? 0.18 : 0.14,
+        gain: isFinalChorus ? 0.165 : 0.13,
       });
       events.push({
-        beat: startBeat + 2,
-        duration: 1.8,
+        beat: at(item.bar, 3),
+        duration: 2.6,
         note: chord.fiddle[1],
         instrument: 'violin',
-        gain: isFinalChorus ? 0.17 : 0.13,
+        gain: isFinalChorus ? 0.16 : 0.125,
       });
     }
 
-    // 5. 피치카토(pizzicato) 통통 튀는 저음·중음 리듬 (1절B, 2절, 코러스, 파이널)
-    if (isVerseB || isVerse2 || isChorus || isFinalChorus) {
-      [0, 1.5, 2.5].forEach((off) => {
-        const activeChord = chord2 && off >= 2 ? chord2 : chord;
-        events.push({
-          beat: startBeat + off,
-          duration: 0.35,
-          note: activeChord.bass,
-          instrument: 'pizzicato',
-          gain: isFinalChorus ? 0.28 : 0.24,
-        });
-      });
-    }
-
-    // 6. 깊은 베이스 (인트로·브릿지 제외)
-    if (!isIntro && !isBridge) {
-      events.push({
-        beat: startBeat,
-        duration: isEnding ? 3.5 : 1.8,
-        note: chord.bass,
-        instrument: 'bass',
-        gain: isFinalChorus ? 0.34 : isChorus ? 0.3 : 0.23,
-      });
-      if (!isEnding && !isBreakBar) {
-        const secondChord = chord2 || chord;
-        events.push({
-          beat: startBeat + 2,
-          duration: 1.7,
-          note: secondChord.bass,
-          instrument: 'bass',
-          gain: isFinalChorus ? 0.3 : isChorus ? 0.26 : 0.2,
-        });
-      }
-    }
-
-    // 7. 보드란 북(taiko + rimshot) & 셰이커(shaker) — 인트로·브릿지 완전 휴식!
+    // 4. 보드란 북(taiko + rimshot) 진짜 6/8 지그 패턴: 0(강), 2, 3(강), 5!
     if (isIntro || isBridge) {
       continue;
     }
 
     if (isEnding) {
-      events.push({ beat: startBeat, duration: 0.8, note: chord.bass, instrument: 'taiko', gain: 0.36 });
+      events.push({ beat: startBeat, duration: 1.4, note: chord.bass, instrument: 'taiko', gain: 0.40 });
       continue;
     }
 
     if (isBreakBar) {
-      // 보드란 북 가속 롤 (0~2.75박) -> 3.0~4.0박 무음 브레이크!
-      const rollOffsets = [0, 0.5, 1.0, 1.5, 2.0, 2.25, 2.5, 2.75];
-      rollOffsets.forEach((off, i) => {
+      // 0~3.5박 보드란 북 가속 롤 -> 4~6박(마지막 2박) 무음 브레이크!
+      [0, 1, 2, 2.5, 3, 3.5].forEach((off, idx) => {
         events.push({
-          beat: startBeat + off,
-          duration: 0.28,
+          beat: at(item.bar, off),
+          duration: 0.32,
           note: chord.bass,
           instrument: 'taiko',
-          gain: 0.24 + i * 0.032,
+          gain: 0.25 + idx * 0.036,
         });
-        if (i % 2 === 1) {
-          events.push({ beat: startBeat + off, duration: 0.1, note: null, instrument: 'rimshot', gain: 0.24 });
+        if (idx % 2 === 1) {
+          events.push({ beat: at(item.bar, off), duration: 0.1, note: null, instrument: 'rimshot', gain: 0.25 });
         }
       });
       continue;
     }
 
-    // 통통 튀는 3+3+2 보드란 북 그루브
-    const taikoGain = isFinalChorus ? 0.44 : isChorus ? 0.39 : isPre || isFinalBuild ? 0.35 : 0.3;
-    events.push({ beat: startBeat, duration: 0.45, note: chord.bass, instrument: 'taiko', gain: taikoGain });
-    events.push({ beat: startBeat + 1.5, duration: 0.35, note: chord.bass, instrument: 'taiko', gain: taikoGain * 0.78 });
-    events.push({ beat: startBeat + 2.5, duration: 0.38, note: chord.bass, instrument: 'taiko', gain: taikoGain * 0.84 });
-    events.push({ beat: startBeat + 1, duration: 0.1, note: null, instrument: 'rimshot', gain: isFinalChorus ? 0.25 : 0.19 });
-    events.push({ beat: startBeat + 3, duration: 0.1, note: null, instrument: 'rimshot', gain: isFinalChorus ? 0.27 : 0.21 });
-    if (isChorus || isFinalChorus) {
-      events.push({ beat: startBeat + 3.5, duration: 0.1, note: null, instrument: 'rimshot', gain: 0.2 });
-    }
+    const drumGain = isFinalChorus
+      ? 0.44
+      : isChorus
+        ? 0.39
+        : isPre || isFinalBuild
+          ? 0.35
+          : isVerseA || isVerseB
+            ? 0.31
+            : 0.24;
 
-    // 경쾌한 켈틱 셰이커
-    const shakerStep = isOutro ? 1 : 0.5;
-    for (let off = 0; off < 4; off += shakerStep) {
+    events.push({ beat: at(item.bar, 0), duration: 0.55, note: chord.bass, instrument: 'taiko', gain: drumGain });
+    events.push({
+      beat: at(item.bar, 2),
+      duration: 0.42,
+      note: chord.bass,
+      instrument: 'taiko',
+      gain: drumGain * 0.72,
+    });
+    events.push({
+      beat: at(item.bar, 3),
+      duration: 0.55,
+      note: chord.bass,
+      instrument: 'taiko',
+      gain: drumGain * 0.94,
+    });
+    events.push({
+      beat: at(item.bar, 5),
+      duration: 0.42,
+      note: chord.bass,
+      instrument: 'taiko',
+      gain: drumGain * 0.70,
+    });
+
+    const rimGain = isFinalChorus ? 0.25 : isChorus ? 0.22 : 0.17;
+    events.push({ beat: at(item.bar, 2), duration: 0.1, note: null, instrument: 'rimshot', gain: rimGain });
+    events.push({ beat: at(item.bar, 5), duration: 0.1, note: null, instrument: 'rimshot', gain: rimGain * 1.05 });
+
+    // 경쾌한 3연음 바운스 셰이커 (0, 2, 3, 5 + 코러스 풀 6박)
+    const shakerSteps = isChorus || isFinalChorus ? [0, 1, 2, 3, 4, 5] : [0, 2, 3, 5];
+    shakerSteps.forEach((step) => {
       events.push({
-        beat: startBeat + off,
+        beat: at(item.bar, step),
         duration: 0.06,
         note: null,
         instrument: 'shaker',
-        gain: off % 1 === 0 ? (isFinalChorus ? 0.13 : 0.1) : 0.06,
+        gain: step === 0 || step === 3 ? (isFinalChorus ? 0.13 : 0.105) : 0.065,
       });
-    }
+    });
   }
 
   events.sort((a, b) => a.beat - b.beat);
   return events;
 }
 
-// 4키 채보 (총 188개 노트, Lv.2, 켈틱 3+3+2 당김음·지그 리듬, G->A 전조 동시타, 교차 홀드·중복 0건)
+// 4키 쉬움+(Lv.2) 6/8 켈틱 지그 채보 (3박 스킵 리듬·도약·연타·여백 반영, 총 187개 노트)
 const NOTES = [
-  // 인트로 워밍업 (4~8박)
-  { beat: 4, lane: 0 },
-  { beat: 5.5, lane: 1 },
-  { beat: 6.5, lane: 2, length: 1.0 },
+  // 인트로 (마디 0~3, 호흡 여백 3박 이상!)
+  { beat: at(0, 0), lane: 1, length: 2.0 },
+  { beat: at(0, 3), lane: 2, length: 2.0 },
+  { beat: at(1, 0), lane: 0, length: 2.0 },
+  { beat: at(2, 0), lane: 2 },
+  { beat: at(2, 3), lane: 1 },
+  { beat: at(3, 0), lane: 3, length: 2.5 },
 
-  // 1절 A 파트 (8~24박): 켈틱 3+3+2 당김음
-  { beat: 8, lane: 1 },
-  { beat: 9.5, lane: 2 },
-  { beat: 10, lane: 1 },
-  { beat: 10.5, lane: 2 },
-  { beat: 11, lane: 3 },
-  { beat: 12, lane: 2 },
-  { beat: 13.5, lane: 1 },
-  { beat: 14, lane: 0, length: 1.5 },
-  { beat: 16, lane: 0 },
-  { beat: 17.5, lane: 1 },
-  { beat: 18, lane: 2 },
-  { beat: 18.5, lane: 1 },
-  { beat: 19, lane: 0 },
-  { beat: 20, lane: 1 },
-  { beat: 21.5, lane: 2 },
-  { beat: 22, lane: 3, length: 1.5 },
+  // 1절 A (마디 4~11): 6/8 아코디언 스킵 지그 (0, 2, 3, 5)
+  { beat: at(4, 0), lane: 1 },
+  { beat: at(4, 2), lane: 2 },
+  { beat: at(4, 3), lane: 3 },
+  { beat: at(4, 5), lane: 1 },
+  { beat: at(5, 0), lane: 0 },
+  { beat: at(5, 2), lane: 2 },
+  { beat: at(5, 3), lane: 1, length: 1.5 },
+  { beat: at(6, 0), lane: 1 },
+  { beat: at(6, 2), lane: 3 },
+  { beat: at(6, 3), lane: 2 },
+  { beat: at(6, 5), lane: 0 },
+  { beat: at(7, 0), lane: 2 },
+  { beat: at(7, 2), lane: 1 },
+  { beat: at(7, 3), lane: 2, length: 1.5 },
+  { beat: at(8, 0), lane: 0 },
+  { beat: at(8, 2), lane: 1 },
+  { beat: at(8, 3), lane: 1 },
+  { beat: at(8, 5), lane: 3 },
+  { beat: at(9, 0), lane: 3 },
+  { beat: at(9, 2), lane: 1 },
+  { beat: at(9, 3), lane: 0, length: 1.5 },
+  { beat: at(10, 0), lane: 1 },
+  { beat: at(10, 2), lane: 2 },
+  { beat: at(10, 3), lane: 0 },
+  { beat: at(10, 5), lane: 2 },
+  { beat: at(11, 0), lane: 3, length: 1.5 },
+  { beat: at(11, 3), lane: 2, length: 1.5 },
 
-  // 1절 B 파트 (24~40박): 피들 활기찬 응답
-  { beat: 24, lane: 2 },
-  { beat: 25.5, lane: 3 },
-  { beat: 26, lane: 2 },
-  { beat: 26.5, lane: 1 },
-  { beat: 27, lane: 0 },
-  { beat: 28, lane: 1 },
-  { beat: 29.5, lane: 2 },
-  { beat: 30, lane: 3, length: 1.5 },
-  { beat: 32, lane: 3 },
-  { beat: 33.5, lane: 2 },
-  { beat: 34, lane: 1 },
-  { beat: 34.5, lane: 2 },
-  { beat: 35, lane: 3 },
-  { beat: 36, lane: 2 },
-  { beat: 37.5, lane: 1 },
-  { beat: 38, lane: 0, length: 1.5 },
+  // 1절 B (마디 12~15): 피들 응답 춤곡
+  { beat: at(12, 0), lane: 0 },
+  { beat: at(12, 2), lane: 2 },
+  { beat: at(12, 3), lane: 3 },
+  { beat: at(12, 5), lane: 2 },
+  { beat: at(13, 0), lane: 3 },
+  { beat: at(13, 2), lane: 1 },
+  { beat: at(13, 3), lane: 0 },
+  { beat: at(13, 5), lane: 2 },
+  { beat: at(14, 0), lane: 1 },
+  { beat: at(14, 2), lane: 3 },
+  { beat: at(14, 3), lane: 1 },
+  { beat: at(14, 5), lane: 1 },
+  { beat: at(15, 0), lane: 0, length: 1.5 },
+  { beat: at(15, 3), lane: 2, length: 1.5 },
 
-  // 1절 프리코러스 (40~55박): 상승 빌드업 + 55~56박 무음 브레이크
-  { beat: 40, lane: 1 },
-  { beat: 41, lane: 2 },
-  { beat: 42, lane: 3 },
-  { beat: 43, lane: 2 },
-  { beat: 44, lane: 1 },
-  { beat: 45.5, lane: 2 },
-  { beat: 46, lane: 1, length: 1.5 },
-  { beat: 48, lane: 0 },
-  { beat: 49, lane: 1 },
-  { beat: 50, lane: 2 },
-  { beat: 50.5, lane: 1 },
-  { beat: 51, lane: 0 },
-  { beat: 52, lane: 1 },
-  { beat: 53, lane: 2 },
-  { beat: 54, lane: 3 },
-  { beat: 54.5, lane: 2 },
+  // 프리코러스 빌드업 (마디 16~19, 118~120박 정적 브레이크)
+  { beat: at(16, 0), lane: 2 },
+  { beat: at(16, 2), lane: 0 },
+  { beat: at(16, 3), lane: 2 },
+  { beat: at(16, 5), lane: 1 },
+  { beat: at(17, 0), lane: 0 },
+  { beat: at(17, 2), lane: 2 },
+  { beat: at(17, 3), lane: 3 },
+  { beat: at(17, 5), lane: 2 },
+  { beat: at(18, 0), lane: 1 },
+  { beat: at(18, 1), lane: 2 },
+  { beat: at(18, 2), lane: 0 },
+  { beat: at(18, 3), lane: 2 },
+  { beat: at(18, 4), lane: 1 },
+  { beat: at(18, 5), lane: 3 },
+  { beat: at(19, 0), lane: 3 },
+  { beat: at(19, 1), lane: 1 },
+  { beat: at(19, 2), lane: 0 },
+  { beat: at(19, 3), lane: 2 },
 
-  // 1후렴 (56~80박): 플루트+피들 3+3+2 켈틱 축제
-  { beat: 56, lane: 0 },
-  { beat: 56, lane: 3 },
-  { beat: 57.5, lane: 2 },
-  { beat: 58, lane: 1 },
-  { beat: 58.5, lane: 2 },
-  { beat: 59, lane: 3 },
-  { beat: 60, lane: 2 },
-  { beat: 61.5, lane: 1 },
-  { beat: 62, lane: 0, length: 1.5 },
-  { beat: 64, lane: 1 },
-  { beat: 64, lane: 2 },
-  { beat: 65.5, lane: 3 },
-  { beat: 66, lane: 2 },
-  { beat: 66.5, lane: 1 },
-  { beat: 67, lane: 0 },
-  { beat: 68, lane: 1 },
-  { beat: 69.5, lane: 2 },
-  { beat: 70, lane: 3, length: 1.5 },
-  { beat: 72, lane: 3 },
-  { beat: 73.5, lane: 2 },
-  { beat: 74, lane: 1 },
-  { beat: 74.5, lane: 0 },
-  { beat: 75, lane: 1 },
-  { beat: 76, lane: 2 },
-  { beat: 77.5, lane: 3 },
-  { beat: 78, lane: 2, length: 1.5 },
+  // 1후렴 (마디 20~27): 플루트+피들 지그 축제 (동시타 + 도약 + 3연음 스킵!)
+  { beat: at(20, 0), lane: 0 },
+  { beat: at(20, 0), lane: 3 },
+  { beat: at(20, 1), lane: 2 },
+  { beat: at(20, 2), lane: 1 },
+  { beat: at(20, 3), lane: 3 },
+  { beat: at(20, 5), lane: 1 },
+  { beat: at(21, 0), lane: 2 },
+  { beat: at(21, 2), lane: 0 },
+  { beat: at(21, 3), lane: 0 },
+  { beat: at(21, 4), lane: 1 },
+  { beat: at(21, 5), lane: 2 },
+  { beat: at(22, 0), lane: 1 },
+  { beat: at(22, 0), lane: 3 },
+  { beat: at(22, 2), lane: 0 },
+  { beat: at(22, 3), lane: 2 },
+  { beat: at(22, 4), lane: 1 },
+  { beat: at(22, 5), lane: 3 },
+  { beat: at(23, 0), lane: 1 },
+  { beat: at(23, 2), lane: 0 },
+  { beat: at(23, 3), lane: 2, length: 1.5 },
+  { beat: at(24, 0), lane: 0 },
+  { beat: at(24, 0), lane: 2 },
+  { beat: at(24, 1), lane: 1 },
+  { beat: at(24, 2), lane: 3 },
+  { beat: at(24, 3), lane: 1 },
+  { beat: at(24, 5), lane: 2 },
+  { beat: at(25, 0), lane: 2 },
+  { beat: at(25, 2), lane: 0 },
+  { beat: at(25, 3), lane: 1 },
+  { beat: at(25, 4), lane: 2 },
+  { beat: at(25, 5), lane: 3 },
+  { beat: at(26, 0), lane: 1 },
+  { beat: at(26, 2), lane: 3 },
+  { beat: at(26, 3), lane: 2 },
+  { beat: at(26, 4), lane: 1 },
+  { beat: at(26, 5), lane: 0 },
+  { beat: at(27, 0), lane: 0, length: 2.0 },
+  { beat: at(27, 0), lane: 3, length: 2.0 },
 
-  // 브릿지 (80~104박): 켈틱 하프+나일론기타 신비로운 정적
-  { beat: 80, lane: 2, length: 1.5 },
-  { beat: 82, lane: 0, length: 1.5 },
-  { beat: 84, lane: 1 },
-  { beat: 86, lane: 2, length: 1.5 },
-  { beat: 88, lane: 3 },
-  { beat: 89.5, lane: 2 },
-  { beat: 90, lane: 1, length: 1.5 },
-  { beat: 92, lane: 0 },
-  { beat: 94, lane: 2, length: 1.5 },
-  { beat: 96, lane: 3 },
-  { beat: 97.5, lane: 2 },
-  { beat: 98, lane: 1, length: 1.5 },
-  { beat: 100, lane: 1 },
-  { beat: 101, lane: 2 },
-  { beat: 102, lane: 3, length: 1.5 },
+  // 숲의 정적 브릿지 (마디 28~31, 3~4박 여유로운 쉼표)
+  { beat: at(28, 0), lane: 1, length: 2.0 },
+  { beat: at(28, 3), lane: 3, length: 1.5 },
+  { beat: at(29, 0), lane: 0, length: 2.0 },
+  { beat: at(30, 0), lane: 2, length: 1.5 },
+  { beat: at(30, 3), lane: 1, length: 1.5 },
+  { beat: at(31, 0), lane: 3, length: 2.5 },
 
-  // 2절 (104~120박): 피들 켈틱 릴 경쾌한 변주
-  { beat: 104, lane: 2 },
-  { beat: 105.5, lane: 3 },
-  { beat: 106, lane: 2 },
-  { beat: 106.5, lane: 1 },
-  { beat: 107, lane: 0 },
-  { beat: 108, lane: 1 },
-  { beat: 109.5, lane: 0 },
-  { beat: 110, lane: 2, length: 1.5 },
-  { beat: 112, lane: 2 },
-  { beat: 113.5, lane: 3 },
-  { beat: 114, lane: 2 },
-  { beat: 114.5, lane: 1 },
-  { beat: 115, lane: 0 },
-  { beat: 116, lane: 1 },
-  { beat: 117.5, lane: 2 },
-  { beat: 118, lane: 3, length: 1.5 },
+  // 파이널 빌드업 (마디 32~33, 202~204박 정적!)
+  { beat: at(32, 0), lane: 0 },
+  { beat: at(32, 1), lane: 2 },
+  { beat: at(32, 2), lane: 3 },
+  { beat: at(32, 3), lane: 1 },
+  { beat: at(32, 4), lane: 2 },
+  { beat: at(32, 5), lane: 0 },
+  { beat: at(33, 0), lane: 2 },
+  { beat: at(33, 1), lane: 0 },
+  { beat: at(33, 2), lane: 2 },
+  { beat: at(33, 3), lane: 1 },
 
-  // 파이널 빌드업 (120~135박): 가속 + 135~136박 정적 브레이크
-  { beat: 120, lane: 3 },
-  { beat: 121, lane: 2 },
-  { beat: 122, lane: 1 },
-  { beat: 123, lane: 0 },
-  { beat: 124, lane: 1 },
-  { beat: 125.5, lane: 2 },
-  { beat: 126, lane: 3, length: 1.5 },
-  { beat: 128, lane: 2 },
-  { beat: 129, lane: 1 },
-  { beat: 130, lane: 0 },
-  { beat: 131, lane: 1 },
-  { beat: 132, lane: 2 },
-  { beat: 133, lane: 1 },
-  { beat: 134, lane: 2 },
-  { beat: 134.5, lane: 3 },
+  // 파이널 클라이막스 (마디 34~45): G -> A 전조 대축제!
+  { beat: at(34, 0), lane: 0 },
+  { beat: at(34, 0), lane: 3 },
+  { beat: at(34, 1), lane: 1 },
+  { beat: at(34, 2), lane: 2 },
+  { beat: at(34, 3), lane: 0 },
+  { beat: at(34, 4), lane: 1 },
+  { beat: at(34, 5), lane: 3 },
+  { beat: at(35, 0), lane: 1 },
+  { beat: at(35, 2), lane: 3 },
+  { beat: at(35, 3), lane: 2 },
+  { beat: at(35, 4), lane: 1 },
+  { beat: at(35, 5), lane: 0 },
+  { beat: at(36, 0), lane: 1 },
+  { beat: at(36, 0), lane: 3 },
+  { beat: at(36, 1), lane: 2 },
+  { beat: at(36, 2), lane: 0 },
+  { beat: at(36, 3), lane: 2 },
+  { beat: at(36, 5), lane: 3 },
+  { beat: at(37, 0), lane: 1 },
+  { beat: at(37, 2), lane: 0 },
+  { beat: at(37, 3), lane: 3, length: 1.5 },
+  { beat: at(38, 0), lane: 0 },
+  { beat: at(38, 0), lane: 2 },
+  { beat: at(38, 1), lane: 3 },
+  { beat: at(38, 2), lane: 2 },
+  { beat: at(38, 3), lane: 1 },
+  { beat: at(38, 5), lane: 2 },
+  { beat: at(39, 0), lane: 3 },
+  { beat: at(39, 2), lane: 1 },
+  { beat: at(39, 3), lane: 0 },
+  { beat: at(39, 4), lane: 1 },
+  { beat: at(39, 5), lane: 2 },
+  { beat: at(40, 0), lane: 0 },
+  { beat: at(40, 2), lane: 2 },
+  { beat: at(40, 3), lane: 3 },
+  { beat: at(40, 4), lane: 2 },
+  { beat: at(40, 5), lane: 1 },
+  { beat: at(41, 0), lane: 0 },
+  { beat: at(41, 0), lane: 3 },
+  { beat: at(41, 3), lane: 1 },
+  { beat: at(41, 4), lane: 2 },
+  { beat: at(41, 5), lane: 3 },
+  { beat: at(42, 0), lane: 1 },
+  { beat: at(42, 0), lane: 2 },
+  { beat: at(42, 1), lane: 3 },
+  { beat: at(42, 2), lane: 0 },
+  { beat: at(42, 3), lane: 3 },
+  { beat: at(42, 4), lane: 2 },
+  { beat: at(42, 5), lane: 1 },
+  { beat: at(43, 0), lane: 0 },
+  { beat: at(43, 2), lane: 2 },
+  { beat: at(43, 3), lane: 3 },
+  { beat: at(43, 4), lane: 1 },
+  { beat: at(43, 5), lane: 0 },
+  { beat: at(44, 0), lane: 2 },
+  { beat: at(44, 2), lane: 0 },
+  { beat: at(44, 3), lane: 3 },
+  { beat: at(44, 4), lane: 2 },
+  { beat: at(44, 5), lane: 1 },
+  { beat: at(45, 0), lane: 0, length: 2.0 },
+  { beat: at(45, 0), lane: 3, length: 2.0 },
 
-  // 파이널 클라이막스 (136~168박): G->A 전조 플루트+피들 축제 대폭발, 동시타·밀도 상승
-  { beat: 136, lane: 0 },
-  { beat: 136, lane: 3 },
-  { beat: 137.5, lane: 2 },
-  { beat: 138, lane: 1 },
-  { beat: 138.5, lane: 2 },
-  { beat: 139, lane: 3 },
-  { beat: 140, lane: 2 },
-  { beat: 141.5, lane: 1 },
-  { beat: 142, lane: 0, length: 1.5 },
-  { beat: 144, lane: 1 },
-  { beat: 144, lane: 2 },
-  { beat: 145.5, lane: 3 },
-  { beat: 146, lane: 2 },
-  { beat: 146.5, lane: 1 },
-  { beat: 147, lane: 0 },
-  { beat: 148, lane: 1 },
-  { beat: 149.5, lane: 2 },
-  { beat: 150, lane: 3, length: 1.5 },
-  { beat: 152, lane: 0 },
-  { beat: 152, lane: 3 },
-  { beat: 153.5, lane: 2 },
-  { beat: 154, lane: 1 },
-  { beat: 155, lane: 0 },
-  { beat: 156, lane: 1 },
-  { beat: 157.5, lane: 2 },
-  { beat: 158, lane: 3, length: 1.5 },
-  { beat: 160, lane: 1 },
-  { beat: 160, lane: 2 },
-  { beat: 161.5, lane: 3 },
-  { beat: 162, lane: 2 },
-  { beat: 162.5, lane: 1 },
-  { beat: 163, lane: 0 },
-  { beat: 164, lane: 1 },
-  { beat: 165, lane: 2 },
-  { beat: 166, lane: 0, length: 1.5 },
-  { beat: 166, lane: 3, length: 1.5 },
-
-  // 아웃트로 & 엔딩 (168~179박)
-  { beat: 168, lane: 2 },
-  { beat: 169.5, lane: 1 },
-  { beat: 170, lane: 0, length: 1.5 },
-  { beat: 172, lane: 1 },
-  { beat: 173.5, lane: 2 },
-  { beat: 174, lane: 3, length: 1.5 },
-  { beat: 176, lane: 0, length: 2.5 },
-  { beat: 176, lane: 3, length: 2.5 },
+  // 아웃트로 & 엔딩 (마디 46~49)
+  { beat: at(46, 0), lane: 2, length: 1.5 },
+  { beat: at(46, 3), lane: 1, length: 1.5 },
+  { beat: at(47, 0), lane: 3, length: 2.0 },
+  { beat: at(48, 0), lane: 1, length: 1.5 },
+  { beat: at(48, 3), lane: 2, length: 1.5 },
+  { beat: at(49, 0), lane: 0, length: 3.5 },
+  { beat: at(49, 0), lane: 3, length: 3.5 },
 ];
 
-// 동시타 보조 화음 음정을 해당 박자 코드에서 선택
+// 동시타 보조 화음 음정을 해당 6/8 마디 코드에서 선택
 function getHarmonyNote(beat, primaryNote) {
-  const bar = Math.floor(beat / 4);
-  const beatInBar = beat - bar * 4;
+  const bar = Math.floor(beat / BAR_BEATS);
   const progressionItem = PROGRESSION.find((item) => item.bar === bar)
     || PROGRESSION[PROGRESSION.length - 1];
-  const chordKey = progressionItem.chord2 && beatInBar >= 2
-    ? progressionItem.chord2
-    : progressionItem.chord;
-  const chord = CHORDS[chordKey];
+  const chord = CHORDS[progressionItem.chord];
   const primaryPitchClass = primaryNote ? primaryNote.replace(/-?\d$/, '') : '';
 
   const preferredOrder = [chord.arp[2], chord.arp[1], chord.arp[3], chord.arp[0]];
@@ -725,10 +712,10 @@ function getHarmonyNote(beat, primaryNote) {
       return candidate;
     }
   }
-  return chord.arp[1] || 'B4';
+  return chord.arp[1] || 'B3';
 }
 
-// 멜로디 이벤트를 채보 노트의 키음으로 매핑 (섹션별 악기 전환 반영)
+// 멜로디 이벤트를 채보 노트의 키음으로 매핑 (섹션별 악기 전환 유지)
 function attachKeySounds(rawNotes, melodyEvents) {
   const melodyByBeat = new Map();
   melodyEvents.forEach((ev, index) => {
@@ -757,7 +744,7 @@ function attachKeySounds(rawNotes, melodyEvents) {
         note: ev.note,
         instrument: ev.instrument || KEY_INSTRUMENT,
         durationBeat: isHold ? note.length : ev.duration,
-        gain: Math.min(0.42, (ev.gain || 0.28) * 1.35),
+        gain: Math.min(0.42, (ev.gain || 0.28) * 1.32),
       };
     } else if (candidates.length > 0) {
       const primaryEv = candidates[0].ev;
@@ -766,13 +753,13 @@ function attachKeySounds(rawNotes, melodyEvents) {
         note: getHarmonyNote(note.beat, primaryEv.note),
         instrument: primaryEv.instrument || KEY_INSTRUMENT,
         durationBeat: isHold ? note.length : primaryEv.duration,
-        gain: Math.min(0.42, (primaryEv.gain || 0.28) * 1.2),
+        gain: Math.min(0.42, (primaryEv.gain || 0.28) * 1.18),
       };
     } else {
       sound = {
         note: getHarmonyNote(note.beat, null),
         instrument: KEY_INSTRUMENT,
-        durationBeat: isHold ? note.length : 0.6,
+        durationBeat: isHold ? note.length : 0.9,
         gain: 0.34,
       };
     }
@@ -796,6 +783,8 @@ export const forestFlute = {
   title: '숲속의 피리',
   subtitle: 'Forest Flute',
   artist: 'Antigravity Synth',
+  category: 'original',
+  tag: '6/8 켈틱 지그',
   bpm: BPM,
   difficulty: '쉬움',
   level: 2,

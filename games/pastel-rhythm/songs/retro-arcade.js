@@ -1,544 +1,347 @@
-// 픽셀 드림 - 100% 8비트 칩튠 사운드와 16분음표 고속 아르페지오가 질주하는 레트로 아케이드 곡 및 4키 채보
+// 픽셀 드림 - 160 BPM 초고속 2/4박자 100% 드라이 8비트 보스 러시 및 4키 보통 채보
 
-const BPM = 128;
-const DURATION_SEC = 104;
+const BPM = 160;
+const BAR_BEATS = 2;
+const DURATION_SEC = 79;
 const KEY_INSTRUMENT = 'chiptuneLead';
 const PREVIEW_START_BEAT = 60;
 
-// 오디오 마스터 프로필 (드라이하고 쨍한 8비트 패미컴/NES 칩튠 질감)
+// 오디오 마스터 프로필 (사운드폰트 0개! 완전 드라이 8비트 칩튠 질감)
 const AUDIO_PROFILE = {
-  reverbReturn: 0.05,
-  lowShelfGainDb: 1.2,
-  highShelfGainDb: 3.2,
+  reverbReturn: 0.03,
+  lowShelfGainDb: 1.0,
+  highShelfGainDb: 3.4,
   compThreshold: -9,
+  drumKit: 'chiptune',
+  hitSoundStyle: '8bit',
 };
 
-// 코드 진행별 구성음 정의 (C 메이저 -> Am 보스 브릿지 -> D 메이저 +2반음 전조)
+// 코드 진행별 구성음 정의 (C 메이저/A 마이너 -> D 메이저/B 마이너 +2반음 전조)
 const CHORDS = {
   // 원키 (C 메이저 / Am 계열)
   C: { bass: 'C2', bassOct: 'C3', arp: ['C4', 'E4', 'G4', 'C5'] },
-  G: { bass: 'G2', bassOct: 'G3', arp: ['G4', 'B4', 'D5', 'G5'] },
-  Am: { bass: 'A2', bassOct: 'A3', arp: ['A4', 'C5', 'E5', 'A5'] },
-  Em: { bass: 'E2', bassOct: 'E3', arp: ['E4', 'G4', 'B4', 'E5'] },
-  F: { bass: 'F2', bassOct: 'F3', arp: ['F4', 'A4', 'C5', 'F5'] },
+  G: { bass: 'G2', bassOct: 'G3', arp: ['G3', 'B3', 'D4', 'G4'] },
+  Am: { bass: 'A2', bassOct: 'A3', arp: ['A3', 'C4', 'E4', 'A4'] },
+  Em: { bass: 'E2', bassOct: 'E3', arp: ['E3', 'G3', 'B3', 'E4'] },
+  F: { bass: 'F2', bassOct: 'F3', arp: ['F3', 'A3', 'C4', 'F4'] },
   Dm: { bass: 'D2', bassOct: 'D3', arp: ['D4', 'F4', 'A4', 'D5'] },
-  G7: { bass: 'G2', bassOct: 'G3', arp: ['G4', 'B4', 'D5', 'F5'] },
-  E7: { bass: 'E2', bassOct: 'E3', arp: ['E4', 'G#4', 'B4', 'D5'] },
-  // 전조용 도미넌트 및 +2반음 전조 (D 메이저 계열)
-  A7: { bass: 'A2', bassOct: 'A3', arp: ['A4', 'C#5', 'E5', 'G5'] },
+  G7: { bass: 'G2', bassOct: 'G3', arp: ['G3', 'B3', 'D4', 'F4'] },
+  E7: { bass: 'E2', bassOct: 'E3', arp: ['E3', 'G#3', 'B3', 'D4'] },
+  // 전조용 피벗 및 +2반음 전조 (D 메이저 / Bm 계열)
+  A7: { bass: 'A2', bassOct: 'A3', arp: ['A3', 'C#4', 'E4', 'G4'] },
   D: { bass: 'D2', bassOct: 'D3', arp: ['D4', 'F#4', 'A4', 'D5'] },
-  A: { bass: 'A2', bassOct: 'A3', arp: ['A4', 'C#5', 'E5', 'A5'] },
-  Bm: { bass: 'B2', bassOct: 'B3', arp: ['B4', 'D5', 'F#5', 'B5'] },
-  'F#m': { bass: 'F#2', bassOct: 'F#3', arp: ['F#4', 'A4', 'C#5', 'F#5'] },
+  A: { bass: 'A2', bassOct: 'A3', arp: ['A3', 'C#4', 'E4', 'A4'] },
+  Bm: { bass: 'B2', bassOct: 'B3', arp: ['B3', 'D4', 'F#4', 'B4'] },
+  Fsm: { bass: 'F#2', bassOct: 'F#3', arp: ['F#3', 'A3', 'C#4', 'F#4'] },
 };
 
-// 마디별 코드 진행 (총 55마디 = 220박, 약 103.1초 + 여운)
-const PROGRESSION = [
-  // 인트로 (마디 0~3, 0~16박) - 코인 투입 징글 & 스타트 미니멀 인트로
-  { bar: 0, chord: 'C', section: 'intro' },
-  { bar: 1, chord: 'G', section: 'intro' },
-  { bar: 2, chord: 'Am', section: 'intro' },
-  { bar: 3, chord: 'G7', section: 'intro' },
-  // 스테이지 1 A 파트 (마디 4~7, 16~32박) - 통통 튀는 8비트 메인 테마
-  { bar: 4, chord: 'C', section: 'verseA' },
-  { bar: 5, chord: 'G', section: 'verseA' },
-  { bar: 6, chord: 'Am', section: 'verseA' },
-  { bar: 7, chord: 'Em', section: 'verseA' },
-  // 스테이지 1 B 파트 (마디 8~11, 32~48박) - 16분음표 칩튠 아르페지오 질주
-  { bar: 8, chord: 'F', section: 'verseB' },
-  { bar: 9, chord: 'C', section: 'verseB' },
-  { bar: 10, chord: 'Dm', section: 'verseB' },
-  { bar: 11, chord: 'G7', section: 'verseB' },
-  // 1절 프리코러스 (마디 12~15, 48~64박) - 점프대 빌드업 + 8비트 라이저 + 0.5박 정적
-  { bar: 12, chord: 'F', section: 'pre' },
-  { bar: 13, chord: 'G', section: 'pre' },
-  { bar: 14, chord: 'Em', section: 'pre' },
-  { bar: 15, chord: 'G7', section: 'pre' },
-  // 1절 코러스 (마디 16~23, 64~96박) - 아케이드 메인 후크 폭발
-  { bar: 16, chord: 'F', section: 'chorus' },
-  { bar: 17, chord: 'G', section: 'chorus' },
-  { bar: 18, chord: 'Em', section: 'chorus' },
-  { bar: 19, chord: 'Am', section: 'chorus' },
-  { bar: 20, chord: 'Dm', section: 'chorus' },
-  { bar: 21, chord: 'G7', section: 'chorus' },
-  { bar: 22, chord: 'C', section: 'chorus' },
-  { bar: 23, chord: 'G', section: 'chorus' },
-  // 브릿지: 보스 조우 마이너 테마 (마디 24~29, 96~120박) - 드럼을 뺀 긴장감 있는 단조 파트
-  { bar: 24, chord: 'Am', section: 'bridge' },
-  { bar: 25, chord: 'F', section: 'bridge' },
-  { bar: 26, chord: 'Dm', section: 'bridge' },
-  { bar: 27, chord: 'E7', section: 'bridge' },
-  { bar: 28, chord: 'Am', section: 'bridge2' },
-  { bar: 29, chord: 'E7', section: 'bridge2' },
-  // 스테이지 2 변주 (마디 30~37, 120~152박) - 경쾌한 스타카토 스피드런
-  { bar: 30, chord: 'C', section: 'verse2' },
-  { bar: 31, chord: 'G', section: 'verse2' },
-  { bar: 32, chord: 'Am', section: 'verse2' },
-  { bar: 33, chord: 'Em', section: 'verse2' },
-  { bar: 34, chord: 'F', section: 'verse2' },
-  { bar: 35, chord: 'C', section: 'verse2' },
-  { bar: 36, chord: 'Dm', section: 'verse2' },
-  { bar: 37, chord: 'G7', section: 'verse2' },
-  // 파이널 빌드업 (마디 38~41, 152~168박) - A7 전조 준비 + 8비트 라이저 + 0.5박 정적
-  { bar: 38, chord: 'F', section: 'finalBuild' },
-  { bar: 39, chord: 'G', section: 'finalBuild' },
-  { bar: 40, chord: 'Am', section: 'finalBuild' },
-  { bar: 41, chord: 'A7', section: 'finalBuild' },
-  // 파이널 스테이지 클라이막스 (마디 42~49, 168~200박) - D 메이저(+2반음) 전조! 초고속 칩튠 폭발
-  { bar: 42, chord: 'G', section: 'finalChorus' },
-  { bar: 43, chord: 'A', section: 'finalChorus' },
-  { bar: 44, chord: 'F#m', section: 'finalChorus' },
-  { bar: 45, chord: 'Bm', section: 'finalChorus' },
-  { bar: 46, chord: 'Em', section: 'finalChorus' },
-  { bar: 47, chord: 'A7', section: 'finalChorus' },
-  { bar: 48, chord: 'D', section: 'finalChorus' },
-  { bar: 49, chord: 'A', section: 'finalChorus' },
-  // 스테이지 클리어 팡파르 & 엔딩 (마디 50~54, 200~220박) - D 메이저
-  { bar: 50, chord: 'G', section: 'fanfare' },
-  { bar: 51, chord: 'A', section: 'fanfare' },
-  { bar: 52, chord: 'Bm', section: 'fanfare' },
-  { bar: 53, chord: 'A7', section: 'fanfare' },
-  { bar: 54, chord: 'D', section: 'ending' },
-];
+// 마디별 코드 진행 (2/4박자 총 104마디 = 208박, 160 BPM 기준 정확히 78.0초!)
+const PROGRESSION = [];
+function pushBars(chords, section) {
+  chords.forEach((chord) => {
+    PROGRESSION.push({ bar: PROGRESSION.length, chord, section });
+  });
+}
 
-// 8비트 칩튠 리드 & 코인 벨 메인 멜로디 이벤트
-const MELODY_EVENTS = [
-  // 인트로 코인 스타트 징글 (0~16박)
-  { beat: 0, duration: 0.25, note: 'C5', instrument: 'chiptuneLead', gain: 0.24 },
-  { beat: 0.5, duration: 0.25, note: 'E5', instrument: 'chiptuneLead', gain: 0.24 },
-  { beat: 1, duration: 0.25, note: 'G5', instrument: 'chiptuneLead', gain: 0.26 },
-  { beat: 1.5, duration: 0.35, note: 'C6', instrument: 'bell', gain: 0.28 },
-  { beat: 4, duration: 0.35, note: 'G5', instrument: 'bell', gain: 0.28 },
-  { beat: 5, duration: 0.25, note: 'A5', instrument: 'bell', gain: 0.28 },
-  { beat: 5.5, duration: 0.25, note: 'B5', instrument: 'bell', gain: 0.29 },
-  { beat: 6.5, duration: 0.5, note: 'G5', instrument: 'bell', gain: 0.29 },
-  { beat: 8, duration: 0.3, note: 'A5', instrument: 'chiptuneLead', gain: 0.28 },
-  { beat: 9, duration: 0.3, note: 'C6', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 10, duration: 0.3, note: 'E6', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 11, duration: 0.3, note: 'C6', instrument: 'chiptuneLead', gain: 0.28 },
-  { beat: 12, duration: 0.3, note: 'B5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 13, duration: 0.3, note: 'G5', instrument: 'chiptuneLead', gain: 0.28 },
-  { beat: 14, duration: 0.8, note: 'D6', instrument: 'chiptuneLead', gain: 0.3 },
+// 인트로 (마디 0~7, 0~16박): 코인 스타트 & 2/4 행진 도입
+pushBars(['C', 'C', 'G', 'G', 'Am', 'Am', 'G7', 'G7'], 'intro');
+// 스테이지 1 보스 러시 A (마디 8~23, 16~48박)
+pushBars(['C', 'C', 'G', 'G', 'Am', 'Am', 'Em', 'Em', 'F', 'F', 'C', 'C', 'Dm', 'Dm', 'G7', 'G7'], 'stage1');
+// 빌드업 1 (마디 24~29, 48~60박): 마디 29 후반 1박 정적!
+pushBars(['F', 'F', 'G', 'G', 'Em', 'G7'], 'pre');
+// 보스 페이즈 1 메인 훅 (마디 30~45, 60~92박)
+pushBars(['F', 'F', 'G', 'G', 'Em', 'Em', 'Am', 'Am', 'Dm', 'Dm', 'G7', 'G7', 'C', 'C', 'G', 'G'], 'hook');
+// 브릿지: 단조 보스 조우 (마디 46~53, 92~108박): 드럼 제거 긴장 구간
+pushBars(['Am', 'Am', 'F', 'F', 'Dm', 'Dm', 'E7', 'E7'], 'bridge');
+// 스테이지 2 스피드런 (마디 54~65, 108~132박)
+pushBars(['C', 'G', 'Am', 'Em', 'F', 'C', 'Dm', 'G7', 'Am', 'Em', 'F', 'G7'], 'stage2');
+// 파이널 빌드업 (마디 66~71, 132~144박): A7 전조 피벗 + 마디 71 정적!
+pushBars(['F', 'G', 'Am', 'Am', 'A7', 'A7'], 'finalBuild');
+// 파이널 보스 클라이막스 (마디 72~95, 144~192박): C -> D (+2반음 전조!)
+pushBars([
+  'G', 'G', 'A', 'A', 'Fsm', 'Fsm', 'Bm', 'Bm',
+  'Em', 'Em', 'A7', 'A7', 'D', 'D', 'A', 'A',
+  'G', 'G', 'A', 'A', 'Bm', 'Bm', 'A7', 'A7',
+], 'finalHook');
+// 스테이지 클리어 팡파르 & 엔딩 (마디 96~103, 192~208박)
+pushBars(['G', 'G', 'A', 'A', 'Bm', 'A7', 'D', 'D'], 'fanfare');
 
-  // 스테이지 1 A 파트 (16~32박) - 통통 튀는 스타카토 리드
-  { beat: 16, duration: 0.25, note: 'E5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 16.5, duration: 0.25, note: 'G5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 17, duration: 0.4, note: 'C6', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 18, duration: 0.3, note: 'G5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 19, duration: 0.3, note: 'E5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 20, duration: 0.25, note: 'D5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 20.5, duration: 0.25, note: 'G5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 21, duration: 0.4, note: 'B5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 22, duration: 0.4, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 23, duration: 0.4, note: 'G5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 24, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 24.5, duration: 0.25, note: 'G5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 25, duration: 0.4, note: 'E5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 26, duration: 0.25, note: 'E5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 26.5, duration: 0.25, note: 'G5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 27, duration: 0.4, note: 'A5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 28, duration: 0.4, note: 'G5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 29, duration: 0.4, note: 'E5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 30, duration: 0.9, note: 'B4', instrument: 'chiptuneLead', gain: 0.3 },
+// 마디 번호와 마디 내 박자(0~2)로 전체 박자 계산
+function at(bar, beatInBar = 0) {
+  return Math.round((bar * BAR_BEATS + beatInBar) * 1000) / 1000;
+}
 
-  // 스테이지 1 B 파트 (32~48박)
-  { beat: 32, duration: 0.25, note: 'F5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 32.5, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 33, duration: 0.4, note: 'C6', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 34, duration: 0.25, note: 'B5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 34.5, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 35, duration: 0.4, note: 'F5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 36, duration: 0.4, note: 'E5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 37, duration: 0.4, note: 'G5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 38, duration: 0.4, note: 'C6', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 39, duration: 0.4, note: 'G5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 40, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 40.5, duration: 0.25, note: 'B5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 41, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 41.5, duration: 0.25, note: 'G5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 42, duration: 0.4, note: 'F5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 43, duration: 0.4, note: 'D5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 44, duration: 0.5, note: 'G5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 44, duration: 0.5, note: 'D5', instrument: 'bell', gain: 0.26 },
-  { beat: 45.5, duration: 0.3, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 46, duration: 1.0, note: 'B5', instrument: 'chiptuneLead', gain: 0.31 },
+// 8비트 주선율 이벤트 (chiptuneLead C4~G5 중음역 전용 — G#5 이상 0%!)
+const MELODY_EVENTS = [];
+function m(bar, beatInBar, duration, note, gain = 0.30, instrument = 'chiptuneLead') {
+  MELODY_EVENTS.push({ beat: at(bar, beatInBar), duration, note, instrument, gain });
+}
 
-  // 1절 프리코러스 (48~63.5박, 63.5~64박 0.5박 정적 브레이크!)
-  { beat: 48, duration: 0.4, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 49, duration: 0.25, note: 'G5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 49.5, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 50, duration: 0.9, note: 'C6', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 52, duration: 0.4, note: 'B5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 53, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 53.5, duration: 0.25, note: 'G5', instrument: 'chiptuneLead', gain: 0.29 },
-  { beat: 54, duration: 0.9, note: 'D5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 56, duration: 0.25, note: 'E5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 56.5, duration: 0.25, note: 'G5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 57, duration: 0.4, note: 'B5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 58, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 58.5, duration: 0.25, note: 'G5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 59, duration: 0.4, note: 'E5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 60, duration: 0.3, note: 'G5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 60.5, duration: 0.3, note: 'A5', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 61, duration: 0.3, note: 'B5', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 61.5, duration: 0.3, note: 'C6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 62, duration: 1.0, note: 'D6', instrument: 'chiptuneLead', gain: 0.36 },
-  { beat: 62, duration: 1.0, note: 'G5', instrument: 'bell', gain: 0.3 },
+// 인트로 코인 징글 (마디 0~7)
+m(0, 0, 0.25, 'C4', 0.25); m(0, 0.5, 0.25, 'E4', 0.26); m(0, 1, 0.25, 'G4', 0.27); m(0, 1.5, 0.4, 'C5', 0.29);
+m(2, 0, 0.4, 'G4', 0.28); m(2, 1, 0.4, 'B4', 0.28);
+m(3, 0, 0.6, 'D5', 0.29);
+m(4, 0, 0.35, 'A4', 0.28); m(4, 1, 0.35, 'C5', 0.29);
+m(5, 0, 0.35, 'E5', 0.30); m(5, 1, 0.35, 'C5', 0.28);
+m(6, 0, 0.4, 'B4', 0.29); m(6, 1, 0.4, 'G4', 0.28);
+m(7, 0, 0.9, 'D5', 0.30);
 
-  // 1절 코러스 (64~96박) - 아케이드 메인 후크 폭발
-  { beat: 64, duration: 0.45, note: 'C6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 64, duration: 0.45, note: 'A5', instrument: 'bell', gain: 0.29 },
-  { beat: 65, duration: 0.25, note: 'B5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 65.5, duration: 0.25, note: 'C6', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 66, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 66.5, duration: 0.25, note: 'G5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 67, duration: 0.4, note: 'F5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 68, duration: 0.4, note: 'G5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 69, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 69.5, duration: 0.25, note: 'B5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 70, duration: 0.9, note: 'D6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 72, duration: 0.45, note: 'E6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 72, duration: 0.45, note: 'B5', instrument: 'bell', gain: 0.28 },
-  { beat: 73, duration: 0.25, note: 'D6', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 73.5, duration: 0.25, note: 'C6', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 74, duration: 0.25, note: 'B5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 74.5, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 75, duration: 0.4, note: 'G5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 76, duration: 0.4, note: 'A5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 77, duration: 0.4, note: 'G5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 78, duration: 0.9, note: 'E5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 80, duration: 0.45, note: 'F5', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 80, duration: 0.45, note: 'A5', instrument: 'bell', gain: 0.28 },
-  { beat: 81, duration: 0.25, note: 'G5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 81.5, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 82, duration: 0.25, note: 'C6', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 82.5, duration: 0.25, note: 'B5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 83, duration: 0.4, note: 'A5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 84, duration: 0.4, note: 'B5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 85, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 85.5, duration: 0.25, note: 'B5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 86, duration: 0.9, note: 'D6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 88, duration: 0.45, note: 'E6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 88, duration: 0.45, note: 'C6', instrument: 'bell', gain: 0.29 },
-  { beat: 89, duration: 0.25, note: 'D6', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 89.5, duration: 0.25, note: 'C6', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 90, duration: 0.9, note: 'G5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 92, duration: 0.25, note: 'G5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 92.5, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 93, duration: 0.4, note: 'B5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 94, duration: 1.0, note: 'D6', instrument: 'chiptuneLead', gain: 0.34 },
+// 스테이지 1 보스 러시 A (마디 8~23)
+m(8, 0, 0.3, 'E4', 0.30); m(8, 0.5, 0.3, 'G4', 0.30); m(8, 1, 0.45, 'C5', 0.31);
+m(9, 0, 0.4, 'G4', 0.30); m(9, 1, 0.4, 'E4', 0.29);
+m(10, 0, 0.3, 'D4', 0.30); m(10, 0.5, 0.3, 'G4', 0.30); m(10, 1, 0.45, 'B4', 0.31);
+m(11, 0, 0.4, 'A4', 0.30); m(11, 1, 0.4, 'G4', 0.29);
+m(12, 0, 0.3, 'A4', 0.31); m(12, 0.5, 0.3, 'A4', 0.31); m(12, 1, 0.45, 'E4', 0.30);
+m(13, 0, 0.3, 'C5', 0.31); m(13, 1, 0.3, 'A4', 0.30); m(13, 1.5, 0.35, 'C5', 0.31);
+m(14, 0, 0.4, 'B4', 0.31); m(14, 1, 0.4, 'G4', 0.30);
+m(15, 0, 0.9, 'E4', 0.30);
+m(16, 0, 0.3, 'F4', 0.30); m(16, 0.5, 0.3, 'A4', 0.31); m(16, 1, 0.45, 'C5', 0.32);
+m(17, 0, 0.4, 'A4', 0.30); m(17, 1, 0.4, 'F4', 0.29);
+m(18, 0, 0.3, 'E4', 0.30); m(18, 0.5, 0.3, 'G4', 0.30); m(18, 1, 0.45, 'C5', 0.31);
+m(19, 0, 0.4, 'G4', 0.30); m(19, 1, 0.4, 'C5', 0.31);
+m(20, 0, 0.25, 'D5', 0.32); m(20, 0.5, 0.25, 'C5', 0.31); m(20, 1, 0.25, 'A4', 0.30); m(20, 1.5, 0.25, 'F4', 0.30);
+m(21, 0, 0.4, 'A4', 0.31); m(21, 1, 0.4, 'D5', 0.32);
+m(22, 0, 0.4, 'B4', 0.32); m(22, 1, 0.4, 'G4', 0.31);
+m(23, 0, 0.9, 'D5', 0.33);
 
-  // 브릿지: 보스 조우 마이너 테마 (96~120박) - 긴장감 있는 Am 단조
-  { beat: 96, duration: 0.4, note: 'A3', instrument: 'chiptuneBass', gain: 0.34 },
-  { beat: 97, duration: 0.4, note: 'C4', instrument: 'chiptuneBass', gain: 0.33 },
-  { beat: 98, duration: 0.4, note: 'E4', instrument: 'chiptuneBass', gain: 0.34 },
-  { beat: 99, duration: 0.4, note: 'D#4', instrument: 'chiptuneBass', gain: 0.33 },
-  { beat: 100, duration: 0.4, note: 'F3', instrument: 'chiptuneBass', gain: 0.34 },
-  { beat: 101, duration: 0.4, note: 'A3', instrument: 'chiptuneBass', gain: 0.33 },
-  { beat: 102, duration: 0.9, note: 'C4', instrument: 'chiptuneBass', gain: 0.34 },
-  { beat: 104, duration: 0.3, note: 'D5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 104.5, duration: 0.3, note: 'F5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 105, duration: 0.4, note: 'A5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 106, duration: 0.9, note: 'F5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 108, duration: 0.3, note: 'E5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 108.5, duration: 0.3, note: 'G#5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 109, duration: 0.4, note: 'B5', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 110, duration: 0.9, note: 'E6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 112, duration: 0.3, note: 'C6', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 112.5, duration: 0.3, note: 'B5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 113, duration: 0.3, note: 'A5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 113.5, duration: 0.3, note: 'E5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 114, duration: 0.9, note: 'A5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 116, duration: 0.3, note: 'G#5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 116.5, duration: 0.3, note: 'B5', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 117, duration: 0.4, note: 'D6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 118, duration: 1.0, note: 'E6', instrument: 'chiptuneLead', gain: 0.34 },
+// 빌드업 1 (마디 24~29, 59~60박 정적!)
+m(24, 0, 0.4, 'A4', 0.31); m(24, 1, 0.4, 'C5', 0.32);
+m(25, 0, 0.4, 'F5', 0.33); m(25, 1, 0.4, 'C5', 0.32);
+m(26, 0, 0.4, 'B4', 0.32); m(26, 1, 0.4, 'D5', 0.33);
+m(27, 0, 0.4, 'G5', 0.34); m(27, 1, 0.4, 'D5', 0.33);
+m(28, 0, 0.25, 'E5', 0.34); m(28, 0.5, 0.25, 'D5', 0.33); m(28, 1, 0.25, 'B4', 0.33); m(28, 1.5, 0.25, 'E5', 0.34);
+m(29, 0, 0.4, 'D5', 0.35); m(29, 0.5, 0.4, 'G5', 0.36);
 
-  // 스테이지 2 변주 (120~152박) - 통통 튀는 스피드런
-  { beat: 120, duration: 0.4, note: 'C6', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 120, duration: 0.4, note: 'E5', instrument: 'bell', gain: 0.27 },
-  { beat: 121, duration: 0.3, note: 'G5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 122, duration: 0.3, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 123, duration: 0.3, note: 'E5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 124, duration: 0.3, note: 'D5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 125, duration: 0.3, note: 'B5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 126, duration: 0.9, note: 'D6', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 128, duration: 0.25, note: 'C6', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 128.5, duration: 0.25, note: 'B5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 129, duration: 0.4, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 130, duration: 0.4, note: 'E5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 131, duration: 0.4, note: 'C6', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 132, duration: 0.4, note: 'B5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 133, duration: 0.4, note: 'G5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 134, duration: 0.9, note: 'E5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 136, duration: 0.25, note: 'F5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 136.5, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 137, duration: 0.4, note: 'C6', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 138, duration: 0.4, note: 'D6', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 139, duration: 0.4, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 140, duration: 0.4, note: 'G5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 141, duration: 0.4, note: 'C6', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 142, duration: 0.9, note: 'E6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 144, duration: 0.4, note: 'D6', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 145, duration: 0.4, note: 'A5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 146, duration: 0.4, note: 'F5', instrument: 'chiptuneLead', gain: 0.3 },
-  { beat: 147, duration: 0.4, note: 'A5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 148, duration: 0.5, note: 'B5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 148, duration: 0.5, note: 'G5', instrument: 'bell', gain: 0.27 },
-  { beat: 149.5, duration: 0.3, note: 'A5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 150, duration: 1.0, note: 'B5', instrument: 'chiptuneLead', gain: 0.32 },
+// 보스 페이즈 1 메인 훅 (마디 30~45)
+m(30, 0, 0.4, 'C5', 0.35); m(30, 0, 0.4, 'F4', 0.29); m(30, 1, 0.3, 'A4', 0.32); m(30, 1.5, 0.3, 'C5', 0.33);
+m(31, 0, 0.3, 'F5', 0.34); m(31, 1, 0.3, 'C5', 0.32);
+m(32, 0, 0.3, 'B4', 0.33); m(32, 0.5, 0.3, 'D5', 0.34); m(32, 1, 0.4, 'G5', 0.35);
+m(33, 0, 0.4, 'D5', 0.33); m(33, 1, 0.4, 'B4', 0.32);
+m(34, 0, 0.4, 'G5', 0.35); m(34, 0, 0.4, 'B4', 0.29); m(34, 1, 0.3, 'E5', 0.33); m(34, 1.5, 0.3, 'B4', 0.32);
+m(35, 0, 0.4, 'G4', 0.32); m(35, 1, 0.4, 'E5', 0.34);
+m(36, 0, 0.25, 'E5', 0.34); m(36, 0.5, 0.25, 'C5', 0.33); m(36, 1, 0.25, 'A4', 0.32); m(36, 1.5, 0.25, 'C5', 0.33);
+m(37, 0, 0.45, 'E5', 0.34); m(37, 1, 0.45, 'A4', 0.32);
+m(38, 0, 0.4, 'F5', 0.35); m(38, 0, 0.4, 'A4', 0.29); m(38, 1, 0.3, 'D5', 0.33); m(38, 1.5, 0.3, 'F5', 0.34);
+m(39, 0, 0.4, 'A4', 0.32); m(39, 1, 0.4, 'D5', 0.33);
+m(40, 0, 0.3, 'D5', 0.34); m(40, 0.5, 0.3, 'B4', 0.33); m(40, 1, 0.4, 'G4', 0.32);
+m(41, 0, 0.4, 'B4', 0.33); m(41, 1, 0.4, 'F5', 0.34);
+m(42, 0, 0.4, 'E5', 0.35); m(42, 0, 0.4, 'C5', 0.29); m(42, 1, 0.4, 'G4', 0.32);
+m(43, 0, 0.4, 'C5', 0.33); m(43, 1, 0.4, 'E5', 0.34);
+m(44, 0, 0.4, 'D5', 0.34); m(44, 1, 0.4, 'B4', 0.33);
+m(45, 0, 0.9, 'G5', 0.35);
 
-  // 파이널 빌드업 (152~167.5박, A7 전조 직전 0.5박 정적 브레이크!)
-  { beat: 152, duration: 0.9, note: 'A5', instrument: 'chiptuneLead', gain: 0.31 },
-  { beat: 154, duration: 0.9, note: 'C6', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 156, duration: 0.9, note: 'B5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 158, duration: 0.9, note: 'D6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 160, duration: 0.25, note: 'C6', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 160.5, duration: 0.25, note: 'B5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 161, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.32 },
-  { beat: 161.5, duration: 0.25, note: 'C6', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 162, duration: 1.0, note: 'E6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 164, duration: 0.25, note: 'E6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 164.5, duration: 0.25, note: 'F#6', instrument: 'chiptuneLead', gain: 0.36 },
-  { beat: 165, duration: 0.25, note: 'G6', instrument: 'chiptuneLead', gain: 0.37 },
-  { beat: 165.5, duration: 0.25, note: 'A6', instrument: 'chiptuneLead', gain: 0.38 },
-  { beat: 166, duration: 1.0, note: 'A6', instrument: 'chiptuneLead', gain: 0.4 },
-  { beat: 166, duration: 1.0, note: 'C#6', instrument: 'bell', gain: 0.34 },
+// 브릿지: 보스 조우 단조 테마 (마디 46~53, 드럼 휴지 + 호흡 여백!)
+m(46, 0, 0.9, 'A3', 0.34, 'chiptuneBass');
+m(47, 0, 0.45, 'C4', 0.33, 'chiptuneBass'); m(47, 1, 0.45, 'E4', 0.34, 'chiptuneBass');
+m(48, 0, 0.9, 'F3', 0.34, 'chiptuneBass');
+m(49, 0, 0.9, 'A3', 0.33, 'chiptuneBass');
+m(50, 0, 0.4, 'D4', 0.32); m(50, 1, 0.4, 'F4', 0.33);
+m(51, 0, 0.8, 'A4', 0.33);
+m(52, 0, 0.4, 'E4', 0.33); m(52, 1, 0.4, 'G#4', 0.33);
+m(53, 0, 0.9, 'B4', 0.34);
 
-  // 파이널 스테이지 클라이막스 (168~200박) - D 메이저 (+2반음 전조!) 초고속 칩튠 폭발
-  { beat: 168, duration: 0.45, note: 'D6', instrument: 'chiptuneLead', gain: 0.38 },
-  { beat: 168, duration: 0.45, note: 'B5', instrument: 'bell', gain: 0.32 },
-  { beat: 169, duration: 0.25, note: 'C#6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 169.5, duration: 0.25, note: 'D6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 170, duration: 0.25, note: 'B5', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 170.5, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 171, duration: 0.4, note: 'G5', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 172, duration: 0.45, note: 'A5', instrument: 'chiptuneLead', gain: 0.36 },
-  { beat: 172, duration: 0.45, note: 'E6', instrument: 'bell', gain: 0.3 },
-  { beat: 173, duration: 0.25, note: 'B5', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 173.5, duration: 0.25, note: 'C#6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 174, duration: 0.9, note: 'E6', instrument: 'chiptuneLead', gain: 0.37 },
-  { beat: 176, duration: 0.45, note: 'F#6', instrument: 'chiptuneLead', gain: 0.38 },
-  { beat: 176, duration: 0.45, note: 'C#6', instrument: 'bell', gain: 0.32 },
-  { beat: 177, duration: 0.25, note: 'E6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 177.5, duration: 0.25, note: 'D6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 178, duration: 0.25, note: 'C#6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 178.5, duration: 0.25, note: 'B5', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 179, duration: 0.4, note: 'A5', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 180, duration: 0.45, note: 'B5', instrument: 'chiptuneLead', gain: 0.36 },
-  { beat: 180, duration: 0.45, note: 'F#6', instrument: 'bell', gain: 0.31 },
-  { beat: 181, duration: 0.4, note: 'D6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 182, duration: 0.9, note: 'F#6', instrument: 'chiptuneLead', gain: 0.37 },
-  { beat: 184, duration: 0.45, note: 'G6', instrument: 'chiptuneLead', gain: 0.38 },
-  { beat: 184, duration: 0.45, note: 'B5', instrument: 'bell', gain: 0.32 },
-  { beat: 185, duration: 0.25, note: 'F#6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 185.5, duration: 0.25, note: 'E6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 186, duration: 0.25, note: 'D6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 186.5, duration: 0.25, note: 'C#6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 187, duration: 0.4, note: 'B5', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 188, duration: 0.45, note: 'C#6', instrument: 'chiptuneLead', gain: 0.36 },
-  { beat: 188, duration: 0.45, note: 'A5', instrument: 'bell', gain: 0.31 },
-  { beat: 189, duration: 0.25, note: 'D6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 189.5, duration: 0.25, note: 'E6', instrument: 'chiptuneLead', gain: 0.36 },
-  { beat: 190, duration: 0.9, note: 'A6', instrument: 'chiptuneLead', gain: 0.39 },
-  { beat: 192, duration: 0.45, note: 'F#6', instrument: 'chiptuneLead', gain: 0.38 },
-  { beat: 192, duration: 0.45, note: 'D6', instrument: 'bell', gain: 0.32 },
-  { beat: 193, duration: 0.25, note: 'E6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 193.5, duration: 0.25, note: 'D6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 194, duration: 0.9, note: 'A5', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 196, duration: 0.25, note: 'A5', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 196.5, duration: 0.25, note: 'B5', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 197, duration: 0.4, note: 'C#6', instrument: 'chiptuneLead', gain: 0.36 },
-  { beat: 198, duration: 1.25, note: 'E6', instrument: 'chiptuneLead', gain: 0.38 },
-  { beat: 198, duration: 1.25, note: 'A5', instrument: 'bell', gain: 0.32 },
+// 스테이지 2 스피드런 (마디 54~65)
+m(54, 0, 0.3, 'C5', 0.33); m(54, 0.5, 0.3, 'G4', 0.31); m(54, 1, 0.3, 'E4', 0.31);
+m(55, 0, 0.3, 'G4', 0.32); m(55, 0.5, 0.3, 'B4', 0.33); m(55, 1, 0.4, 'D5', 0.33);
+m(56, 0, 0.25, 'C5', 0.33); m(56, 0.5, 0.25, 'A4', 0.32); m(56, 1, 0.25, 'C5', 0.33); m(56, 1.5, 0.25, 'E5', 0.34);
+m(57, 0, 0.4, 'B4', 0.32); m(57, 1, 0.4, 'G4', 0.31);
+m(58, 0, 0.3, 'F4', 0.32); m(58, 0.5, 0.3, 'A4', 0.32); m(58, 1, 0.4, 'C5', 0.33);
+m(59, 0, 0.3, 'E4', 0.32); m(59, 1, 0.4, 'G4', 0.32);
+m(60, 0, 0.3, 'D5', 0.33); m(60, 0.5, 0.3, 'A4', 0.32); m(60, 1, 0.4, 'F4', 0.31);
+m(61, 0, 0.4, 'B4', 0.33); m(61, 1, 0.4, 'D5', 0.34);
+m(62, 0, 0.25, 'E5', 0.34); m(62, 0.5, 0.25, 'C5', 0.33); m(62, 1, 0.4, 'A4', 0.32);
+m(63, 0, 0.4, 'B4', 0.33); m(63, 1, 0.4, 'E5', 0.34);
+m(64, 0, 0.3, 'F5', 0.34); m(64, 0.5, 0.3, 'C5', 0.33); m(64, 1, 0.4, 'A4', 0.32);
+m(65, 0, 0.9, 'G5', 0.35);
 
-  // 스테이지 클리어 팡파르 & 엔딩 (200~220박) - D 메이저
-  { beat: 200, duration: 0.4, note: 'D6', instrument: 'bell', gain: 0.34 },
-  { beat: 201, duration: 0.4, note: 'B5', instrument: 'bell', gain: 0.32 },
-  { beat: 202, duration: 0.9, note: 'G5', instrument: 'bell', gain: 0.32 },
-  { beat: 204, duration: 0.4, note: 'A5', instrument: 'chiptuneLead', gain: 0.33 },
-  { beat: 205, duration: 0.4, note: 'C#6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 206, duration: 0.9, note: 'E6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 208, duration: 0.4, note: 'D6', instrument: 'chiptuneLead', gain: 0.35 },
-  { beat: 209, duration: 0.4, note: 'F#6', instrument: 'chiptuneLead', gain: 0.36 },
-  { beat: 210, duration: 0.9, note: 'A6', instrument: 'bell', gain: 0.37 },
-  { beat: 212, duration: 0.4, note: 'G6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 213, duration: 0.4, note: 'F#6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 214, duration: 0.4, note: 'E6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 215, duration: 0.4, note: 'C#6', instrument: 'chiptuneLead', gain: 0.34 },
-  { beat: 216, duration: 2.5, note: 'D6', instrument: 'chiptuneLead', gain: 0.38 },
-  { beat: 216, duration: 2.5, note: 'F#5', instrument: 'bell', gain: 0.34 },
-];
+// 파이널 빌드업 (마디 66~71, A7 전조 피벗, 143~144박 정적!)
+m(66, 0, 0.4, 'A4', 0.33); m(66, 1, 0.4, 'C5', 0.34);
+m(67, 0, 0.4, 'B4', 0.34); m(67, 1, 0.4, 'D5', 0.35);
+m(68, 0, 0.25, 'C5', 0.35); m(68, 0.5, 0.25, 'D5', 0.35); m(68, 1, 0.25, 'E5', 0.36); m(68, 1.5, 0.25, 'C5', 0.35);
+m(69, 0, 0.4, 'A4', 0.35); m(69, 1, 0.4, 'E5', 0.36);
+m(70, 0, 0.25, 'A4', 0.36); m(70, 0.5, 0.25, 'C#5', 0.37); m(70, 1, 0.25, 'E5', 0.37); m(70, 1.5, 0.25, 'G5', 0.38);
+m(71, 0, 0.4, 'E5', 0.38); m(71, 0.5, 0.4, 'A4', 0.36);
 
-// 반주(100% 칩튠 전용: 16분음표 고속 아르페지오, 칩튠 베이스, 8비트 킥/스네어/햇, 코인 벨, 라이저) 생성
+// 파이널 보스 클라이막스 (마디 72~95, C -> D +2반음 전조!)
+m(72, 0, 0.4, 'D5', 0.37); m(72, 0, 0.4, 'G4', 0.31); m(72, 1, 0.3, 'B4', 0.34); m(72, 1.5, 0.3, 'D5', 0.35);
+m(73, 0, 0.3, 'G5', 0.37); m(73, 1, 0.3, 'D5', 0.34);
+m(74, 0, 0.3, 'C#5', 0.36); m(74, 0.5, 0.3, 'E5', 0.36); m(74, 1, 0.4, 'A4', 0.34);
+m(75, 0, 0.4, 'E5', 0.36); m(75, 1, 0.4, 'C#5', 0.34);
+m(76, 0, 0.4, 'F#5', 0.37); m(76, 0, 0.4, 'A4', 0.31); m(76, 1, 0.3, 'C#5', 0.34); m(76, 1.5, 0.3, 'F#5', 0.36);
+m(77, 0, 0.4, 'A4', 0.33); m(77, 1, 0.4, 'C#5', 0.35);
+m(78, 0, 0.25, 'F#5', 0.37); m(78, 0.5, 0.25, 'D5', 0.35); m(78, 1, 0.25, 'B4', 0.34); m(78, 1.5, 0.25, 'D5', 0.35);
+m(79, 0, 0.45, 'F#5', 0.36); m(79, 1, 0.45, 'B4', 0.34);
+m(80, 0, 0.4, 'G5', 0.37); m(80, 0, 0.4, 'B4', 0.31); m(80, 1, 0.3, 'E5', 0.35); m(80, 1.5, 0.3, 'G5', 0.36);
+m(81, 0, 0.4, 'B4', 0.33); m(81, 1, 0.4, 'E5', 0.35);
+m(82, 0, 0.3, 'E5', 0.36); m(82, 0.5, 0.3, 'C#5', 0.35); m(82, 1, 0.4, 'A4', 0.33);
+m(83, 0, 0.4, 'C#5', 0.35); m(83, 1, 0.4, 'G5', 0.36);
+m(84, 0, 0.4, 'F#5', 0.38); m(84, 0, 0.4, 'D5', 0.32); m(84, 1, 0.4, 'A4', 0.34);
+m(85, 0, 0.4, 'D5', 0.35); m(85, 1, 0.4, 'F#5', 0.37);
+m(86, 0, 0.4, 'E5', 0.36); m(86, 1, 0.4, 'C#5', 0.35);
+m(87, 0, 0.9, 'A4', 0.35);
+m(88, 0, 0.3, 'B4', 0.35); m(88, 0.5, 0.3, 'D5', 0.36); m(88, 1, 0.4, 'G5', 0.37);
+m(89, 0, 0.4, 'D5', 0.35); m(89, 1, 0.4, 'B4', 0.34);
+m(90, 0, 0.3, 'C#5', 0.36); m(90, 0.5, 0.3, 'E5', 0.37); m(90, 1, 0.4, 'A4', 0.34);
+m(91, 0, 0.4, 'E5', 0.36); m(91, 1, 0.4, 'G5', 0.37);
+m(92, 0, 0.25, 'F#5', 0.38); m(92, 0.5, 0.25, 'D5', 0.36); m(92, 1, 0.25, 'B4', 0.35); m(92, 1.5, 0.25, 'F#5', 0.37);
+m(93, 0, 0.4, 'D5', 0.36); m(93, 1, 0.4, 'B4', 0.35);
+m(94, 0, 0.4, 'E5', 0.38); m(94, 1, 0.4, 'C#5', 0.36);
+m(95, 0, 0.9, 'A4', 0.36);
+
+// 스테이지 클리어 팡파르 & 엔딩 (마디 96~103)
+m(96, 0, 0.4, 'D5', 0.35); m(96, 1, 0.4, 'B4', 0.33);
+m(97, 0, 0.7, 'G4', 0.33);
+m(98, 0, 0.4, 'A4', 0.34); m(98, 1, 0.4, 'C#5', 0.35);
+m(99, 0, 0.7, 'E5', 0.36);
+m(100, 0, 0.4, 'F#5', 0.37); m(100, 1, 0.4, 'D5', 0.35);
+m(101, 0, 0.35, 'G5', 0.36); m(101, 0.5, 0.35, 'E5', 0.35); m(101, 1, 0.4, 'C#5', 0.35);
+m(102, 0, 1.8, 'D5', 0.38); m(102, 0, 1.8, 'F#4', 0.32);
+
+// 반주 (100% 내장 8비트 합성 전용: 사운드폰트 0개!)
 function buildSynthEvents(usedMelodyIndices) {
   const events = MELODY_EVENTS.filter((_, index) => !usedMelodyIndices.has(index));
-  const fastArpPattern = [0, 1, 2, 3, 2, 1, 2, 3, 0, 2, 1, 3, 2, 3, 1, 2];
-  const bossArpPattern = [0, 2, 3, 2, 1, 2, 3, 1];
+  const fastArp = [0, 1, 2, 3, 2, 1, 3, 2];
+  const bossArp = [0, 2, 3, 1];
+
+  // 라이저 (빌드업 정적 직전 상승)
+  events.push({ beat: at(25, 0), duration: 9.0, note: null, instrument: 'riser', gain: 0.30 });
+  events.push({ beat: at(67, 0), duration: 9.0, note: null, instrument: 'riser', gain: 0.38 });
 
   for (const item of PROGRESSION) {
-    const startBeat = item.bar * 4;
+    const startBeat = at(item.bar, 0);
     const chord = CHORDS[item.chord];
-    const isIntro = item.section === 'intro';
-    const isPre = item.section === 'pre';
-    const isFinalBuild = item.section === 'finalBuild';
+    const sec = item.section;
+    const isIntro = sec === 'intro';
+    const isPre = sec === 'pre';
+    const isFinalBuild = sec === 'finalBuild';
     const isBuild = isPre || isFinalBuild;
-    const isChorus = item.section === 'chorus';
-    const isFinalChorus = item.section === 'finalChorus';
-    const isAnyChorus = isChorus || isFinalChorus;
-    const isBridge = item.section === 'bridge';
-    const isBridge2 = item.section === 'bridge2';
-    const isFanfare = item.section === 'fanfare';
-    const isEnding = item.section === 'ending';
-    const isBreakBar = item.bar === 15 || item.bar === 41;
+    const isHook = sec === 'hook';
+    const isFinalHook = sec === 'finalHook';
+    const isAnyHook = isHook || isFinalHook;
+    const isBridge = sec === 'bridge';
+    const isFanfare = sec === 'fanfare';
+    const isBreakBar = item.bar === 29 || item.bar === 71;
+    const isEnding = item.bar >= 102;
 
-    // 8비트 빌드업 라이저 (마지막 0.5박은 정적!)
-    if (isBreakBar) {
-      events.push({ beat: startBeat + 0.5, duration: 3.0, note: null, instrument: 'riser', gain: item.bar === 41 ? 0.38 : 0.3 });
-    }
-
-    // NES/패미컴 특유의 초고속 16분음표 코드 아르페지오 (0.25박 간격!)
     if (isEnding) {
-      chord.arp.forEach((arpNote, idx) => {
-        events.push({
-          beat: startBeat + idx * 0.25,
-          duration: 0.4,
-          note: arpNote,
-          instrument: 'chiptuneLead',
-          gain: 0.16,
+      if (item.bar === 102) {
+        chord.arp.forEach((n, idx) => {
+          events.push({ beat: at(102, idx * 0.25), duration: 1.5, note: n, instrument: 'chiptuneLead', gain: 0.16 });
         });
-      });
-    } else {
-      const step = isIntro || isBridge ? 0.5 : 0.25;
-      const limit = isBreakBar ? 3.5 : 4.0;
-      const pattern = isBridge || isBridge2 ? bossArpPattern : fastArpPattern;
-      const arpGain = isFinalChorus
-        ? 0.14
-        : isChorus || isFanfare
-          ? 0.125
-          : isBridge
-            ? 0.1
-            : 0.105;
-      let idx = 0;
-      for (let off = 0; off < limit; off += step) {
-        events.push({
-          beat: startBeat + off,
-          duration: step * 0.8,
-          note: chord.arp[pattern[idx % pattern.length]],
-          instrument: 'chiptuneLead',
-          gain: idx % 4 === 0 ? arpGain : arpGain * 0.82,
-        });
-        idx += 1;
+        events.push({ beat: startBeat, duration: 3.4, note: chord.bass, instrument: 'chiptuneBass', gain: 0.36 });
+        events.push({ beat: startBeat, duration: 0.22, note: null, instrument: 'chiptuneKick', gain: 0.56 });
+        events.push({ beat: startBeat, duration: 0.18, note: null, instrument: 'chiptuneSnare', gain: 0.32 });
       }
-    }
-
-    // 파이널 스테이지 클라이막스: 고음 옥타브 더블링 펄스 화음
-    if (isFinalChorus) {
-      events.push({ beat: startBeat, duration: 1.5, note: chord.arp[3], instrument: 'chiptuneLead', gain: 0.11 });
-      events.push({ beat: startBeat + 2, duration: 1.5, note: chord.arp[2], instrument: 'chiptuneLead', gain: 0.1 });
-    }
-
-    // 8비트 펌핑 칩튠 베이스 (chiptuneBass)
-    if (isEnding) {
-      events.push({ beat: startBeat, duration: 3.0, note: chord.bass, instrument: 'chiptuneBass', gain: 0.36 });
-    } else if (!isIntro || item.bar >= 2) {
-      const step = isBridge ? 1.0 : 0.5;
-      const limit = isBreakBar ? 3.5 : 4.0;
-      const lowGain = isFinalChorus ? 0.34 : isAnyChorus || isFanfare ? 0.32 : 0.28;
-      let idx = 0;
-      for (let off = 0; off < limit; off += step) {
-        events.push({
-          beat: startBeat + off,
-          duration: step * 0.78,
-          note: idx % 2 === 0 ? chord.bass : chord.bassOct,
-          instrument: 'chiptuneBass',
-          gain: idx % 2 === 0 ? lowGain : lowGain * 0.82,
-        });
-        idx += 1;
-      }
-    }
-
-    // 아케이드 코인 / 파워업 / 클리어 포인트 벨 (bell)
-    if (item.bar === 0) {
-      events.push({ beat: 0, duration: 0.2, note: 'B5', instrument: 'bell', gain: 0.2 });
-      events.push({ beat: 0.25, duration: 0.5, note: 'E6', instrument: 'bell', gain: 0.24 });
-    } else if (item.bar === 16 || item.bar === 42) {
-      // 코러스/파이널 진입 파워업 사운드!
-      events.push({ beat: startBeat, duration: 0.22, note: chord.arp[1], instrument: 'bell', gain: 0.2 });
-      events.push({ beat: startBeat + 0.25, duration: 0.22, note: chord.arp[2], instrument: 'bell', gain: 0.22 });
-      events.push({ beat: startBeat + 0.5, duration: 0.45, note: chord.arp[3], instrument: 'bell', gain: 0.24 });
-    } else if (isEnding) {
-      events.push({ beat: startBeat, duration: 0.35, note: 'A5', instrument: 'bell', gain: 0.2 });
-      events.push({ beat: startBeat + 0.5, duration: 0.35, note: 'D6', instrument: 'bell', gain: 0.22 });
-      events.push({ beat: startBeat + 1.0, duration: 0.45, note: 'F#6', instrument: 'bell', gain: 0.24 });
-      events.push({ beat: startBeat + 1.5, duration: 1.8, note: 'A6', instrument: 'bell', gain: 0.25 });
-    }
-
-    // 엔딩 8비트 피니시 드럼
-    if (isEnding) {
-      events.push({ beat: startBeat, duration: 0.25, note: null, instrument: 'chiptuneKick', gain: 0.54 });
-      events.push({ beat: startBeat, duration: 0.2, note: null, instrument: 'chiptuneSnare', gain: 0.3 });
       continue;
     }
 
-    // 보스 조우 브릿지 1은 드럼 완전 제거로 긴장감 극대화!
+    // 1. NES 2/4 고속 펄스 아르페지오 (0.25박 / 0.5박)
+    const arpStep = isIntro || isBridge ? 0.5 : 0.25;
+    const arpLimit = isBreakBar ? 1.0 : BAR_BEATS;
+    const pattern = isBridge ? bossArp : fastArp;
+    const arpGain = isFinalHook ? 0.125 : isHook || isFanfare ? 0.115 : isBridge ? 0.095 : 0.10;
+    let idx = 0;
+    for (let off = 0; off < arpLimit; off += arpStep) {
+      events.push({
+        beat: at(item.bar, off),
+        duration: arpStep * 0.78,
+        note: chord.arp[pattern[idx % pattern.length]],
+        instrument: 'chiptuneLead',
+        gain: idx % 4 === 0 ? arpGain : arpGain * 0.78,
+      });
+      idx += 1;
+    }
+
+    // 2. 펌핑 8비트 옥타브 베이스 (2/4 고속 행진!)
+    if (!isIntro || item.bar >= 4) {
+      const bLimit = isBreakBar ? 1.0 : BAR_BEATS;
+      const bGain = isFinalHook ? 0.34 : isAnyHook || isFanfare ? 0.31 : isBridge ? 0.25 : 0.28;
+      const bStep = isBridge ? 1.0 : 0.5;
+      let bi = 0;
+      for (let off = 0; off < bLimit; off += bStep) {
+        events.push({
+          beat: at(item.bar, off),
+          duration: bStep * 0.76,
+          note: bi % 2 === 0 ? chord.bass : chord.bassOct,
+          instrument: 'chiptuneBass',
+          gain: bi % 2 === 0 ? bGain : bGain * 0.80,
+        });
+        bi += 1;
+      }
+    }
+
+    // 3. 브릿지는 드럼 완전 휴지
     if (isBridge) {
       continue;
     }
 
-    // 빌드업 마지막 마디: 8비트 초고속 스네어 롤 후 3.5~4.0박 0.5박 정적 브레이크!
+    // 4. 빌드업 정적 브레이크 마디: 0~0.75박 16분 스네어 가속 -> 1~2박 정적!
     if (isBreakBar) {
-      const roll = item.bar === 41 ? [0, 0.5, 1, 1.5, 2, 2.25, 2.5, 2.75, 3, 3.25] : [0, 1, 2, 2.5, 3, 3.25];
-      roll.forEach((off, idx) => {
-        events.push({ beat: startBeat + off, duration: 0.12, note: null, instrument: 'chiptuneSnare', gain: 0.24 + idx * 0.022 });
+      events.push({ beat: startBeat, duration: 0.18, note: null, instrument: 'chiptuneKick', gain: 0.52 });
+      [0, 0.25, 0.5, 0.75].forEach((off, si) => {
+        events.push({
+          beat: at(item.bar, off),
+          duration: 0.1,
+          note: null,
+          instrument: 'chiptuneSnare',
+          gain: 0.25 + si * 0.04,
+        });
       });
-      events.push({ beat: startBeat, duration: 0.18, note: null, instrument: 'chiptuneKick', gain: 0.5 });
-      events.push({ beat: startBeat + 2, duration: 0.18, note: null, instrument: 'chiptuneKick', gain: 0.52 });
       continue;
     }
 
-    // 8비트 칩튠 하이햇 (chiptuneHat)
-    if (!isIntro || item.bar >= 2) {
-      for (let off = 0; off < 4; off += 0.5) {
+    // 5. 8비트 하이햇 (2/4 8분음표)
+    if (!isIntro || item.bar >= 4) {
+      [0, 0.5, 1, 1.5].forEach((off) => {
         const isOff = off % 1 !== 0;
         events.push({
-          beat: startBeat + off,
-          duration: 0.06,
+          beat: at(item.bar, off),
+          duration: 0.055,
           note: null,
           instrument: 'chiptuneHat',
-          gain: isFinalChorus ? (isOff ? 0.12 : 0.17) : (isOff ? 0.09 : 0.14),
+          gain: isFinalHook ? (isOff ? 0.12 : 0.16) : (isOff ? 0.09 : 0.13),
         });
-      }
+      });
     }
 
-    // 인트로 드럼 필인
+    // 6. 인트로 마지막 필인
     if (isIntro) {
-      if (item.bar === 3) {
-        events.push({ beat: startBeat + 2, duration: 0.16, note: null, instrument: 'chiptuneSnare', gain: 0.26 });
-        events.push({ beat: startBeat + 2.5, duration: 0.16, note: null, instrument: 'chiptuneSnare', gain: 0.28 });
-        events.push({ beat: startBeat + 3, duration: 0.16, note: null, instrument: 'chiptuneSnare', gain: 0.32 });
-        events.push({ beat: startBeat + 3.5, duration: 0.16, note: null, instrument: 'chiptuneSnare', gain: 0.36 });
+      if (item.bar === 7) {
+        [0, 0.5, 1, 1.25, 1.5, 1.75].forEach((off, si) => {
+          events.push({
+            beat: at(item.bar, off),
+            duration: 0.12,
+            note: null,
+            instrument: 'chiptuneSnare',
+            gain: 0.22 + si * 0.025,
+          });
+        });
       }
       continue;
     }
 
-    // 8비트 킥 & 스네어 패턴 (chiptuneKick / chiptuneSnare)
-    events.push({ beat: startBeat, duration: 0.18, note: null, instrument: 'chiptuneKick', gain: isFinalChorus ? 0.56 : 0.5 });
-    events.push({ beat: startBeat + 2, duration: 0.18, note: null, instrument: 'chiptuneKick', gain: isFinalChorus ? 0.52 : 0.46 });
-    if (isAnyChorus || isFanfare || isBuild) {
-      events.push({ beat: startBeat + 1.5, duration: 0.16, note: null, instrument: 'chiptuneKick', gain: 0.4 });
-      events.push({ beat: startBeat + 3.5, duration: 0.16, note: null, instrument: 'chiptuneKick', gain: 0.38 });
-    } else if (!isBridge2) {
-      events.push({ beat: startBeat + 2.5, duration: 0.16, note: null, instrument: 'chiptuneKick', gain: 0.36 });
+    // 7. 고속 2/4 보스 러시 킥(0박 강) & 스네어(1박 강)
+    events.push({
+      beat: startBeat,
+      duration: 0.16,
+      note: null,
+      instrument: 'chiptuneKick',
+      gain: isFinalHook ? 0.56 : 0.50,
+    });
+    events.push({
+      beat: at(item.bar, 1),
+      duration: 0.15,
+      note: null,
+      instrument: 'chiptuneSnare',
+      gain: isFinalHook ? 0.36 : 0.31,
+    });
+    if (isAnyHook || isFanfare || isBuild) {
+      events.push({ beat: at(item.bar, 1.5), duration: 0.14, note: null, instrument: 'chiptuneKick', gain: 0.38 });
     }
-
-    events.push({ beat: startBeat + 1, duration: 0.16, note: null, instrument: 'chiptuneSnare', gain: isFinalChorus ? 0.34 : 0.3 });
-    events.push({ beat: startBeat + 3, duration: 0.16, note: null, instrument: 'chiptuneSnare', gain: isFinalChorus ? 0.36 : 0.32 });
-
-    // 4마디 경계 8비트 스네어 필인
-    if (item.bar === 29 || item.bar === 37 || item.bar === 53) {
-      events.push({ beat: startBeat + 2.5, duration: 0.14, note: null, instrument: 'chiptuneSnare', gain: 0.28 });
-      events.push({ beat: startBeat + 3.5, duration: 0.14, note: null, instrument: 'chiptuneSnare', gain: 0.36 });
+    if (item.bar === 23 || item.bar === 45 || item.bar === 65 || item.bar === 95) {
+      events.push({ beat: at(item.bar, 1.25), duration: 0.1, note: null, instrument: 'chiptuneSnare', gain: 0.30 });
+      events.push({ beat: at(item.bar, 1.5), duration: 0.1, note: null, instrument: 'chiptuneSnare', gain: 0.33 });
+      events.push({ beat: at(item.bar, 1.75), duration: 0.1, note: null, instrument: 'chiptuneSnare', gain: 0.36 });
     }
   }
 
@@ -546,274 +349,145 @@ function buildSynthEvents(usedMelodyIndices) {
   return events;
 }
 
-// 4키 채보 (총 234개 노트, 보통 Lv.3, 통통 튀는 8비트 스타카토 위주, 교차 홀드·중복 0건)
-const NOTES = [
-  // 인트로 워밍업 (4~16박)
-  { beat: 4, lane: 0 },
-  { beat: 5, lane: 1 },
-  { beat: 5.5, lane: 2 },
-  { beat: 6.5, lane: 3 },
-  { beat: 8, lane: 1 },
-  { beat: 9, lane: 2 },
-  { beat: 10, lane: 3 },
-  { beat: 11, lane: 2 },
-  { beat: 12, lane: 1 },
-  { beat: 13, lane: 0 },
-  { beat: 14, lane: 2, length: 0.75 },
+// 4키 보통(Lv.3) 2/4 고속 아케이드 보스 러시 채보 (점프·연타·빠른 8/16분 버스트, 2박+ 여백 4회)
+const NOTES = [];
+function n(bar, beatInBar, lane, length) {
+  const item = { beat: at(bar, beatInBar), lane };
+  if (length) {
+    item.length = length;
+  }
+  NOTES.push(item);
+}
+function ch(bar, beatInBar, lane1, lane2, length) {
+  n(bar, beatInBar, lane1, length);
+  n(bar, beatInBar, lane2, length);
+}
 
-  // 스테이지 1 A 파트 (16~32박) - 경쾌한 스타카토 단타
-  { beat: 16, lane: 1 },
-  { beat: 16.5, lane: 2 },
-  { beat: 17, lane: 3 },
-  { beat: 18, lane: 2 },
-  { beat: 19, lane: 1 },
-  { beat: 20, lane: 0 },
-  { beat: 20.5, lane: 1 },
-  { beat: 21, lane: 2 },
-  { beat: 22, lane: 3 },
-  { beat: 23, lane: 2 },
-  { beat: 24, lane: 2 },
-  { beat: 24.5, lane: 1 },
-  { beat: 25, lane: 0 },
-  { beat: 26, lane: 1 },
-  { beat: 26.5, lane: 2 },
-  { beat: 27, lane: 3 },
-  { beat: 28, lane: 2 },
-  { beat: 29, lane: 1 },
-  { beat: 30, lane: 0, length: 0.75 },
+// 인트로 (마디 0~7, 2박+ 여백!)
+n(0, 0, 0); n(0, 1, 2); n(0, 1.5, 3);
+n(2, 0, 1); n(2, 1, 2);
+n(3, 0, 0, 1.0);
+n(4, 0, 2); n(4, 1, 1);
+n(5, 0, 3); n(5, 1, 2);
+n(6, 0, 0); n(6, 1, 2);
+n(7, 0, 1, 1.0);
 
-  // 스테이지 1 B 파트 (32~48박)
-  { beat: 32, lane: 1 },
-  { beat: 32.5, lane: 2 },
-  { beat: 33, lane: 3 },
-  { beat: 34, lane: 2 },
-  { beat: 34.5, lane: 1 },
-  { beat: 35, lane: 0 },
-  { beat: 36, lane: 1 },
-  { beat: 37, lane: 2 },
-  { beat: 38, lane: 3 },
-  { beat: 39, lane: 2 },
-  { beat: 40, lane: 2 },
-  { beat: 40.5, lane: 3 },
-  { beat: 41, lane: 2 },
-  { beat: 41.5, lane: 1 },
-  { beat: 42, lane: 0 },
-  { beat: 43, lane: 1 },
-  { beat: 44, lane: 0 },
-  { beat: 44, lane: 3 },
-  { beat: 45.5, lane: 2 },
-  { beat: 46, lane: 1, length: 1.0 },
+// 스테이지 1 보스 러시 A (마디 8~23)
+n(8, 0, 0); n(8, 0.5, 1); n(8, 1, 3);
+n(9, 0, 2); n(9, 1, 3);
+n(10, 0, 0); n(10, 0.5, 0); n(10, 1, 2);
+n(11, 0, 3); n(11, 1, 2);
+n(12, 0, 2); n(12, 0.5, 2); n(12, 1, 0);
+n(13, 0, 3); n(13, 1, 1); n(13, 1.5, 2);
+n(14, 0, 0); n(14, 1, 2);
+n(15, 0, 1, 1.0);
+n(16, 0, 3); n(16, 0.5, 2); n(16, 1, 0);
+n(17, 0, 2); n(17, 1, 1);
+n(18, 0, 1); n(18, 0.5, 3); n(18, 1, 2);
+n(19, 0, 0); n(19, 1, 3);
+n(20, 0, 3); n(20, 0.5, 1); n(20, 1, 2); n(20, 1.5, 0);
+n(21, 0, 2); n(21, 1, 1);
+n(22, 0, 3); n(22, 1, 1);
+n(23, 0, 0);
 
-  // 1절 프리코러스 (48~63박, 63.5~64박 0.5박 정적 브레이크!)
-  { beat: 48, lane: 0 },
-  { beat: 49, lane: 1 },
-  { beat: 49.5, lane: 2 },
-  { beat: 50, lane: 3 },
-  { beat: 52, lane: 3 },
-  { beat: 53, lane: 2 },
-  { beat: 53.5, lane: 1 },
-  { beat: 54, lane: 0 },
-  { beat: 56, lane: 1 },
-  { beat: 56.5, lane: 2 },
-  { beat: 57, lane: 3 },
-  { beat: 58, lane: 2 },
-  { beat: 58.5, lane: 1 },
-  { beat: 59, lane: 0 },
-  { beat: 60, lane: 0 },
-  { beat: 60.5, lane: 1 },
-  { beat: 61, lane: 2 },
-  { beat: 61.5, lane: 3 },
-  { beat: 62, lane: 1, length: 1.0 },
-  { beat: 62, lane: 2, length: 1.0 },
+// 빌드업 1 (마디 24~29, 마디 23->24 2박 여백 & 59~60박 정적!)
+n(24, 0, 0); n(24, 1, 2);
+n(25, 0, 3); n(25, 1, 2);
+n(26, 0, 0); n(26, 1, 3);
+n(27, 0, 2); n(27, 1, 1);
+n(28, 0, 3); n(28, 0.5, 1); n(28, 1, 2); n(28, 1.5, 0);
+ch(29, 0, 0, 3); ch(29, 0.5, 1, 2);
 
-  // 1절 코러스 (64~96박) - 아케이드 메인 후크
-  { beat: 64, lane: 0 },
-  { beat: 64, lane: 3 },
-  { beat: 65, lane: 2 },
-  { beat: 65.5, lane: 3 },
-  { beat: 66, lane: 1 },
-  { beat: 66.5, lane: 2 },
-  { beat: 67, lane: 0 },
-  { beat: 68, lane: 1 },
-  { beat: 69, lane: 2 },
-  { beat: 69.5, lane: 3 },
-  { beat: 70, lane: 2 },
-  { beat: 72, lane: 1 },
-  { beat: 72, lane: 2 },
-  { beat: 73, lane: 0 },
-  { beat: 73.5, lane: 1 },
-  { beat: 74, lane: 3 },
-  { beat: 74.5, lane: 2 },
-  { beat: 75, lane: 1 },
-  { beat: 76, lane: 2 },
-  { beat: 77, lane: 1 },
-  { beat: 78, lane: 0 },
-  { beat: 80, lane: 0 },
-  { beat: 80, lane: 2 },
-  { beat: 81, lane: 1 },
-  { beat: 81.5, lane: 2 },
-  { beat: 82, lane: 3 },
-  { beat: 82.5, lane: 2 },
-  { beat: 83, lane: 1 },
-  { beat: 84, lane: 0 },
-  { beat: 85, lane: 1 },
-  { beat: 85.5, lane: 2 },
-  { beat: 86, lane: 3 },
-  { beat: 88, lane: 0 },
-  { beat: 88, lane: 3 },
-  { beat: 89, lane: 2 },
-  { beat: 89.5, lane: 1 },
-  { beat: 90, lane: 0 },
-  { beat: 92, lane: 1 },
-  { beat: 92.5, lane: 2 },
-  { beat: 93, lane: 3 },
-  { beat: 94, lane: 2, length: 1.0 },
+// 보스 페이즈 1 메인 훅 (마디 30~45)
+ch(30, 0, 0, 3); n(30, 1, 2); n(30, 1.5, 3);
+n(31, 0, 2); n(31, 1, 0);
+n(32, 0, 3); n(32, 0.5, 2); n(32, 1, 0);
+n(33, 0, 2); n(33, 1, 2);
+ch(34, 0, 1, 3); n(34, 1, 0); n(34, 1.5, 1);
+n(35, 0, 3); n(35, 1, 2);
+n(36, 0, 0); n(36, 0.5, 2); n(36, 1, 3); n(36, 1.5, 2);
+n(37, 0, 0); n(37, 1, 2);
+ch(38, 0, 0, 2); n(38, 1, 3); n(38, 1.5, 2);
+n(39, 0, 0); n(39, 1, 2);
+n(40, 0, 3); n(40, 0.5, 3); n(40, 1, 1);
+n(41, 0, 0); n(41, 1, 2);
+ch(42, 0, 0, 3); n(42, 1, 1);
+n(43, 0, 3); n(43, 1, 0);
+n(44, 0, 2); n(44, 1, 1);
+n(45, 0, 3);
 
-  // 브릿지: 보스 조우 마이너 테마 (96~120박)
-  { beat: 96, lane: 0 },
-  { beat: 97, lane: 1 },
-  { beat: 98, lane: 2 },
-  { beat: 99, lane: 1 },
-  { beat: 100, lane: 0 },
-  { beat: 101, lane: 2 },
-  { beat: 102, lane: 3, length: 0.75 },
-  { beat: 104, lane: 1 },
-  { beat: 104.5, lane: 2 },
-  { beat: 105, lane: 3 },
-  { beat: 106, lane: 2 },
-  { beat: 108, lane: 0 },
-  { beat: 108.5, lane: 1 },
-  { beat: 109, lane: 2 },
-  { beat: 110, lane: 3, length: 0.75 },
-  { beat: 112, lane: 3 },
-  { beat: 112.5, lane: 2 },
-  { beat: 113, lane: 1 },
-  { beat: 113.5, lane: 0 },
-  { beat: 114, lane: 1 },
-  { beat: 116, lane: 0 },
-  { beat: 116.5, lane: 1 },
-  { beat: 117, lane: 2 },
-  { beat: 118, lane: 3, length: 1.0 },
+// 브릿지: 단조 보스 조우 (마디 46~53, 마디 45->46 & 48->49 2박 여백!)
+n(46, 0, 0, 1.0);
+n(47, 0, 2); n(47, 1, 1);
+n(48, 0, 3);
+n(49, 0, 1, 1.0);
+n(50, 0, 0); n(50, 1, 2);
+n(51, 0, 3, 1.0);
+n(52, 0, 1); n(52, 1, 2);
+n(53, 0, 0, 1.0);
 
-  // 스테이지 2 변주 (120~152박)
-  { beat: 120, lane: 0 },
-  { beat: 120, lane: 3 },
-  { beat: 121, lane: 2 },
-  { beat: 122, lane: 1 },
-  { beat: 123, lane: 2 },
-  { beat: 124, lane: 0 },
-  { beat: 125, lane: 1 },
-  { beat: 126, lane: 3 },
-  { beat: 128, lane: 3 },
-  { beat: 128.5, lane: 2 },
-  { beat: 129, lane: 1 },
-  { beat: 130, lane: 0 },
-  { beat: 131, lane: 2 },
-  { beat: 132, lane: 3 },
-  { beat: 133, lane: 2 },
-  { beat: 134, lane: 1 },
-  { beat: 136, lane: 0 },
-  { beat: 136.5, lane: 1 },
-  { beat: 137, lane: 2 },
-  { beat: 138, lane: 3 },
-  { beat: 139, lane: 1 },
-  { beat: 140, lane: 0 },
-  { beat: 141, lane: 2 },
-  { beat: 142, lane: 3 },
-  { beat: 144, lane: 2 },
-  { beat: 145, lane: 1 },
-  { beat: 146, lane: 0 },
-  { beat: 147, lane: 2 },
-  { beat: 148, lane: 0 },
-  { beat: 148, lane: 3 },
-  { beat: 149.5, lane: 2 },
-  { beat: 150, lane: 1, length: 1.0 },
+// 스테이지 2 스피드런 (마디 54~65)
+n(54, 0, 2); n(54, 0.5, 1); n(54, 1, 3);
+n(55, 0, 1); n(55, 0.5, 2); n(55, 1, 0);
+n(56, 0, 2); n(56, 0.5, 0); n(56, 1, 1); n(56, 1.5, 3);
+n(57, 0, 2); n(57, 1, 0);
+n(58, 0, 3); n(58, 0.5, 2); n(58, 1, 1);
+n(59, 0, 0); n(59, 1, 3);
+n(60, 0, 2); n(60, 0.5, 0); n(60, 1, 3);
+n(61, 0, 1); n(61, 1, 2);
+n(62, 0, 0); n(62, 0.5, 2); n(62, 1, 1);
+n(63, 0, 3); n(63, 1, 0);
+n(64, 0, 2); n(64, 0.5, 0); n(64, 1, 3);
+n(65, 0, 1);
 
-  // 파이널 빌드업 (152~167박, 167.5~168박 0.5박 정적 브레이크!)
-  { beat: 152, lane: 0, length: 1.0 },
-  { beat: 154, lane: 2, length: 1.0 },
-  { beat: 156, lane: 1, length: 1.0 },
-  { beat: 158, lane: 3, length: 1.0 },
-  { beat: 160, lane: 0 },
-  { beat: 160.5, lane: 1 },
-  { beat: 161, lane: 2 },
-  { beat: 161.5, lane: 3 },
-  { beat: 162, lane: 2, length: 1.0 },
-  { beat: 164, lane: 0 },
-  { beat: 164.5, lane: 1 },
-  { beat: 165, lane: 2 },
-  { beat: 165.5, lane: 3 },
-  { beat: 166, lane: 0, length: 1.0 },
-  { beat: 166, lane: 3, length: 1.0 },
+// 파이널 빌드업 (마디 66~71, 마디 65->66 2박 여백 & 143~144박 정적!)
+n(66, 0, 0); n(66, 1, 2);
+n(67, 0, 3); n(67, 1, 2);
+n(68, 0, 0); n(68, 0.5, 2); n(68, 1, 3); n(68, 1.5, 1);
+n(69, 0, 0); n(69, 1, 3);
+n(70, 0, 1); n(70, 0.25, 2); n(70, 0.5, 0); n(70, 0.75, 2);
+n(70, 1, 3); n(70, 1.5, 2);
+ch(71, 0, 0, 3); ch(71, 0.5, 1, 2);
 
-  // 파이널 스테이지 클라이막스 (168~200박) - D 메이저(+2반음 전조!) 동시타 & 고속 계단
-  { beat: 168, lane: 0 },
-  { beat: 168, lane: 3 },
-  { beat: 169, lane: 2 },
-  { beat: 169.5, lane: 3 },
-  { beat: 170, lane: 1 },
-  { beat: 170.5, lane: 2 },
-  { beat: 171, lane: 0 },
-  { beat: 172, lane: 1 },
-  { beat: 172, lane: 3 },
-  { beat: 173, lane: 2 },
-  { beat: 173.5, lane: 3 },
-  { beat: 174, lane: 2 },
-  { beat: 176, lane: 0 },
-  { beat: 176, lane: 2 },
-  { beat: 177, lane: 3 },
-  { beat: 177.5, lane: 2 },
-  { beat: 178, lane: 1 },
-  { beat: 178.5, lane: 0 },
-  { beat: 179, lane: 2 },
-  { beat: 180, lane: 1 },
-  { beat: 180, lane: 3 },
-  { beat: 181, lane: 2 },
-  { beat: 182, lane: 0 },
-  { beat: 184, lane: 0 },
-  { beat: 184, lane: 3 },
-  { beat: 185, lane: 2 },
-  { beat: 185.5, lane: 1 },
-  { beat: 186, lane: 0 },
-  { beat: 186.5, lane: 1 },
-  { beat: 187, lane: 2 },
-  { beat: 188, lane: 1 },
-  { beat: 188, lane: 3 },
-  { beat: 189, lane: 2 },
-  { beat: 189.5, lane: 3 },
-  { beat: 190, lane: 2 },
-  { beat: 192, lane: 0 },
-  { beat: 192, lane: 3 },
-  { beat: 193, lane: 2 },
-  { beat: 193.5, lane: 1 },
-  { beat: 194, lane: 0 },
-  { beat: 196, lane: 1 },
-  { beat: 196.5, lane: 2 },
-  { beat: 197, lane: 3 },
-  { beat: 198, lane: 1, length: 1.25 },
-  { beat: 198, lane: 2, length: 1.25 },
+// 파이널 보스 클라이막스 (마디 72~95, C -> D 전조!)
+ch(72, 0, 0, 3); n(72, 1, 1); n(72, 1.5, 2);
+n(73, 0, 2); n(73, 1, 0);
+n(74, 0, 3); n(74, 0.5, 2); n(74, 1, 0);
+n(75, 0, 2); n(75, 1, 2);
+ch(76, 0, 1, 3); n(76, 1, 0); n(76, 1.5, 1);
+n(77, 0, 3); n(77, 1, 2);
+n(78, 0, 0); n(78, 0.5, 2); n(78, 1, 3); n(78, 1.5, 2);
+n(79, 0, 0); n(79, 1, 3);
+ch(80, 0, 0, 2); n(80, 1, 3); n(80, 1.5, 2);
+n(81, 0, 0); n(81, 1, 2);
+n(82, 0, 3); n(82, 0.5, 3); n(82, 1, 1);
+n(83, 0, 0); n(83, 1, 2);
+ch(84, 0, 0, 3); n(84, 1, 1);
+n(85, 0, 3); n(85, 1, 0);
+n(86, 0, 2); n(86, 1, 1);
+n(87, 0, 3, 1.0);
+n(88, 0, 0); n(88, 0.5, 2); n(88, 1, 3);
+n(89, 0, 1); n(89, 1, 2);
+n(90, 0, 2); n(90, 0.5, 0); n(90, 1, 1);
+n(91, 0, 3); n(91, 1, 0);
+n(92, 0, 0); n(92, 0.25, 2); n(92, 0.5, 3); n(92, 0.75, 2);
+n(92, 1, 0); n(92, 1.5, 3);
+n(93, 0, 2); n(93, 1, 1);
+n(94, 0, 3); n(94, 1, 1);
+n(95, 0, 0);
 
-  // 스테이지 클리어 팡파르 & 엔딩 (200~218.5박)
-  { beat: 200, lane: 0 },
-  { beat: 201, lane: 1 },
-  { beat: 202, lane: 3 },
-  { beat: 204, lane: 2 },
-  { beat: 205, lane: 1 },
-  { beat: 206, lane: 0 },
-  { beat: 208, lane: 0 },
-  { beat: 209, lane: 2 },
-  { beat: 210, lane: 3 },
-  { beat: 212, lane: 3 },
-  { beat: 213, lane: 2 },
-  { beat: 214, lane: 1 },
-  { beat: 215, lane: 0 },
-  { beat: 216, lane: 0, length: 2.5 },
-  { beat: 216, lane: 3, length: 2.5 },
-];
+// 스테이지 클리어 팡파르 & 엔딩 (마디 96~103, 마디 95->96 2박 여백!)
+n(96, 0, 0); n(96, 1, 2);
+n(97, 0, 3, 1.0);
+n(98, 0, 1); n(98, 1, 2);
+n(99, 0, 0, 1.0);
+n(100, 0, 2); n(100, 1, 1);
+n(101, 0, 3); n(101, 0.5, 2); n(101, 1, 1);
+ch(102, 0, 0, 3, 2.0);
 
-// 현재 박자의 코드에서 메인 음과 어울리는 화음 음정 선택
+// 현재 2/4 마디 코드에서 메인 음과 어울리는 보조 화음 음정 선택
 function getHarmonyNote(beat, primaryNote) {
-  const bar = Math.floor(beat / 4);
+  const bar = Math.floor(beat / BAR_BEATS);
   const progressionItem = PROGRESSION.find((item) => item.bar === bar)
     || PROGRESSION[PROGRESSION.length - 1];
   const chord = CHORDS[progressionItem.chord];
@@ -825,10 +499,10 @@ function getHarmonyNote(beat, primaryNote) {
       return candidate;
     }
   }
-  return chord.arp[1] || 'F#5';
+  return chord.arp[1] || 'E4';
 }
 
-// 멜로디 이벤트를 채보 노트의 키음으로 매핑 (섹션별 악기 전환 반영)
+// 멜로디 이벤트를 채보 노트의 키음으로 매핑 (100% 칩튠 악기 유지)
 function attachKeySounds(rawNotes, melodyEvents) {
   const melodyByBeat = new Map();
   melodyEvents.forEach((ev, index) => {
@@ -857,7 +531,7 @@ function attachKeySounds(rawNotes, melodyEvents) {
         note: ev.note,
         instrument: ev.instrument || KEY_INSTRUMENT,
         durationBeat: isHold ? note.length : ev.duration,
-        gain: Math.min(0.42, (ev.gain || 0.28) * 1.35),
+        gain: Math.min(0.42, (ev.gain || 0.28) * 1.32),
       };
     } else if (candidates.length > 0) {
       const primaryEv = candidates[0].ev;
@@ -866,7 +540,7 @@ function attachKeySounds(rawNotes, melodyEvents) {
         note: getHarmonyNote(note.beat, primaryEv.note),
         instrument: primaryEv.instrument || KEY_INSTRUMENT,
         durationBeat: isHold ? note.length : primaryEv.duration,
-        gain: Math.min(0.42, (primaryEv.gain || 0.28) * 1.2),
+        gain: Math.min(0.42, (primaryEv.gain || 0.28) * 1.18),
       };
     } else {
       sound = {
@@ -896,6 +570,8 @@ export const retroArcade = {
   title: '픽셀 드림',
   subtitle: 'Pixel Dream',
   artist: 'Antigravity Synth',
+  category: 'original',
+  tag: '8비트 보스 러시',
   bpm: BPM,
   difficulty: '보통',
   level: 3,

@@ -10,6 +10,8 @@ const AUDIO_PROFILE = {
   lowShelfGainDb: 4.5,
   highShelfGainDb: 2.4,
   compThreshold: -6,
+  drumKit: 'orchestra',
+  hitSoundStyle: 'crisp',
 };
 
 // 반음 전조 유틸리티
@@ -190,113 +192,113 @@ function buildMelodyEvents() {
   };
 
   // [1악장] 바로크 토카타 서주 (0~16박): 파이프오르간 + 쳄발로
-  push(0, 1.5, 'D5', 'organ', 0.32);
-  push(1.5, 0.45, 'F5', 'organ', 0.3);
-  push(2, 1.0, 'A5', 'organ', 0.32);
-  push(3, 0.9, 'D6', 'organ', 0.34);
-  push(4, 0.9, 'D5', 'harpsichord', 0.32);
-  push(5, 0.9, 'F5', 'harpsichord', 0.32);
-  push(6, 0.9, 'Bb5', 'harpsichord', 0.34);
-  push(7, 0.9, 'A5', 'harpsichord', 0.32);
-  push(8, 0.9, 'G5', 'harpsichord', 0.32);
-  push(9, 0.9, 'Bb5', 'harpsichord', 0.34);
-  push(10, 1.4, 'G5', 'harpsichord', 0.34);
-  push(12, 0.45, 'A5', 'harpsichord', 0.34);
-  push(13, 0.45, 'G5', 'harpsichord', 0.32);
-  push(13.5, 0.45, 'F5', 'harpsichord', 0.32);
-  push(14, 0.24, 'E5', 'harpsichord', 0.32);
-  push(14.25, 0.24, 'C#5', 'harpsichord', 0.32);
-  push(14.5, 0.24, 'E5', 'harpsichord', 0.34);
-  push(14.75, 0.24, 'G5', 'harpsichord', 0.34);
-  push(15, 0.9, 'A5', 'violin', 0.36);
+  push(0, 1.5, 'D4', 'organ', 0.32);
+  push(1.5, 0.45, 'F4', 'organ', 0.3);
+  push(2, 1.0, 'A4', 'organ', 0.32);
+  push(3, 0.9, 'D5', 'organ', 0.34);
+  push(4, 0.9, 'D4', 'harpsichord', 0.32);
+  push(5, 0.9, 'F4', 'harpsichord', 0.32);
+  push(6, 0.9, 'Bb4', 'harpsichord', 0.34);
+  push(7, 0.9, 'A4', 'harpsichord', 0.32);
+  push(8, 0.9, 'G4', 'harpsichord', 0.32);
+  push(9, 0.9, 'Bb4', 'harpsichord', 0.34);
+  push(10, 1.4, 'G4', 'harpsichord', 0.34);
+  push(12, 0.45, 'A4', 'harpsichord', 0.34);
+  push(13, 0.45, 'G4', 'harpsichord', 0.32);
+  push(13.5, 0.45, 'F4', 'harpsichord', 0.32);
+  push(14, 0.24, 'E4', 'harpsichord', 0.32);
+  push(14.25, 0.24, 'C#4', 'harpsichord', 0.32);
+  push(14.5, 0.24, 'E4', 'harpsichord', 0.34);
+  push(14.75, 0.24, 'G4', 'harpsichord', 0.34);
+  push(15, 0.9, 'A4', 'violin', 0.36);
 
   // [1악장] 제1주제 (16~32박): 바이올린 비르투오소 속주
-  push(16, 0.45, 'D6', 'violin', 0.36);
-  push(16.5, 0.45, 'A5', 'violin', 0.32);
-  push(17, 0.45, 'F5', 'violin', 0.32);
-  push(17.5, 0.45, 'A5', 'violin', 0.32);
-  push(18, 0.24, 'D6', 'violin', 0.34);
-  push(18.25, 0.24, 'C6', 'violin', 0.32);
-  push(18.5, 0.24, 'Bb5', 'violin', 0.32);
-  push(18.75, 0.24, 'A5', 'violin', 0.32);
-  push(19, 0.9, 'G5', 'violin', 0.34);
-  push(20, 0.9, 'C6', 'violin', 0.34);
-  push(21, 0.9, 'G5', 'violin', 0.32);
-  push(22, 0.45, 'C6', 'violin', 0.34);
-  push(22.5, 0.45, 'B5', 'violin', 0.32);
-  push(23, 0.45, 'A5', 'violin', 0.32);
-  push(23.5, 0.45, 'G5', 'violin', 0.32);
-  push(24, 0.45, 'Bb5', 'violin', 0.36);
-  push(24.5, 0.45, 'F5', 'violin', 0.32);
-  push(25, 0.45, 'D5', 'violin', 0.32);
-  push(25.5, 0.45, 'F5', 'violin', 0.32);
-  push(26, 0.24, 'Bb5', 'violin', 0.34);
-  push(26.25, 0.24, 'A5', 'violin', 0.32);
-  push(26.5, 0.24, 'G5', 'violin', 0.32);
-  push(26.75, 0.24, 'F5', 'violin', 0.32);
-  push(27, 0.9, 'E5', 'violin', 0.34);
-  push(28, 0.9, 'A5', 'violin', 0.34);
-  push(29, 0.9, 'E5', 'violin', 0.32);
-  push(30, 1.4, 'A5', 'violin', 0.36);
+  push(16, 0.45, 'D5', 'violin', 0.36);
+  push(16.5, 0.45, 'A4', 'violin', 0.32);
+  push(17, 0.45, 'F4', 'violin', 0.32);
+  push(17.5, 0.45, 'A4', 'violin', 0.32);
+  push(18, 0.24, 'D5', 'violin', 0.34);
+  push(18.25, 0.24, 'C5', 'violin', 0.32);
+  push(18.5, 0.24, 'Bb4', 'violin', 0.32);
+  push(18.75, 0.24, 'A4', 'violin', 0.32);
+  push(19, 0.9, 'G4', 'violin', 0.34);
+  push(20, 0.9, 'C5', 'violin', 0.34);
+  push(21, 0.9, 'G4', 'violin', 0.32);
+  push(22, 0.45, 'C5', 'violin', 0.34);
+  push(22.5, 0.45, 'B4', 'violin', 0.32);
+  push(23, 0.45, 'A4', 'violin', 0.32);
+  push(23.5, 0.45, 'G4', 'violin', 0.32);
+  push(24, 0.45, 'Bb4', 'violin', 0.36);
+  push(24.5, 0.45, 'F4', 'violin', 0.32);
+  push(25, 0.45, 'D4', 'violin', 0.32);
+  push(25.5, 0.45, 'F4', 'violin', 0.32);
+  push(26, 0.24, 'Bb4', 'violin', 0.34);
+  push(26.25, 0.24, 'A4', 'violin', 0.32);
+  push(26.5, 0.24, 'G4', 'violin', 0.32);
+  push(26.75, 0.24, 'F4', 'violin', 0.32);
+  push(27, 0.9, 'E4', 'violin', 0.34);
+  push(28, 0.9, 'A4', 'violin', 0.34);
+  push(29, 0.9, 'E4', 'violin', 0.32);
+  push(30, 1.4, 'A4', 'violin', 0.36);
 
   // [1악장] 제2주제 (32~48박): 쳄발로와 바이올린의 바로크 대화
-  push(32, 0.45, 'C6', 'harpsichord', 0.34);
-  push(32.5, 0.45, 'A5', 'harpsichord', 0.32);
-  push(33, 0.9, 'F5', 'harpsichord', 0.32);
-  push(34, 0.9, 'C6', 'violin', 0.34);
-  push(35, 0.9, 'D6', 'violin', 0.34);
-  push(36, 0.9, 'C6', 'harpsichord', 0.34);
-  push(37, 0.9, 'A5', 'harpsichord', 0.32);
-  push(38, 0.9, 'G5', 'violin', 0.32);
-  push(39, 0.9, 'C6', 'violin', 0.34);
-  push(40, 0.45, 'D6', 'violin', 0.36);
-  push(41, 0.45, 'Bb5', 'violin', 0.32);
-  push(41.5, 0.45, 'A5', 'violin', 0.32);
-  push(42, 0.9, 'F5', 'violin', 0.32);
-  push(43, 0.9, 'D6', 'violin', 0.34);
-  push(44, 0.24, 'C#6', 'harpsichord', 0.34);
-  push(44.25, 0.24, 'B5', 'harpsichord', 0.32);
-  push(44.5, 0.24, 'A5', 'harpsichord', 0.32);
-  push(44.75, 0.24, 'G5', 'harpsichord', 0.32);
-  push(45, 0.9, 'E5', 'violin', 0.32);
-  push(46, 1.4, 'A5', 'violin', 0.36);
+  push(32, 0.45, 'C5', 'harpsichord', 0.34);
+  push(32.5, 0.45, 'A4', 'harpsichord', 0.32);
+  push(33, 0.9, 'F4', 'harpsichord', 0.32);
+  push(34, 0.9, 'C5', 'violin', 0.34);
+  push(35, 0.9, 'D5', 'violin', 0.34);
+  push(36, 0.9, 'C5', 'harpsichord', 0.34);
+  push(37, 0.9, 'A4', 'harpsichord', 0.32);
+  push(38, 0.9, 'G4', 'violin', 0.32);
+  push(39, 0.9, 'C5', 'violin', 0.34);
+  push(40, 0.45, 'D5', 'violin', 0.36);
+  push(41, 0.45, 'Bb4', 'violin', 0.32);
+  push(41.5, 0.45, 'A4', 'violin', 0.32);
+  push(42, 0.9, 'F4', 'violin', 0.32);
+  push(43, 0.9, 'D5', 'violin', 0.34);
+  push(44, 0.24, 'C#5', 'harpsichord', 0.34);
+  push(44.25, 0.24, 'B4', 'harpsichord', 0.32);
+  push(44.5, 0.24, 'A4', 'harpsichord', 0.32);
+  push(44.75, 0.24, 'G4', 'harpsichord', 0.32);
+  push(45, 0.9, 'E4', 'violin', 0.32);
+  push(46, 1.4, 'A4', 'violin', 0.36);
 
   // [1악장] 1차 빌드업 카덴차 (48~64박, 63.5~64박 0.5박 완전 무음!)
-  push(48, 0.45, 'Bb5', 'violin', 0.34);
-  push(49, 0.45, 'A5', 'violin', 0.32);
-  push(49.5, 0.45, 'G5', 'violin', 0.32);
-  push(50, 0.24, 'G5', 'violin', 0.34);
-  push(50.25, 0.24, 'A5', 'violin', 0.34);
-  push(50.5, 0.24, 'Bb5', 'violin', 0.34);
-  push(50.75, 0.24, 'C6', 'violin', 0.36);
-  push(51, 0.9, 'D6', 'violin', 0.36);
-  push(52, 0.9, 'A5', 'violin', 0.34);
-  push(53, 0.9, 'F5', 'violin', 0.32);
-  push(54, 0.24, 'A5', 'violin', 0.34);
-  push(54.25, 0.24, 'Bb5', 'violin', 0.34);
-  push(54.5, 0.24, 'A5', 'violin', 0.34);
-  push(54.75, 0.24, 'G5', 'violin', 0.34);
-  push(55, 0.9, 'F5', 'violin', 0.34);
-  push(56, 0.9, 'Bb5', 'violin', 0.34);
-  push(57, 0.9, 'G5', 'violin', 0.32);
-  push(58, 0.45, 'D5', 'violin', 0.32);
-  push(58.5, 0.45, 'F5', 'violin', 0.34);
-  push(59, 0.45, 'Bb5', 'violin', 0.36);
-  push(59.5, 0.45, 'D6', 'violin', 0.36);
+  push(48, 0.45, 'Bb4', 'violin', 0.34);
+  push(49, 0.45, 'A4', 'violin', 0.32);
+  push(49.5, 0.45, 'G4', 'violin', 0.32);
+  push(50, 0.24, 'G4', 'violin', 0.34);
+  push(50.25, 0.24, 'A4', 'violin', 0.34);
+  push(50.5, 0.24, 'Bb4', 'violin', 0.34);
+  push(50.75, 0.24, 'C5', 'violin', 0.36);
+  push(51, 0.9, 'D5', 'violin', 0.36);
+  push(52, 0.9, 'A4', 'violin', 0.34);
+  push(53, 0.9, 'F4', 'violin', 0.32);
+  push(54, 0.24, 'A4', 'violin', 0.34);
+  push(54.25, 0.24, 'Bb4', 'violin', 0.34);
+  push(54.5, 0.24, 'A4', 'violin', 0.34);
+  push(54.75, 0.24, 'G4', 'violin', 0.34);
+  push(55, 0.9, 'F4', 'violin', 0.34);
+  push(56, 0.9, 'Bb4', 'violin', 0.34);
+  push(57, 0.9, 'G4', 'violin', 0.32);
+  push(58, 0.45, 'D4', 'violin', 0.32);
+  push(58.5, 0.45, 'F4', 'violin', 0.34);
+  push(59, 0.45, 'Bb4', 'violin', 0.36);
+  push(59.5, 0.45, 'D5', 'violin', 0.36);
   // 60~63.25: 초절기교 16분 상승 후 63.5~64박 완전 무음!
-  push(60, 0.24, 'C#6', 'violin', 0.36);
-  push(60.25, 0.24, 'B5', 'violin', 0.34);
-  push(60.5, 0.24, 'A5', 'violin', 0.34);
-  push(60.75, 0.24, 'G5', 'violin', 0.34);
-  push(61, 0.24, 'A5', 'violin', 0.36);
-  push(61.25, 0.24, 'B5', 'violin', 0.36);
-  push(61.5, 0.24, 'C#6', 'violin', 0.38);
-  push(61.75, 0.24, 'D6', 'violin', 0.38);
-  push(62, 0.24, 'E6', 'violin', 0.38);
-  push(62.25, 0.24, 'F6', 'violin', 0.38);
-  push(62.5, 0.24, 'G6', 'violin', 0.4);
-  push(62.75, 0.24, 'A6', 'violin', 0.4);
-  push(63, 0.4, 'E6', 'brass', 0.42);
+  push(60, 0.24, 'C#5', 'violin', 0.36);
+  push(60.25, 0.24, 'B4', 'violin', 0.34);
+  push(60.5, 0.24, 'A4', 'violin', 0.34);
+  push(60.75, 0.24, 'G4', 'violin', 0.34);
+  push(61, 0.24, 'A4', 'violin', 0.36);
+  push(61.25, 0.24, 'B4', 'violin', 0.36);
+  push(61.5, 0.24, 'C#5', 'violin', 0.38);
+  push(61.75, 0.24, 'D5', 'violin', 0.38);
+  push(62, 0.24, 'E5', 'violin', 0.38);
+  push(62.25, 0.24, 'F5', 'violin', 0.38);
+  push(62.5, 0.24, 'G5', 'violin', 0.4);
+  push(62.75, 0.24, 'A5', 'violin', 0.4);
+  push(63, 0.4, 'E5', 'organ', 0.42);
   // 63.5~64박 완전 무음 브레이크!
 
   // 파가니니 폭풍 클라이맥스 빌더 (8마디 = 32박, 파이널은 +2 반음 Em 전조 + 옥타브 더블링!)
@@ -311,219 +313,219 @@ function buildMelodyEvents() {
           baseBeat + off,
           dur,
           t(transposeNote(note, -12)),
-          isFinal ? 'brass' : 'harpsichord',
+          isFinal ? 'organ' : 'harpsichord',
           Math.min(0.34, g * 0.8),
         );
       }
     };
 
     // 마디 0 (Dm / Em)
-    addHit(0, 0.45, 'D6', 'violin', 1.08, true);
-    addHit(0.5, 0.45, 'A5', 'violin', 0.98);
-    addHit(1, 0.45, 'F5', 'violin', 0.98);
-    addHit(1.5, 0.45, 'A5', 'violin', 0.98);
-    addHit(2, 0.24, 'D6', 'violin', 1.02);
-    addHit(2.25, 0.24, 'E6', 'violin', 1.04);
-    addHit(2.5, 0.24, 'F6', 'violin', 1.06);
-    addHit(2.75, 0.24, 'E6', 'violin', 1.04);
-    addHit(3, 0.45, 'D6', 'violin', 1.04);
-    addHit(3.5, 0.45, 'A5', 'violin', 1.0);
+    addHit(0, 0.45, 'D5', 'violin', 1.08, true);
+    addHit(0.5, 0.45, 'A4', 'violin', 0.98);
+    addHit(1, 0.45, 'F4', 'violin', 0.98);
+    addHit(1.5, 0.45, 'A4', 'violin', 0.98);
+    addHit(2, 0.24, 'D5', 'violin', 1.02);
+    addHit(2.25, 0.24, 'E5', 'violin', 1.04);
+    addHit(2.5, 0.24, 'F5', 'violin', 1.06);
+    addHit(2.75, 0.24, 'E5', 'violin', 1.04);
+    addHit(3, 0.45, 'D5', 'violin', 1.04);
+    addHit(3.5, 0.45, 'A4', 'violin', 1.0);
 
     // 마디 1 (Bb / C)
-    addHit(4, 0.45, 'D6', 'violin', 1.08, true);
-    addHit(4.5, 0.45, 'C6', 'violin', 1.0);
-    addHit(5, 0.45, 'Bb5', 'violin', 1.0);
-    addHit(5.5, 0.45, 'A5', 'violin', 0.98);
-    addHit(6, 0.24, 'Bb5', 'violin', 1.02);
-    addHit(6.25, 0.24, 'A5', 'violin', 1.0);
-    addHit(6.5, 0.24, 'G5', 'violin', 1.0);
-    addHit(6.75, 0.24, 'F5', 'violin', 1.0);
-    addHit(7, 0.9, 'D5', 'violin', 1.02);
+    addHit(4, 0.45, 'D5', 'violin', 1.08, true);
+    addHit(4.5, 0.45, 'C5', 'violin', 1.0);
+    addHit(5, 0.45, 'Bb4', 'violin', 1.0);
+    addHit(5.5, 0.45, 'A4', 'violin', 0.98);
+    addHit(6, 0.24, 'Bb4', 'violin', 1.02);
+    addHit(6.25, 0.24, 'A4', 'violin', 1.0);
+    addHit(6.5, 0.24, 'G4', 'violin', 1.0);
+    addHit(6.75, 0.24, 'F4', 'violin', 1.0);
+    addHit(7, 0.9, 'D4', 'violin', 1.02);
 
     // 마디 2 (F / G)
-    addHit(8, 0.45, 'C6', 'violin', 1.08, true);
-    addHit(9, 0.9, 'A5', 'violin', 1.0);
-    addHit(10, 0.45, 'C6', 'violin', 1.02);
-    addHit(10.5, 0.45, 'D6', 'violin', 1.04);
-    addHit(11, 0.9, 'F6', 'violin', 1.06);
+    addHit(8, 0.45, 'C5', 'violin', 1.08, true);
+    addHit(9, 0.9, 'A4', 'violin', 1.0);
+    addHit(10, 0.45, 'C5', 'violin', 1.02);
+    addHit(10.5, 0.45, 'D5', 'violin', 1.04);
+    addHit(11, 0.9, 'F5', 'violin', 1.06);
 
     // 마디 3 (C / D)
-    addHit(12, 0.45, 'E6', 'violin', 1.08, isFinal);
-    addHit(12.5, 0.45, 'C6', 'violin', 1.0);
-    addHit(13, 0.45, 'G5', 'violin', 1.0);
-    addHit(13.5, 0.45, 'C6', 'violin', 1.02);
-    addHit(14, 0.45, 'E6', 'violin', 1.06);
-    addHit(14.5, 0.45, 'D6', 'violin', 1.02);
-    addHit(15, 0.9, 'G6', 'violin', 1.08);
+    addHit(12, 0.45, 'E5', 'violin', 1.08, isFinal);
+    addHit(12.5, 0.45, 'C5', 'violin', 1.0);
+    addHit(13, 0.45, 'G4', 'violin', 1.0);
+    addHit(13.5, 0.45, 'C5', 'violin', 1.02);
+    addHit(14, 0.45, 'E5', 'violin', 1.06);
+    addHit(14.5, 0.45, 'D5', 'violin', 1.02);
+    addHit(15, 0.9, 'G5', 'violin', 1.08);
 
     // 마디 4 (Gm7 / Am7): 16분 트릴!
-    addHit(16, 0.45, 'Bb5', 'violin', 1.08, true);
-    addHit(16.5, 0.45, 'D6', 'violin', 1.02);
-    addHit(17, 0.45, 'G5', 'violin', 1.0);
-    addHit(17.5, 0.45, 'Bb5', 'violin', 1.02);
-    addHit(18, 0.24, 'G5', 'violin', 1.04);
-    addHit(18.25, 0.24, 'A5', 'violin', 1.04);
-    addHit(18.5, 0.24, 'Bb5', 'violin', 1.06);
-    addHit(18.75, 0.24, 'A5', 'violin', 1.04);
-    addHit(19, 0.45, 'G5', 'violin', 1.02);
-    addHit(19.5, 0.45, 'F5', 'violin', 1.02);
+    addHit(16, 0.45, 'Bb4', 'violin', 1.08, true);
+    addHit(16.5, 0.45, 'D5', 'violin', 1.02);
+    addHit(17, 0.45, 'G4', 'violin', 1.0);
+    addHit(17.5, 0.45, 'Bb4', 'violin', 1.02);
+    addHit(18, 0.24, 'G4', 'violin', 1.04);
+    addHit(18.25, 0.24, 'A4', 'violin', 1.04);
+    addHit(18.5, 0.24, 'Bb4', 'violin', 1.06);
+    addHit(18.75, 0.24, 'A4', 'violin', 1.04);
+    addHit(19, 0.45, 'G4', 'violin', 1.02);
+    addHit(19.5, 0.45, 'F4', 'violin', 1.02);
 
     // 마디 5 (Dm / Em)
-    addHit(20, 0.45, 'A5', 'violin', 1.08, true);
-    addHit(20.5, 0.45, 'D6', 'violin', 1.04);
-    addHit(21, 0.45, 'A5', 'violin', 1.0);
-    addHit(21.5, 0.45, 'F5', 'violin', 1.0);
-    addHit(22, 0.24, 'A5', 'violin', 1.04);
-    addHit(22.25, 0.24, 'Bb5', 'violin', 1.04);
-    addHit(22.5, 0.24, 'C6', 'violin', 1.06);
-    addHit(22.75, 0.24, 'D6', 'violin', 1.08);
-    addHit(23, 0.9, 'F6', 'violin', 1.08);
+    addHit(20, 0.45, 'A4', 'violin', 1.08, true);
+    addHit(20.5, 0.45, 'D5', 'violin', 1.04);
+    addHit(21, 0.45, 'A4', 'violin', 1.0);
+    addHit(21.5, 0.45, 'F4', 'violin', 1.0);
+    addHit(22, 0.24, 'A4', 'violin', 1.04);
+    addHit(22.25, 0.24, 'Bb4', 'violin', 1.04);
+    addHit(22.5, 0.24, 'C5', 'violin', 1.06);
+    addHit(22.75, 0.24, 'D5', 'violin', 1.08);
+    addHit(23, 0.9, 'F5', 'violin', 1.08);
 
     // 마디 6 (Bb / C)
-    addHit(24, 0.45, 'D6', 'violin', 1.08, true);
-    addHit(24.5, 0.45, 'Bb5', 'violin', 1.02);
-    addHit(25, 0.45, 'F5', 'violin', 1.0);
-    addHit(25.5, 0.45, 'Bb5', 'violin', 1.02);
-    addHit(26, 0.45, 'D6', 'violin', 1.04);
-    addHit(26.5, 0.45, 'C6', 'violin', 1.04);
-    addHit(27, 0.45, 'Bb5', 'violin', 1.04);
-    addHit(27.5, 0.45, 'A5', 'violin', 1.02);
+    addHit(24, 0.45, 'D5', 'violin', 1.08, true);
+    addHit(24.5, 0.45, 'Bb4', 'violin', 1.02);
+    addHit(25, 0.45, 'F4', 'violin', 1.0);
+    addHit(25.5, 0.45, 'Bb4', 'violin', 1.02);
+    addHit(26, 0.45, 'D5', 'violin', 1.04);
+    addHit(26.5, 0.45, 'C5', 'violin', 1.04);
+    addHit(27, 0.45, 'Bb4', 'violin', 1.04);
+    addHit(27.5, 0.45, 'A4', 'violin', 1.02);
 
     // 마디 7 (A7 / B7): 파가니니 16분 대폭주!
-    addHit(28, 0.24, 'C#6', 'violin', 1.08, true);
-    addHit(28.25, 0.24, 'E6', 'violin', 1.06);
-    addHit(28.5, 0.24, 'C#6', 'violin', 1.06);
-    addHit(28.75, 0.24, 'A5', 'violin', 1.04);
-    addHit(29, 0.45, 'G5', 'violin', 1.02);
-    addHit(29.5, 0.45, 'E5', 'violin', 1.02);
-    addHit(30, 0.24, 'A5', 'violin', 1.06);
-    addHit(30.25, 0.24, 'C#6', 'violin', 1.06);
-    addHit(30.5, 0.24, 'E6', 'violin', 1.08);
-    addHit(30.75, 0.24, 'G6', 'violin', 1.1);
-    addHit(31, 0.9, 'E6', 'brass', 1.1, isFinal);
+    addHit(28, 0.24, 'C#5', 'violin', 1.08, true);
+    addHit(28.25, 0.24, 'E5', 'violin', 1.06);
+    addHit(28.5, 0.24, 'C#5', 'violin', 1.06);
+    addHit(28.75, 0.24, 'A4', 'violin', 1.04);
+    addHit(29, 0.45, 'G4', 'violin', 1.02);
+    addHit(29.5, 0.45, 'E4', 'violin', 1.02);
+    addHit(30, 0.24, 'A4', 'violin', 1.06);
+    addHit(30.25, 0.24, 'C#5', 'violin', 1.06);
+    addHit(30.5, 0.24, 'E5', 'violin', 1.08);
+    addHit(30.75, 0.24, 'G5', 'violin', 1.1);
+    addHit(31, 0.9, 'E5', 'organ', 1.1, isFinal);
   };
 
   // [1악장] 1차 파가니니 폭풍 (64~96박, Dm)
   addStormPhrase(64, 0, false);
 
   // [2악장] 브릿지 (96~144박): 파이프오르간(organ) + 합창단(choir) 천상의 정적!
-  push(96, 1.8, 'D6', 'organ', 0.32);
-  push(98, 1.5, 'A5', 'organ', 0.3);
-  push(100, 1.8, 'Bb5', 'choir', 0.32);
-  push(102, 0.9, 'G5', 'choir', 0.3);
-  push(103, 0.9, 'D5', 'choir', 0.3);
-  push(104, 1.8, 'C6', 'organ', 0.32);
-  push(106, 1.5, 'F5', 'organ', 0.3);
-  push(108, 0.9, 'G5', 'choir', 0.3);
-  push(109, 0.9, 'C6', 'choir', 0.32);
-  push(110, 1.5, 'G5', 'choir', 0.32);
+  push(96, 1.8, 'D5', 'organ', 0.32);
+  push(98, 1.5, 'A4', 'organ', 0.3);
+  push(100, 1.8, 'Bb4', 'choir', 0.32);
+  push(102, 0.9, 'G4', 'choir', 0.3);
+  push(103, 0.9, 'D4', 'choir', 0.3);
+  push(104, 1.8, 'C5', 'organ', 0.32);
+  push(106, 1.5, 'F4', 'organ', 0.3);
+  push(108, 0.9, 'G4', 'choir', 0.3);
+  push(109, 0.9, 'C5', 'choir', 0.32);
+  push(110, 1.5, 'G4', 'choir', 0.32);
 
-  push(112, 0.9, 'Bb5', 'organ', 0.32);
-  push(113, 0.45, 'A5', 'organ', 0.3);
-  push(113.5, 0.45, 'G5', 'organ', 0.3);
-  push(114, 0.9, 'Bb5', 'organ', 0.32);
-  push(115, 0.9, 'D6', 'organ', 0.34);
-  push(116, 0.9, 'A5', 'choir', 0.32);
-  push(117, 0.9, 'F5', 'choir', 0.3);
-  push(118, 0.9, 'D6', 'choir', 0.32);
-  push(119, 0.9, 'A5', 'choir', 0.3);
-  push(120, 0.9, 'Bb5', 'organ', 0.32);
-  push(121, 0.9, 'D6', 'organ', 0.34);
-  push(122, 0.9, 'Bb5', 'organ', 0.32);
-  push(123, 0.9, 'F5', 'organ', 0.3);
-  push(124, 0.45, 'E5', 'harpsichord', 0.32);
-  push(124.5, 0.45, 'A5', 'harpsichord', 0.32);
-  push(125, 0.45, 'C#6', 'harpsichord', 0.34);
-  push(125.5, 0.45, 'E6', 'harpsichord', 0.36);
-  push(126, 1.5, 'C#6', 'organ', 0.34);
+  push(112, 0.9, 'Bb4', 'organ', 0.32);
+  push(113, 0.45, 'A4', 'organ', 0.3);
+  push(113.5, 0.45, 'G4', 'organ', 0.3);
+  push(114, 0.9, 'Bb4', 'organ', 0.32);
+  push(115, 0.9, 'D5', 'organ', 0.34);
+  push(116, 0.9, 'A4', 'choir', 0.32);
+  push(117, 0.9, 'F4', 'choir', 0.3);
+  push(118, 0.9, 'D5', 'choir', 0.32);
+  push(119, 0.9, 'A4', 'choir', 0.3);
+  push(120, 0.9, 'Bb4', 'organ', 0.32);
+  push(121, 0.9, 'D5', 'organ', 0.34);
+  push(122, 0.9, 'Bb4', 'organ', 0.32);
+  push(123, 0.9, 'F4', 'organ', 0.3);
+  push(124, 0.45, 'E4', 'harpsichord', 0.32);
+  push(124.5, 0.45, 'A4', 'harpsichord', 0.32);
+  push(125, 0.45, 'C#5', 'harpsichord', 0.34);
+  push(125.5, 0.45, 'E5', 'harpsichord', 0.36);
+  push(126, 1.5, 'C#5', 'organ', 0.34);
 
   // [2악장] 새벽의 상승 (128~144박): 합창단 + 바이올린 복귀
-  push(128, 0.9, 'F6', 'choir', 0.34);
-  push(129, 0.9, 'A5', 'choir', 0.32);
-  push(130, 0.9, 'C6', 'choir', 0.34);
-  push(131, 0.9, 'F6', 'choir', 0.36);
-  push(132, 0.9, 'E6', 'choir', 0.36);
-  push(133, 0.9, 'C6', 'choir', 0.34);
-  push(134, 0.45, 'G5', 'violin', 0.34);
-  push(134.5, 0.45, 'C6', 'violin', 0.34);
-  push(135, 0.9, 'E6', 'violin', 0.36);
-  push(136, 0.9, 'D6', 'violin', 0.36);
-  push(137, 0.9, 'Bb5', 'violin', 0.34);
-  push(138, 0.9, 'C6', 'violin', 0.34);
-  push(139, 0.9, 'D6', 'violin', 0.36);
-  push(140, 0.9, 'C#6', 'brass', 0.38);
-  push(141, 0.9, 'E5', 'violin', 0.34);
-  push(142, 0.24, 'A5', 'violin', 0.36);
-  push(142.25, 0.24, 'B5', 'violin', 0.36);
-  push(142.5, 0.24, 'C#6', 'violin', 0.36);
-  push(142.75, 0.24, 'D6', 'violin', 0.38);
-  push(143, 0.9, 'E6', 'violin', 0.38);
+  push(128, 0.9, 'F5', 'choir', 0.34);
+  push(129, 0.9, 'A4', 'choir', 0.32);
+  push(130, 0.9, 'C5', 'choir', 0.34);
+  push(131, 0.9, 'F5', 'choir', 0.36);
+  push(132, 0.9, 'E5', 'choir', 0.36);
+  push(133, 0.9, 'C5', 'choir', 0.34);
+  push(134, 0.45, 'G4', 'violin', 0.34);
+  push(134.5, 0.45, 'C5', 'violin', 0.34);
+  push(135, 0.9, 'E5', 'violin', 0.36);
+  push(136, 0.9, 'D5', 'violin', 0.36);
+  push(137, 0.9, 'Bb4', 'violin', 0.34);
+  push(138, 0.9, 'C5', 'violin', 0.34);
+  push(139, 0.9, 'D5', 'violin', 0.36);
+  push(140, 0.9, 'C#5', 'organ', 0.38);
+  push(141, 0.9, 'E4', 'violin', 0.34);
+  push(142, 0.24, 'A4', 'violin', 0.36);
+  push(142.25, 0.24, 'B4', 'violin', 0.36);
+  push(142.5, 0.24, 'C#5', 'violin', 0.36);
+  push(142.75, 0.24, 'D5', 'violin', 0.38);
+  push(143, 0.9, 'E5', 'violin', 0.38);
 
   // [3악장] 바이올린 카덴차 (144~160박)
-  push(144, 0.45, 'D6', 'violin', 0.38);
-  push(144.5, 0.45, 'A5', 'violin', 0.34);
-  push(145, 0.45, 'F5', 'violin', 0.34);
-  push(145.5, 0.45, 'A5', 'violin', 0.34);
-  push(146, 0.24, 'F6', 'violin', 0.38);
-  push(146.25, 0.24, 'E6', 'violin', 0.36);
-  push(146.5, 0.24, 'D6', 'violin', 0.36);
-  push(146.75, 0.24, 'C6', 'violin', 0.36);
-  push(147, 0.9, 'A5', 'violin', 0.36);
-  push(148, 0.45, 'Bb5', 'violin', 0.38);
-  push(149, 0.45, 'D5', 'violin', 0.34);
-  push(149.5, 0.45, 'G5', 'violin', 0.34);
-  push(150, 0.45, 'Bb5', 'violin', 0.36);
-  push(150.5, 0.45, 'D6', 'violin', 0.38);
-  push(151, 0.9, 'Bb5', 'violin', 0.36);
-  push(152, 0.9, 'G5', 'violin', 0.36);
-  push(153, 0.9, 'C6', 'violin', 0.36);
-  push(154, 0.24, 'G6', 'violin', 0.38);
-  push(154.25, 0.24, 'F6', 'violin', 0.36);
-  push(154.5, 0.24, 'E6', 'violin', 0.36);
-  push(154.75, 0.24, 'D6', 'violin', 0.36);
-  push(155, 0.9, 'C6', 'violin', 0.36);
-  push(156, 0.45, 'F6', 'violin', 0.38);
-  push(157, 0.9, 'C6', 'violin', 0.36);
-  push(158, 0.9, 'A5', 'violin', 0.36);
-  push(159, 0.9, 'F6', 'violin', 0.38);
+  push(144, 0.45, 'D5', 'violin', 0.38);
+  push(144.5, 0.45, 'A4', 'violin', 0.34);
+  push(145, 0.45, 'F4', 'violin', 0.34);
+  push(145.5, 0.45, 'A4', 'violin', 0.34);
+  push(146, 0.24, 'F5', 'violin', 0.38);
+  push(146.25, 0.24, 'E5', 'violin', 0.36);
+  push(146.5, 0.24, 'D5', 'violin', 0.36);
+  push(146.75, 0.24, 'C5', 'violin', 0.36);
+  push(147, 0.9, 'A4', 'violin', 0.36);
+  push(148, 0.45, 'Bb4', 'violin', 0.38);
+  push(149, 0.45, 'D4', 'violin', 0.34);
+  push(149.5, 0.45, 'G4', 'violin', 0.34);
+  push(150, 0.45, 'Bb4', 'violin', 0.36);
+  push(150.5, 0.45, 'D5', 'violin', 0.38);
+  push(151, 0.9, 'Bb4', 'violin', 0.36);
+  push(152, 0.9, 'G4', 'violin', 0.36);
+  push(153, 0.9, 'C5', 'violin', 0.36);
+  push(154, 0.24, 'G5', 'violin', 0.38);
+  push(154.25, 0.24, 'F5', 'violin', 0.36);
+  push(154.5, 0.24, 'E5', 'violin', 0.36);
+  push(154.75, 0.24, 'D5', 'violin', 0.36);
+  push(155, 0.9, 'C5', 'violin', 0.36);
+  push(156, 0.45, 'F5', 'violin', 0.38);
+  push(157, 0.9, 'C5', 'violin', 0.36);
+  push(158, 0.9, 'A4', 'violin', 0.36);
+  push(159, 0.9, 'F5', 'violin', 0.38);
 
   // [3악장] 파이널 4마디 빌드업 (160~176박, 175.5~176박 0.5박 완전 무음!)
-  push(160, 0.45, 'D6', 'violin', 0.38);
-  push(160.5, 0.45, 'F5', 'violin', 0.34);
-  push(161, 0.45, 'Bb5', 'violin', 0.36);
-  push(161.5, 0.45, 'F5', 'violin', 0.34);
-  push(162, 0.24, 'F6', 'violin', 0.38);
-  push(162.25, 0.24, 'E6', 'violin', 0.36);
-  push(162.5, 0.24, 'D6', 'violin', 0.36);
-  push(162.75, 0.24, 'C6', 'violin', 0.36);
-  push(163, 0.9, 'Bb5', 'violin', 0.36);
-  push(164, 0.9, 'G5', 'violin', 0.36);
-  push(165, 0.9, 'D6', 'violin', 0.38);
-  push(166, 0.9, 'F6', 'violin', 0.38);
-  push(167, 0.9, 'Bb5', 'violin', 0.36);
-  push(168, 0.45, 'D6', 'violin', 0.38);
-  push(168.5, 0.45, 'F5', 'violin', 0.34);
-  push(169, 0.45, 'A5', 'violin', 0.36);
-  push(169.5, 0.45, 'D6', 'violin', 0.38);
-  push(170, 0.24, 'F6', 'violin', 0.38);
-  push(170.25, 0.24, 'E6', 'violin', 0.38);
-  push(170.5, 0.24, 'D6', 'violin', 0.36);
-  push(170.75, 0.24, 'C6', 'violin', 0.36);
-  push(171, 0.9, 'D6', 'violin', 0.38);
+  push(160, 0.45, 'D5', 'violin', 0.38);
+  push(160.5, 0.45, 'F4', 'violin', 0.34);
+  push(161, 0.45, 'Bb4', 'violin', 0.36);
+  push(161.5, 0.45, 'F4', 'violin', 0.34);
+  push(162, 0.24, 'F5', 'violin', 0.38);
+  push(162.25, 0.24, 'E5', 'violin', 0.36);
+  push(162.5, 0.24, 'D5', 'violin', 0.36);
+  push(162.75, 0.24, 'C5', 'violin', 0.36);
+  push(163, 0.9, 'Bb4', 'violin', 0.36);
+  push(164, 0.9, 'G4', 'violin', 0.36);
+  push(165, 0.9, 'D5', 'violin', 0.38);
+  push(166, 0.9, 'F5', 'violin', 0.38);
+  push(167, 0.9, 'Bb4', 'violin', 0.36);
+  push(168, 0.45, 'D5', 'violin', 0.38);
+  push(168.5, 0.45, 'F4', 'violin', 0.34);
+  push(169, 0.45, 'A4', 'violin', 0.36);
+  push(169.5, 0.45, 'D5', 'violin', 0.38);
+  push(170, 0.24, 'F5', 'violin', 0.38);
+  push(170.25, 0.24, 'E5', 'violin', 0.38);
+  push(170.5, 0.24, 'D5', 'violin', 0.36);
+  push(170.75, 0.24, 'C5', 'violin', 0.36);
+  push(171, 0.9, 'D5', 'violin', 0.38);
   // 172~175.25: 초절기교 16분 질주 -> 175.5~176박 완전 무음 브레이크!
-  push(172, 0.24, 'C#6', 'violin', 0.38);
-  push(172.25, 0.24, 'E6', 'violin', 0.38);
-  push(172.5, 0.24, 'A5', 'violin', 0.36);
-  push(172.75, 0.24, 'C#6', 'violin', 0.38);
-  push(173, 0.24, 'E6', 'violin', 0.38);
-  push(173.25, 0.24, 'G6', 'violin', 0.4);
-  push(173.5, 0.24, 'E6', 'violin', 0.38);
-  push(173.75, 0.24, 'C#6', 'violin', 0.38);
-  push(174, 0.24, 'A5', 'violin', 0.38);
-  push(174.25, 0.24, 'B5', 'violin', 0.38);
-  push(174.5, 0.24, 'C#6', 'violin', 0.4);
-  push(174.75, 0.24, 'D6', 'violin', 0.4);
-  push(175, 0.4, 'E6', 'brass', 0.42);
+  push(172, 0.24, 'C#5', 'violin', 0.38);
+  push(172.25, 0.24, 'E5', 'violin', 0.38);
+  push(172.5, 0.24, 'A4', 'violin', 0.36);
+  push(172.75, 0.24, 'C#5', 'violin', 0.38);
+  push(173, 0.24, 'E5', 'violin', 0.38);
+  push(173.25, 0.24, 'G5', 'violin', 0.4);
+  push(173.5, 0.24, 'E5', 'violin', 0.38);
+  push(173.75, 0.24, 'C#5', 'violin', 0.38);
+  push(174, 0.24, 'A4', 'violin', 0.38);
+  push(174.25, 0.24, 'B4', 'violin', 0.38);
+  push(174.5, 0.24, 'C#5', 'violin', 0.4);
+  push(174.75, 0.24, 'D5', 'violin', 0.4);
+  push(175, 0.4, 'E5', 'organ', 0.42);
   // 175.5~176박 완전 무음 브레이크!
 
   // [최종 악장] Dm -> Em (+2 반음 전조!) 바이올린 초절기교 + 합창 + 브라스 + 오르간! (176~208박)
@@ -531,51 +533,51 @@ function buildMelodyEvents() {
 
   // [코다 & 피날레] 성스러운 승천 + E장조 피카르디 종지! (208~240박, +2 반음 전조)
   const tf = (n) => transposeNote(n, 2);
-  push(208, 0.45, tf('D6'), 'violin', 0.4);
-  push(208, 0.45, tf('D5'), 'brass', 0.32);
-  push(209, 0.9, tf('F5'), 'violin', 0.34);
-  push(210, 0.9, tf('D6'), 'violin', 0.36);
-  push(211, 0.9, tf('C6'), 'violin', 0.36);
-  push(212, 0.9, tf('Bb5'), 'violin', 0.36);
-  push(213, 0.9, tf('F6'), 'violin', 0.38);
-  push(214, 0.9, tf('Bb5'), 'violin', 0.36);
-  push(215, 0.9, tf('A5'), 'violin', 0.34);
-  push(216, 0.45, tf('C6'), 'violin', 0.38);
-  push(217, 0.9, tf('E6'), 'violin', 0.38);
-  push(218, 0.45, tf('G5'), 'violin', 0.34);
-  push(218.5, 0.45, tf('A5'), 'violin', 0.34);
-  push(219, 0.9, tf('C6'), 'violin', 0.36);
-  push(220, 0.45, tf('D6'), 'violin', 0.38);
-  push(220.5, 0.45, tf('C6'), 'violin', 0.36);
-  push(221, 0.45, tf('A5'), 'violin', 0.36);
-  push(221.5, 0.45, tf('F5'), 'violin', 0.34);
-  push(222, 1.4, tf('D6'), 'violin', 0.38);
+  push(208, 0.45, tf('D5'), 'violin', 0.4);
+  push(208, 0.45, tf('D4'), 'organ', 0.32);
+  push(209, 0.9, tf('F4'), 'violin', 0.34);
+  push(210, 0.9, tf('D5'), 'violin', 0.36);
+  push(211, 0.9, tf('C5'), 'violin', 0.36);
+  push(212, 0.9, tf('Bb4'), 'violin', 0.36);
+  push(213, 0.9, tf('F5'), 'violin', 0.38);
+  push(214, 0.9, tf('Bb4'), 'violin', 0.36);
+  push(215, 0.9, tf('A4'), 'violin', 0.34);
+  push(216, 0.45, tf('C5'), 'violin', 0.38);
+  push(217, 0.9, tf('E5'), 'violin', 0.38);
+  push(218, 0.45, tf('G4'), 'violin', 0.34);
+  push(218.5, 0.45, tf('A4'), 'violin', 0.34);
+  push(219, 0.9, tf('C5'), 'violin', 0.36);
+  push(220, 0.45, tf('D5'), 'violin', 0.38);
+  push(220.5, 0.45, tf('C5'), 'violin', 0.36);
+  push(221, 0.45, tf('A4'), 'violin', 0.36);
+  push(221.5, 0.45, tf('F4'), 'violin', 0.34);
+  push(222, 1.4, tf('D5'), 'violin', 0.38);
 
   // 피날레 (224~236박)
-  push(224, 0.45, tf('Bb5'), 'violin', 0.38);
-  push(224.5, 0.45, tf('D6'), 'violin', 0.36);
-  push(225, 0.45, tf('F6'), 'violin', 0.38);
-  push(225.5, 0.45, tf('D6'), 'violin', 0.36);
-  push(226, 0.45, tf('Bb5'), 'violin', 0.36);
-  push(226.5, 0.45, tf('D6'), 'violin', 0.36);
-  push(227, 0.9, tf('F6'), 'violin', 0.38);
-  push(228, 0.45, tf('G6'), 'violin', 0.4);
-  push(229, 0.9, tf('D6'), 'violin', 0.38);
-  push(230, 0.9, tf('F6'), 'violin', 0.38);
-  push(231, 0.9, tf('G6'), 'violin', 0.4);
-  push(232, 0.24, tf('E6'), 'violin', 0.38);
-  push(232.25, 0.24, tf('D6'), 'violin', 0.38);
-  push(232.5, 0.24, tf('C#6'), 'violin', 0.38);
-  push(232.75, 0.24, tf('B5'), 'violin', 0.36);
-  push(233, 0.24, tf('A5'), 'violin', 0.36);
-  push(233.25, 0.24, tf('B5'), 'violin', 0.38);
-  push(233.5, 0.24, tf('C#6'), 'violin', 0.38);
-  push(233.75, 0.24, tf('D6'), 'violin', 0.38);
-  push(234, 0.9, tf('C#6'), 'brass', 0.4);
-  push(235, 0.9, tf('E6'), 'brass', 0.42);
+  push(224, 0.45, tf('Bb4'), 'violin', 0.38);
+  push(224.5, 0.45, tf('D5'), 'violin', 0.36);
+  push(225, 0.45, tf('F5'), 'violin', 0.38);
+  push(225.5, 0.45, tf('D5'), 'violin', 0.36);
+  push(226, 0.45, tf('Bb4'), 'violin', 0.36);
+  push(226.5, 0.45, tf('D5'), 'violin', 0.36);
+  push(227, 0.9, tf('F5'), 'violin', 0.38);
+  push(228, 0.45, tf('G5'), 'violin', 0.4);
+  push(229, 0.9, tf('D5'), 'violin', 0.38);
+  push(230, 0.9, tf('F5'), 'violin', 0.38);
+  push(231, 0.9, tf('G5'), 'violin', 0.4);
+  push(232, 0.24, tf('E5'), 'violin', 0.38);
+  push(232.25, 0.24, tf('D5'), 'violin', 0.38);
+  push(232.5, 0.24, tf('C#5'), 'violin', 0.38);
+  push(232.75, 0.24, tf('B4'), 'violin', 0.36);
+  push(233, 0.24, tf('A4'), 'violin', 0.36);
+  push(233.25, 0.24, tf('B4'), 'violin', 0.38);
+  push(233.5, 0.24, tf('C#5'), 'violin', 0.38);
+  push(233.75, 0.24, tf('D5'), 'violin', 0.38);
+  push(234, 0.9, tf('C#5'), 'organ', 0.4);
+  push(235, 0.9, tf('E5'), 'organ', 0.42);
   // 마지막 마디 59 (236박): 찬란한 E장조 피카르디 종지! (D6+2=E6, F#5+2=G#5!)
-  push(236, 3.6, tf('D6'), 'violin', 0.42);
-  push(236, 3.6, tf('F#5'), 'brass', 0.36);
+  push(236, 3.6, tf('D5'), 'violin', 0.42);
+  push(236, 3.6, tf('F#4'), 'organ', 0.36);
 
   return events;
 }
@@ -645,7 +647,7 @@ function buildSynthEvents(usedMelodyIndices) {
       for (const note of chord.choir) {
         events.push({ beat: startBeat, duration: 3.9, note, instrument: 'choir', gain: 0.18 });
       }
-      events.push({ beat: startBeat, duration: 3.8, note: chord.bass, instrument: 'bass', gain: 0.4 });
+      events.push({ beat: startBeat, duration: 3.8, note: chord.bass, instrument: 'organ', gain: 0.42 });
       events.push({ beat: startBeat, duration: 0.9, note: chord.timpani, instrument: 'drum', gain: 0.58 });
       continue;
     }
@@ -658,7 +660,7 @@ function buildSynthEvents(usedMelodyIndices) {
       for (const note of chord.choir) {
         events.push({ beat: startBeat, duration: 3.8, note, instrument: 'choir', gain: 0.15 });
       }
-      events.push({ beat: startBeat, duration: 3.8, note: chord.bass, instrument: 'bass', gain: 0.24 });
+      events.push({ beat: startBeat, duration: 3.8, note: chord.bass, instrument: 'organ', gain: 0.28 });
       continue;
     }
 
@@ -712,17 +714,17 @@ function buildSynthEvents(usedMelodyIndices) {
     }
     if (isFinal || isFinale) {
       for (const note of chord.choir) {
-        events.push({ beat: startBeat, duration: 1.4, note, instrument: 'brass', gain: 0.13 });
-        events.push({ beat: startBeat + 2, duration: 1.4, note, instrument: 'brass', gain: 0.12 });
+        events.push({ beat: startBeat, duration: 1.4, note, instrument: 'strings', gain: 0.14 });
+        events.push({ beat: startBeat + 2, duration: 1.4, note, instrument: 'strings', gain: 0.13 });
       }
     }
 
     // 3. 묵직한 첼로/콘트라베이스
     if (isHigh || isCadenza) {
-      events.push({ beat: startBeat, duration: 1.4, note: chord.bass, instrument: 'bass', gain: 0.36 });
-      events.push({ beat: startBeat + 2, duration: 1.4, note: chord.bass, instrument: 'bass', gain: 0.34 });
+      events.push({ beat: startBeat, duration: 1.4, note: chord.bass, instrument: 'organ', gain: 0.38 });
+      events.push({ beat: startBeat + 2, duration: 1.4, note: chord.bass, instrument: 'organ', gain: 0.36 });
     } else {
-      events.push({ beat: startBeat, duration: activeBeats - 0.2, note: chord.bass, instrument: 'bass', gain: 0.3 });
+      events.push({ beat: startBeat, duration: activeBeats - 0.2, note: chord.bass, instrument: 'organ', gain: 0.33 });
     }
 
     // 4. 팀파니 (빌드업 4->8->16분 가속 롤 + 0.5박 무음 브레이크!)
@@ -999,12 +1001,12 @@ function buildNotes() {
   addStormChart(64, false);
 
   // [2악장] 브릿지 (96~144박): 파이프오르간+합창단 정적 롱노트 대비
-  add(96, 3, 1.75);
-  add(98, 1, 1.75);
-  add(100, 2, 1.75);
+  add(96, 3, 1.5);
+  add(98, 1, 1.5);
+  add(100, 2, 1.5);
   add(102, 0, 1.5);
-  add(104, 2, 1.75);
-  add(106, 0, 1.75);
+  add(104, 2, 1.5);
+  add(106, 0, 1.5);
   add(108, 1, 1.5);
   add(110, 3, 1.5);
 
@@ -1152,7 +1154,261 @@ function buildNotes() {
   return notes;
 }
 
-const NOTES = buildNotes();
+// 멜로디 음정 도약과 롱노트 릴리즈 여유(0.25박)를 반영한 레인 다양화
+function diversifyNoteLanes(rawNotes, melodyEvents) {
+  const noteSemitones = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const toMidi = (noteName) => {
+    if (!noteName || typeof noteName !== 'string') return null;
+    const match = /^([A-G])([#b]?)(-?\d)$/.exec(noteName.trim());
+    if (!match) return null;
+    let semi = noteSemitones[match[1]];
+    if (match[2] === '#') semi += 1;
+    else if (match[2] === 'b') semi -= 1;
+    return (Number(match[3]) + 1) * 12 + semi;
+  };
+
+  const releaseGap = 0.25;
+  const eps = 1e-6;
+  const melodyByBeat = new Map();
+  for (const ev of melodyEvents) {
+    if (!ev || typeof ev.beat !== 'number' || !ev.note) continue;
+    const key = ev.beat.toFixed(4);
+    if (!melodyByBeat.has(key)) {
+      melodyByBeat.set(key, ev.note);
+    }
+  }
+
+  const groups = [];
+  const groupByBeat = new Map();
+  rawNotes.forEach((note, idx) => {
+    const key = note.beat.toFixed(4);
+    let grp = groupByBeat.get(key);
+    if (!grp) {
+      grp = { beat: note.beat, key, items: [] };
+      groupByBeat.set(key, grp);
+      groups.push(grp);
+    }
+    grp.items.push({ note, idx });
+  });
+  groups.sort((a, b) => a.beat - b.beat);
+
+  const chordPairs = [
+    [0, 2],
+    [1, 3],
+    [0, 3],
+    [0, 2],
+    [1, 3],
+    [0, 1],
+    [2, 3],
+    [1, 2],
+  ];
+
+  const holdEndByLane = [-Infinity, -Infinity, -Infinity, -Infinity];
+  const result = rawNotes.map((note) => ({ ...note }));
+  let prevLane = null;
+  let prev2Lane = null;
+  let prevMidi = null;
+  let prevBeat = -Infinity;
+  let repeatCount = 0;
+  let consecutiveStep1 = 0;
+  let chordPairIdx = 0;
+  let lastChordKey = '';
+  let lastDir = 1;
+
+  for (let gi = 0; gi < groups.length; gi += 1) {
+    const grp = groups[gi];
+    const midi = toMidi(melodyByBeat.get(grp.key));
+    const freeLanes = [];
+    for (let l = 0; l < 4; l += 1) {
+      if (grp.beat >= holdEndByLane[l] + releaseGap - eps) {
+        freeLanes.push(l);
+      }
+    }
+
+    if (grp.items.length === 1) {
+      const { note, idx } = grp.items[0];
+      const beatGap = grp.beat - prevBeat;
+      let lane;
+
+      if (freeLanes.length === 0) {
+        let bestLane = 0;
+        for (let l = 1; l < 4; l += 1) {
+          if (holdEndByLane[l] < holdEndByLane[bestLane]) bestLane = l;
+        }
+        lane = bestLane;
+      } else if (prevLane === null) {
+        const initTarget = midi !== null ? Math.max(0, Math.min(3, Math.floor((midi - 60) / 5))) : 1;
+        lane = freeLanes.includes(initTarget) ? initTarget : freeLanes[0];
+      } else {
+        const delta = midi !== null && prevMidi !== null ? midi - prevMidi : 0;
+        const absDelta = Math.abs(delta);
+        const dir = delta > 0 ? 1 : delta < 0 ? -1 : lastDir;
+        if (delta !== 0) lastDir = dir;
+
+        const maxRepeat = 6 <= 2 && beatGap < 0.75 ? 2 : 3;
+        let preferredDist = 1;
+        let desiredCandidates = [];
+        const wouldPingPong = (cand) => (
+          prev2Lane !== null
+          && cand === prev2Lane
+          && Math.abs(prevLane - prev2Lane) === 1
+        );
+
+        if (absDelta === 0 && midi !== null && prevMidi !== null) {
+          if (repeatCount < maxRepeat && freeLanes.includes(prevLane)) {
+            desiredCandidates = [prevLane];
+          } else {
+            preferredDist = 2;
+            desiredCandidates = [
+              prevLane + 2 * dir,
+              prevLane - 2 * dir,
+              prevLane + dir,
+              prevLane - dir,
+              3 - prevLane,
+            ];
+          }
+        } else if (absDelta <= 2) {
+          const targetStep1 = prevLane + dir;
+          const breakMonotony = consecutiveStep1 >= 3 || wouldPingPong(targetStep1);
+          if (breakMonotony) {
+            preferredDist = 2;
+            desiredCandidates = [
+              prevLane + 2 * dir,
+              prevLane - 2 * dir,
+              prevLane + 3 * dir,
+              prevLane - 3 * dir,
+              prevLane + dir,
+              prevLane - dir,
+            ];
+          } else {
+            desiredCandidates = [
+              targetStep1,
+              prevLane - dir,
+              prevLane + 2 * dir,
+              prevLane - 2 * dir,
+            ];
+          }
+        } else if (absDelta <= 5) {
+          const preferTwo = absDelta >= 5 || (absDelta === 4 && gi % 2 === 0) || (absDelta === 3 && gi % 3 === 0);
+          if (preferTwo) {
+            preferredDist = 2;
+            desiredCandidates = [
+              prevLane + 2 * dir,
+              prevLane - 2 * dir,
+              prevLane + 3 * dir,
+              prevLane - 3 * dir,
+              prevLane + dir,
+              prevLane - dir,
+            ];
+          } else {
+            desiredCandidates = [
+              prevLane + dir,
+              prevLane + 2 * dir,
+              prevLane - dir,
+              prevLane - 2 * dir,
+            ];
+          }
+        } else {
+          const canJump3 = prevLane === 0 || prevLane === 3;
+          const preferThree = canJump3 && absDelta >= 6;
+          preferredDist = preferThree ? 3 : 2;
+          if (preferThree) {
+            desiredCandidates = [
+              prevLane === 0 ? 3 : 0,
+              prevLane + 2 * dir,
+              prevLane - 2 * dir,
+              prevLane + dir,
+              prevLane - dir,
+            ];
+          } else {
+            desiredCandidates = [
+              prevLane + 2 * dir,
+              prevLane - 2 * dir,
+              prevLane === 0 ? 3 : prevLane === 3 ? 0 : prevLane + 2 * dir,
+              prevLane + dir,
+              prevLane - dir,
+            ];
+          }
+        }
+
+        lane = null;
+        for (const cand of desiredCandidates) {
+          if (cand >= 0 && cand <= 3 && freeLanes.includes(cand)) {
+            lane = cand;
+            break;
+          }
+        }
+        if (lane === null) {
+          lane = freeLanes.slice().sort((a, b) => {
+            const da = Math.abs(Math.abs(a - prevLane) - preferredDist);
+            const db = Math.abs(Math.abs(b - prevLane) - preferredDist);
+            return da - db;
+          })[0];
+        }
+      }
+
+      if (prevLane !== null) {
+        const moved = Math.abs(lane - prevLane);
+        if (moved === 0) {
+          repeatCount += 1;
+          consecutiveStep1 = 0;
+        } else {
+          repeatCount = 1;
+          consecutiveStep1 = moved === 1 ? consecutiveStep1 + 1 : 0;
+        }
+      } else {
+        repeatCount = 1;
+        consecutiveStep1 = 0;
+      }
+
+      result[idx].lane = lane;
+      if (typeof note.length === 'number' && note.length > 0) {
+        holdEndByLane[lane] = grp.beat + note.length;
+      }
+      prev2Lane = prevLane;
+      prevLane = lane;
+      if (midi !== null) prevMidi = midi;
+      prevBeat = grp.beat;
+    } else {
+      const pairPool = [];
+      for (let k = 0; k < chordPairs.length; k += 1) {
+        const pair = chordPairs[(chordPairIdx + k) % chordPairs.length];
+        if (freeLanes.includes(pair[0]) && freeLanes.includes(pair[1])) {
+          pairPool.push(pair);
+        }
+      }
+      let chosen = pairPool.find((pair) => `${pair[0]}-${pair[1]}` !== lastChordKey) || pairPool[0];
+      if (!chosen) {
+        if (freeLanes.length >= 2) {
+          chosen = [freeLanes[0], freeLanes[freeLanes.length - 1]];
+        } else {
+          const sorted = [0, 1, 2, 3].sort((a, b) => holdEndByLane[a] - holdEndByLane[b]);
+          chosen = [sorted[0], sorted[1]].sort((a, b) => a - b);
+        }
+      }
+      chordPairIdx = (chordPairIdx + 1) % chordPairs.length;
+      lastChordKey = `${chosen[0]}-${chosen[1]}`;
+
+      grp.items.forEach(({ note, idx }, j) => {
+        const lane = chosen[j % chosen.length];
+        result[idx].lane = lane;
+        if (typeof note.length === 'number' && note.length > 0) {
+          holdEndByLane[lane] = grp.beat + note.length;
+        }
+      });
+      prev2Lane = null;
+      prevLane = gi % 2 === 0 ? chosen[0] : chosen[1];
+      if (midi !== null) prevMidi = midi;
+      prevBeat = grp.beat;
+      repeatCount = 0;
+      consecutiveStep1 = 0;
+    }
+  }
+
+  return result;
+}
+
+const NOTES = diversifyNoteLanes(buildNotes(), MELODY_EVENTS);
 
 function getHarmonyNote(beat, primaryNote) {
   const bar = Math.floor(beat / 4);
@@ -1238,6 +1494,8 @@ export const celestialConcerto = {
   title: '천상의 협주곡',
   subtitle: 'Celestial Concerto',
   artist: 'Antigravity Synth',
+  category: 'original',
+  tag: '협주곡 최종악장',
   bpm: BPM,
   difficulty: '어려움',
   level: 6,

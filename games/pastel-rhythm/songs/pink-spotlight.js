@@ -1,87 +1,89 @@
-// 핑크 스포트라이트 - 청량한 K-POP 신스팝/시티팝 댄스 오리지널 곡 및 4키 채보 (풀버전)
+// 핑크 스포트라이트 - 128 BPM 808 트랩 하프타임 <-> K-POP 더블타임 전환 팝 및 4키 채보
 
-const BPM = 116;
-const DURATION_SEC = 104;
+const BPM = 128;
+const BAR_BEATS = 4;
+const DURATION_SEC = 99;
 const KEY_INSTRUMENT = 'synthBrass';
-const PREVIEW_START_BEAT = 52;
+const PREVIEW_START_BEAT = 60;
 
-// K-POP 신스팝 전용 오디오 프로파일 (단단한 저역 펀치, 선명한 고역, 깔끔한 공간감)
+// 808 트랩 팝 전용 오디오 프로파일 (묵직한 808 서브와 선명한 크리스프 키음)
 const AUDIO_PROFILE = {
-  reverbReturn: 0.22,
-  lowShelfGainDb: 4.2,
-  highShelfGainDb: 2.6,
+  reverbReturn: 0.20,
+  lowShelfGainDb: 5.0,
+  highShelfGainDb: 2.8,
   compThreshold: -8,
+  drumKit: 'trap808',
+  hitSoundStyle: 'crisp',
 };
 
-// 코드 진행별 구성음 정의 (Eb 메이저 + 파이널 클라이막스 F 메이저 전조)
+// 코드 진행별 구성음 정의 (Eb 메이저 -> F 메이저 +2반음 전조, 중음역 중심)
 const CHORDS = {
   // Eb 메이저 코드군
-  Abmaj7: { bass: 'Ab2', bassHigh: 'Ab3', pad: ['Ab3', 'C4', 'Eb4', 'G4'], arp: ['Ab4', 'C5', 'Eb5', 'G5'] },
-  Bb9: { bass: 'Bb2', bassHigh: 'Bb3', pad: ['Ab3', 'C4', 'D4', 'F4'], arp: ['Bb4', 'D5', 'F5', 'C6'] },
-  Bb13: { bass: 'Bb2', bassHigh: 'Bb3', pad: ['Ab3', 'C4', 'D4', 'G4'], arp: ['Bb4', 'D5', 'G5', 'Ab5'] },
-  Gm7: { bass: 'G2', bassHigh: 'G3', pad: ['G3', 'Bb3', 'D4', 'F4'], arp: ['G4', 'Bb4', 'D5', 'F5'] },
-  Cm7: { bass: 'C2', bassHigh: 'C3', pad: ['G3', 'Bb3', 'C4', 'Eb4'], arp: ['C5', 'Eb5', 'G5', 'Bb5'] },
-  Fm9: { bass: 'F2', bassHigh: 'F3', pad: ['F3', 'Ab3', 'C4', 'G4'], arp: ['F4', 'Ab4', 'C5', 'G5'] },
-  Ebmaj7: { bass: 'Eb2', bassHigh: 'Eb3', pad: ['Eb3', 'G3', 'Bb3', 'D4'], arp: ['Eb4', 'G4', 'Bb4', 'D5'] },
+  Abmaj7: { bass: 'Ab1', bassHigh: 'Ab2', pad: ['Ab3', 'C4', 'Eb4', 'G4'], arp: ['Ab3', 'C4', 'Eb4', 'G4'] },
+  Bb9: { bass: 'Bb1', bassHigh: 'Bb2', pad: ['Ab3', 'C4', 'D4', 'F4'], arp: ['Bb3', 'D4', 'F4', 'C5'] },
+  Bb13: { bass: 'Bb1', bassHigh: 'Bb2', pad: ['Ab3', 'C4', 'D4', 'G4'], arp: ['Bb3', 'D4', 'G4', 'Ab4'] },
+  Gm7: { bass: 'G1', bassHigh: 'G2', pad: ['G3', 'Bb3', 'D4', 'F4'], arp: ['G3', 'Bb3', 'D4', 'F4'] },
+  Cm7: { bass: 'C2', bassHigh: 'C3', pad: ['G3', 'Bb3', 'C4', 'Eb4'], arp: ['C4', 'Eb4', 'G4', 'Bb4'] },
+  Fm9: { bass: 'F1', bassHigh: 'F2', pad: ['F3', 'Ab3', 'C4', 'G4'], arp: ['F3', 'Ab3', 'C4', 'G4'] },
+  Ebmaj7: { bass: 'Eb1', bassHigh: 'Eb2', pad: ['Eb3', 'G3', 'Bb3', 'D4'], arp: ['Eb4', 'G4', 'Bb4', 'D5'] },
   // F 메이저(+2반음 전조) 코드군
-  Bbmaj7: { bass: 'Bb2', bassHigh: 'Bb3', pad: ['Bb3', 'D4', 'F4', 'A4'], arp: ['Bb4', 'D5', 'F5', 'A5'] },
-  C9: { bass: 'C2', bassHigh: 'C3', pad: ['Bb3', 'D4', 'E4', 'G4'], arp: ['C5', 'E5', 'G5', 'D6'] },
-  C13: { bass: 'C2', bassHigh: 'C3', pad: ['Bb3', 'D4', 'E4', 'A4'], arp: ['C5', 'E5', 'A5', 'Bb5'] },
-  Am7: { bass: 'A2', bassHigh: 'A3', pad: ['A3', 'C4', 'E4', 'G4'], arp: ['A4', 'C5', 'E5', 'G5'] },
-  Dm7: { bass: 'D2', bassHigh: 'D3', pad: ['A3', 'C4', 'D4', 'F4'], arp: ['D5', 'F5', 'A5', 'C6'] },
-  Gm9: { bass: 'G2', bassHigh: 'G3', pad: ['G3', 'Bb3', 'D4', 'A4'], arp: ['G4', 'Bb4', 'D5', 'A5'] },
-  Fmaj7: { bass: 'F2', bassHigh: 'F3', pad: ['F3', 'A3', 'C4', 'E4'], arp: ['F4', 'A4', 'C5', 'E5'] },
+  Bbmaj7: { bass: 'Bb1', bassHigh: 'Bb2', pad: ['Bb3', 'D4', 'F4', 'A4'], arp: ['Bb3', 'D4', 'F4', 'A4'] },
+  C9: { bass: 'C2', bassHigh: 'C3', pad: ['Bb3', 'D4', 'E4', 'G4'], arp: ['C4', 'E4', 'G4', 'D5'] },
+  C13: { bass: 'C2', bassHigh: 'C3', pad: ['Bb3', 'D4', 'E4', 'A4'], arp: ['C4', 'E4', 'A4', 'Bb4'] },
+  Am7: { bass: 'A1', bassHigh: 'A2', pad: ['A3', 'C4', 'E4', 'G4'], arp: ['A3', 'C4', 'E4', 'G4'] },
+  Dm7: { bass: 'D2', bassHigh: 'D3', pad: ['A3', 'C4', 'D4', 'F4'], arp: ['D4', 'F4', 'A4', 'C5'] },
+  Gm9: { bass: 'G1', bassHigh: 'G2', pad: ['G3', 'Bb3', 'D4', 'A4'], arp: ['G3', 'Bb3', 'D4', 'A4'] },
+  Fmaj7: { bass: 'F1', bassHigh: 'F2', pad: ['F3', 'A3', 'C4', 'E4'], arp: ['F4', 'A4', 'C5', 'E5'] },
 };
 
-// 마디별 코드 진행 (총 50마디 = 200박, 116 BPM 기준 약 103.4초 + 여운)
+// 마디별 코드 진행 (총 52마디 = 208박, 128 BPM 기준 약 97.5초 + 여운)
 const PROGRESSION = [
-  // 인트로 (마디 0~1, 0~8박): 신스브라스 리프 + 미니멀 비트
+  // 인트로 (마디 0~3, 0~16박): 808 서브와 로즈EP 몽환 도입
   { bar: 0, chord: 'Abmaj7', section: 'intro' },
   { bar: 1, chord: 'Bb9', section: 'intro' },
-  // 1절 벌스 A (마디 2~5, 8~24박): 로즈EP + 펑키 기타 컷팅
-  { bar: 2, chord: 'Abmaj7', section: 'verseA' },
-  { bar: 3, chord: 'Bb9', section: 'verseA' },
-  { bar: 4, chord: 'Gm7', section: 'verseA' },
-  { bar: 5, chord: 'Cm7', section: 'verseA' },
-  // 1절 벌스 B (마디 6~9, 24~40박)
-  { bar: 6, chord: 'Fm9', section: 'verseB' },
-  { bar: 7, chord: 'Bb9', section: 'verseB' },
-  { bar: 8, chord: 'Ebmaj7', section: 'verseB' },
-  { bar: 9, chord: 'Cm7', section: 'verseB' },
-  // 프리코러스 & 브레이크다운 (마디 10~13, 40~56박): 55~56박 1박 완전 무음 브레이크!
-  { bar: 10, chord: 'Abmaj7', section: 'pre' },
-  { bar: 11, chord: 'Bb9', section: 'pre' },
-  { bar: 12, chord: 'Gm7', section: 'pre' },
-  { bar: 13, chord: 'Bb13', section: 'preBuild' },
-  // 1코러스 (마디 14~21, 56~88박): 신스브라스 훅 폭발 + 포온더플로어 + 클랩
-  { bar: 14, chord: 'Abmaj7', section: 'chorus' },
-  { bar: 15, chord: 'Bb9', section: 'chorus' },
-  { bar: 16, chord: 'Gm7', section: 'chorus' },
-  { bar: 17, chord: 'Cm7', section: 'chorus' },
-  { bar: 18, chord: 'Fm9', section: 'chorus' },
-  { bar: 19, chord: 'Bb9', section: 'chorus' },
-  { bar: 20, chord: 'Ebmaj7', section: 'chorus' },
-  { bar: 21, chord: 'Cm7', section: 'chorus' },
-  // K-POP 댄스 브레이크 (마디 22~25, 88~104박): 펑키 기타 & 신스 리드 훅
-  { bar: 22, chord: 'Cm7', section: 'danceBreak' },
-  { bar: 23, chord: 'Fm9', section: 'danceBreak' },
-  { bar: 24, chord: 'Abmaj7', section: 'danceBreak' },
-  { bar: 25, chord: 'Bb13', section: 'danceBreakFill' },
-  // 2절 벌스 변주 (마디 26~33, 104~136박): 톡톡 튀는 댄스 싱코페이션
-  { bar: 26, chord: 'Abmaj7', section: 'verse2' },
-  { bar: 27, chord: 'Bb9', section: 'verse2' },
-  { bar: 28, chord: 'Gm7', section: 'verse2' },
-  { bar: 29, chord: 'Cm7', section: 'verse2' },
-  { bar: 30, chord: 'Fm9', section: 'verse2' },
-  { bar: 31, chord: 'Bb9', section: 'verse2' },
-  { bar: 32, chord: 'Ebmaj7', section: 'verse2' },
-  { bar: 33, chord: 'Cm7', section: 'verse2' },
-  // 브릿지 로즈EP 감성 구간 + 파이널 빌드업 (마디 34~37, 136~152박): C13 전조 피벗 + 151~152박 무음 브레이크!
+  { bar: 2, chord: 'Cm7', section: 'intro' },
+  { bar: 3, chord: 'Gm7', section: 'intro' },
+  // 1절 트랩 하프타임 벌스 (마디 4~11, 16~48박): beat 2 스네어 1회 + 16/32분 햇 롤
+  { bar: 4, chord: 'Abmaj7', section: 'trapVerse' },
+  { bar: 5, chord: 'Bb9', section: 'trapVerse' },
+  { bar: 6, chord: 'Gm7', section: 'trapVerse' },
+  { bar: 7, chord: 'Cm7', section: 'trapVerse' },
+  { bar: 8, chord: 'Fm9', section: 'trapVerse' },
+  { bar: 9, chord: 'Bb9', section: 'trapVerse' },
+  { bar: 10, chord: 'Ebmaj7', section: 'trapVerse' },
+  { bar: 11, chord: 'Cm7', section: 'trapVerse' },
+  // 프리코러스 & 빌드업 (마디 12~15, 48~64박): 63~64박 1박 정적 브레이크
+  { bar: 12, chord: 'Abmaj7', section: 'pre' },
+  { bar: 13, chord: 'Bb9', section: 'pre' },
+  { bar: 14, chord: 'Gm7', section: 'pre' },
+  { bar: 15, chord: 'Bb13', section: 'preBreak' },
+  // 1코러스 (마디 16~23, 64~96박): K-POP 더블타임 댄스 드롭 폭발!
+  { bar: 16, chord: 'Abmaj7', section: 'chorus' },
+  { bar: 17, chord: 'Bb9', section: 'chorus' },
+  { bar: 18, chord: 'Gm7', section: 'chorus' },
+  { bar: 19, chord: 'Cm7', section: 'chorus' },
+  { bar: 20, chord: 'Fm9', section: 'chorus' },
+  { bar: 21, chord: 'Bb9', section: 'chorus' },
+  { bar: 22, chord: 'Ebmaj7', section: 'chorus' },
+  { bar: 23, chord: 'Cm7', section: 'chorus' },
+  // 트랩 댄스 브레이크 (마디 24~27, 96~112박): 하프타임 808 스웨그 복귀
+  { bar: 24, chord: 'Cm7', section: 'trapBreak' },
+  { bar: 25, chord: 'Fm9', section: 'trapBreak' },
+  { bar: 26, chord: 'Abmaj7', section: 'trapBreak' },
+  { bar: 27, chord: 'Bb13', section: 'trapBreak' },
+  // 2절 벌스 (마디 28~33, 112~136박): 트랩 하프타임 -> 펑키기타 강화
+  { bar: 28, chord: 'Abmaj7', section: 'verse2' },
+  { bar: 29, chord: 'Bb9', section: 'verse2' },
+  { bar: 30, chord: 'Gm7', section: 'verse2' },
+  { bar: 31, chord: 'Cm7', section: 'verse2' },
+  { bar: 32, chord: 'Fm9', section: 'verse2' },
+  { bar: 33, chord: 'Bb9', section: 'verse2' },
+  // 브릿지 & 파이널 빌드업 (마디 34~37, 136~152박): C13 전조 피벗 + 151~152박 정적
   { bar: 34, chord: 'Fm9', section: 'bridge' },
   { bar: 35, chord: 'Gm7', section: 'bridge' },
   { bar: 36, chord: 'Abmaj7', section: 'bridge' },
-  { bar: 37, chord: 'C13', section: 'bridgeBuild' },
-  // 파이널 클라이막스 (마디 38~45, 152~184박): Eb -> F(+2반음) 전조! 신스브라스 + 리드 댄스 훅
+  { bar: 37, chord: 'C13', section: 'bridgeBreak' },
+  // 파이널 클라이막스 (마디 38~47, 152~192박): Eb -> F (+2반음 전조!) 더블타임 폭발
   { bar: 38, chord: 'Bbmaj7', section: 'finalChorus' },
   { bar: 39, chord: 'C9', section: 'finalChorus' },
   { bar: 40, chord: 'Am7', section: 'finalChorus' },
@@ -90,315 +92,240 @@ const PROGRESSION = [
   { bar: 43, chord: 'C9', section: 'finalChorus' },
   { bar: 44, chord: 'Fmaj7', section: 'finalChorus' },
   { bar: 45, chord: 'Dm7', section: 'finalChorus' },
-  // 아웃트로 & 엔딩 (마디 46~49, 184~200박): F 메이저 스포트라이트 여운
-  { bar: 46, chord: 'Bbmaj7', section: 'outro' },
-  { bar: 47, chord: 'C9', section: 'outro' },
-  { bar: 48, chord: 'Am7', section: 'outro' },
-  { bar: 49, chord: 'Fmaj7', section: 'ending' },
+  { bar: 46, chord: 'Gm9', section: 'finalChorus' },
+  { bar: 47, chord: 'C9', section: 'finalChorus' },
+  // 아웃트로 & 엔딩 (마디 48~51, 192~208박): F 메이저 하프타임 여운
+  { bar: 48, chord: 'Bbmaj7', section: 'outro' },
+  { bar: 49, chord: 'C9', section: 'outro' },
+  { bar: 50, chord: 'Am7', section: 'outro' },
+  { bar: 51, chord: 'Fmaj7', section: 'ending' },
 ];
 
-// 섹션별 키음 멜로디 이벤트 (synthBrass -> rhodes -> lead -> synthBrass -> rhodes 브릿지 -> 전조 synthBrass+lead)
+// 마디 번호와 마디 내 박자로 전체 박자 계산
+function at(bar, beatInBar = 0) {
+  return Math.round((bar * BAR_BEATS + beatInBar) * 1000) / 1000;
+}
+
+// 주선율 이벤트 (Eb4~Eb5 중음역 중심 — G#5 이상 0%!)
 const MELODY_EVENTS = [
-  // 인트로 워밍업 (4~8박, 신스브라스)
-  { beat: 4, duration: 0.75, note: 'F5', instrument: 'synthBrass', gain: 0.27 },
-  { beat: 5.5, duration: 0.5, note: 'G5', instrument: 'synthBrass', gain: 0.27 },
-  { beat: 6.5, duration: 1.0, note: 'Bb5', instrument: 'synthBrass', gain: 0.29 },
+  // 인트로 (마디 0~3): 여백 있는 808 로즈EP & 신스브라스 티저
+  { beat: at(0, 0), duration: 2.0, note: 'Eb4', instrument: 'rhodes', gain: 0.26 },
+  { beat: at(1, 0), duration: 1.5, note: 'G4', instrument: 'rhodes', gain: 0.26 },
+  { beat: at(2, 0), duration: 1.0, note: 'C5', instrument: 'synthBrass', gain: 0.28 },
+  { beat: at(2, 1.5), duration: 0.8, note: 'Bb4', instrument: 'synthBrass', gain: 0.27 },
+  { beat: at(3, 0), duration: 2.2, note: 'G4', instrument: 'synthBrass', gain: 0.28 },
 
-  // 1절 벌스 A (8~24박, 로즈EP 톡톡 튀는 싱코페이션)
-  { beat: 8, duration: 0.75, note: 'Eb5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 9.5, duration: 0.5, note: 'G5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 10.5, duration: 0.5, note: 'Eb5', instrument: 'rhodes', gain: 0.28 },
-  { beat: 11, duration: 0.75, note: 'C5', instrument: 'rhodes', gain: 0.27 },
-  { beat: 12, duration: 0.75, note: 'D5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 13.5, duration: 0.5, note: 'F5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 14.5, duration: 1.0, note: 'G5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 16, duration: 0.75, note: 'Bb5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 17.5, duration: 0.5, note: 'G5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 18.5, duration: 0.5, note: 'F5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 19, duration: 0.75, note: 'D5', instrument: 'rhodes', gain: 0.27 },
-  { beat: 20, duration: 0.75, note: 'Eb5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 21.5, duration: 0.75, note: 'G5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 22.5, duration: 1.0, note: 'Eb5', instrument: 'rhodes', gain: 0.3 },
+  // 1절 트랩 하프타임 벌스 (마디 4~11): 묵직한 싱코페이션과 여백
+  { beat: at(4, 0), duration: 1.2, note: 'Eb4', instrument: 'rhodes', gain: 0.29 },
+  { beat: at(4, 2), duration: 0.9, note: 'G4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(5, 0), duration: 1.0, note: 'F4', instrument: 'rhodes', gain: 0.29 },
+  { beat: at(5, 1.5), duration: 0.8, note: 'Bb4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(6, 0), duration: 1.2, note: 'G4', instrument: 'rhodes', gain: 0.29 },
+  { beat: at(6, 2), duration: 0.9, note: 'Bb4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(7, 0), duration: 1.2, note: 'C5', instrument: 'rhodes', gain: 0.31 },
+  { beat: at(7, 2.5), duration: 0.8, note: 'G4', instrument: 'rhodes', gain: 0.29 },
+  { beat: at(8, 0), duration: 1.0, note: 'Ab4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(8, 1.5), duration: 0.8, note: 'G4', instrument: 'rhodes', gain: 0.29 },
+  { beat: at(8, 2.5), duration: 0.8, note: 'F4', instrument: 'rhodes', gain: 0.29 },
+  { beat: at(9, 0), duration: 1.2, note: 'Bb4', instrument: 'synthBrass', gain: 0.31 },
+  { beat: at(9, 2), duration: 0.9, note: 'F4', instrument: 'rhodes', gain: 0.29 },
+  { beat: at(10, 0), duration: 1.4, note: 'G4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(10, 2), duration: 0.9, note: 'Bb4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(11, 0), duration: 1.5, note: 'Eb5', instrument: 'synthBrass', gain: 0.31 },
 
-  // 1절 벌스 B (24~40박, 로즈EP)
-  { beat: 24, duration: 0.75, note: 'G5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 25.5, duration: 0.5, note: 'F5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 26, duration: 0.75, note: 'Eb5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 27, duration: 0.75, note: 'F5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 28, duration: 0.75, note: 'G5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 29.5, duration: 0.5, note: 'Bb5', instrument: 'rhodes', gain: 0.31 },
-  { beat: 30.5, duration: 1.0, note: 'F5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 32, duration: 0.75, note: 'Eb5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 33.5, duration: 0.75, note: 'G5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 34.5, duration: 1.0, note: 'Bb5', instrument: 'rhodes', gain: 0.31 },
-  { beat: 36, duration: 0.75, note: 'G5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 37.5, duration: 0.5, note: 'F5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 38.5, duration: 1.0, note: 'Eb5', instrument: 'rhodes', gain: 0.3 },
+  // 프리코러스 & 빌드업 (마디 12~15, 63~64박 무음 브레이크)
+  { beat: at(12, 0), duration: 1.0, note: 'C5', instrument: 'synthBrass', gain: 0.31 },
+  { beat: at(12, 1.5), duration: 0.8, note: 'Eb5', instrument: 'synthBrass', gain: 0.32 },
+  { beat: at(12, 2.5), duration: 0.9, note: 'C5', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(13, 0), duration: 1.0, note: 'Bb4', instrument: 'synthBrass', gain: 0.32 },
+  { beat: at(13, 2), duration: 1.0, note: 'D5', instrument: 'synthBrass', gain: 0.33 },
+  { beat: at(14, 0), duration: 0.8, note: 'Bb4', instrument: 'synthBrass', gain: 0.33 },
+  { beat: at(14, 1), duration: 0.8, note: 'C5', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(14, 2), duration: 0.8, note: 'D5', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(14, 3), duration: 0.8, note: 'Eb5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(15, 0), duration: 0.8, note: 'D5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(15, 1), duration: 0.8, note: 'Bb4', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(15, 2), duration: 0.9, note: 'F5', instrument: 'synthBrass', gain: 0.37 },
+  { beat: at(15, 2), duration: 0.9, note: 'Bb4', instrument: 'rhodes', gain: 0.30 },
 
-  // 프리코러스 & 브레이크다운 (40~56박, 리드 + 55~56박 1박 완전 무음 브레이크!)
-  { beat: 40, duration: 0.75, note: 'C5', instrument: 'lead', gain: 0.29 },
-  { beat: 41.5, duration: 0.75, note: 'Eb5', instrument: 'lead', gain: 0.29 },
-  { beat: 42.5, duration: 1.0, note: 'G5', instrument: 'lead', gain: 0.31 },
-  { beat: 44, duration: 0.75, note: 'F5', instrument: 'lead', gain: 0.3 },
-  { beat: 45.5, duration: 0.75, note: 'G5', instrument: 'lead', gain: 0.31 },
-  { beat: 46.5, duration: 1.0, note: 'Bb5', instrument: 'lead', gain: 0.31 },
-  { beat: 48, duration: 0.75, note: 'Bb5', instrument: 'lead', gain: 0.31 },
-  { beat: 49, duration: 0.75, note: 'G5', instrument: 'lead', gain: 0.3 },
-  { beat: 50, duration: 0.75, note: 'Bb5', instrument: 'lead', gain: 0.32 },
-  { beat: 51, duration: 0.75, note: 'C6', instrument: 'lead', gain: 0.32 },
-  { beat: 52, duration: 0.75, note: 'G5', instrument: 'lead', gain: 0.32 },
-  { beat: 53, duration: 0.75, note: 'Bb5', instrument: 'lead', gain: 0.33 },
-  { beat: 54, duration: 0.75, note: 'C6', instrument: 'lead', gain: 0.35 },
-  { beat: 54, duration: 0.75, note: 'G5', instrument: 'synthBrass', gain: 0.28 },
+  // 1코러스 (마디 16~23): K-POP 더블타임 댄스 신스브라스 훅!
+  { beat: at(16, 0), duration: 0.75, note: 'Eb5', instrument: 'synthBrass', gain: 0.36 },
+  { beat: at(16, 0), duration: 0.75, note: 'C5', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(16, 1), duration: 0.65, note: 'C5', instrument: 'synthBrass', gain: 0.33 },
+  { beat: at(16, 1.5), duration: 0.5, note: 'Eb5', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(16, 2), duration: 0.75, note: 'G5', instrument: 'synthBrass', gain: 0.36 },
+  { beat: at(16, 3), duration: 0.65, note: 'Eb5', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(17, 0), duration: 0.75, note: 'D5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(17, 1.5), duration: 0.5, note: 'Bb4', instrument: 'synthBrass', gain: 0.33 },
+  { beat: at(17, 2), duration: 0.75, note: 'F5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(17, 3), duration: 0.65, note: 'D5', instrument: 'synthBrass', gain: 0.33 },
+  { beat: at(18, 0), duration: 0.75, note: 'Bb4', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(18, 0), duration: 0.75, note: 'G4', instrument: 'rhodes', gain: 0.29 },
+  { beat: at(18, 1.5), duration: 0.5, note: 'D5', instrument: 'synthBrass', gain: 0.33 },
+  { beat: at(18, 2), duration: 0.75, note: 'Bb4', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(18, 3), duration: 0.65, note: 'G4', instrument: 'synthBrass', gain: 0.32 },
+  { beat: at(19, 0), duration: 0.75, note: 'C5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(19, 1.5), duration: 0.5, note: 'Eb5', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(19, 2), duration: 1.2, note: 'G4', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(20, 0), duration: 0.75, note: 'C5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(20, 0), duration: 0.75, note: 'Ab4', instrument: 'rhodes', gain: 0.29 },
+  { beat: at(20, 1.5), duration: 0.5, note: 'Ab4', instrument: 'synthBrass', gain: 0.32 },
+  { beat: at(20, 2), duration: 0.75, note: 'F4', instrument: 'synthBrass', gain: 0.33 },
+  { beat: at(20, 3), duration: 0.65, note: 'C5', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(21, 0), duration: 0.75, note: 'D5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(21, 1.5), duration: 0.5, note: 'F5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(21, 2), duration: 1.1, note: 'Bb4', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(22, 0), duration: 0.9, note: 'Eb5', instrument: 'synthBrass', gain: 0.36 },
+  { beat: at(22, 0), duration: 0.9, note: 'G4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(22, 2), duration: 1.1, note: 'Bb4', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(23, 0), duration: 0.85, note: 'C5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(23, 2), duration: 1.3, note: 'G4', instrument: 'synthBrass', gain: 0.34 },
 
-  // 1코러스 (56~88박, 신스브라스 메인 훅 폭발!)
-  { beat: 56, duration: 0.75, note: 'C6', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 56, duration: 0.75, note: 'G5', instrument: 'lead', gain: 0.27 },
-  { beat: 57.5, duration: 0.5, note: 'Bb5', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 58, duration: 0.75, note: 'G5', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 59.5, duration: 0.5, note: 'Bb5', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 60, duration: 0.75, note: 'C6', instrument: 'synthBrass', gain: 0.33 },
-  { beat: 61.5, duration: 0.5, note: 'Bb5', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 62.5, duration: 1.0, note: 'G5', instrument: 'synthBrass', gain: 0.32 },
-  { beat: 64, duration: 0.75, note: 'Bb5', instrument: 'synthBrass', gain: 0.33 },
-  { beat: 65.5, duration: 0.5, note: 'G5', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 66, duration: 0.75, note: 'F5', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 67.5, duration: 0.5, note: 'G5', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 68, duration: 0.75, note: 'Bb5', instrument: 'synthBrass', gain: 0.33 },
-  { beat: 69.5, duration: 0.5, note: 'G5', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 70.5, duration: 1.0, note: 'Eb5', instrument: 'synthBrass', gain: 0.32 },
+  // 트랩 댄스 브레이크 (마디 24~27): 하프타임 808 스웨그 + 펑키기타 응답
+  { beat: at(24, 0), duration: 0.8, note: 'C5', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(24, 1.75), duration: 0.6, note: 'Eb5', instrument: 'funkGuitar', gain: 0.31 },
+  { beat: at(24, 2.5), duration: 0.8, note: 'Bb4', instrument: 'synthBrass', gain: 0.33 },
+  { beat: at(25, 0), duration: 0.8, note: 'Ab4', instrument: 'synthBrass', gain: 0.33 },
+  { beat: at(25, 2), duration: 0.9, note: 'C5', instrument: 'funkGuitar', gain: 0.32 },
+  { beat: at(26, 0), duration: 0.8, note: 'Eb4', instrument: 'synthBrass', gain: 0.33 },
+  { beat: at(26, 1.5), duration: 0.6, note: 'G4', instrument: 'funkGuitar', gain: 0.31 },
+  { beat: at(26, 2.5), duration: 0.8, note: 'Bb4', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(27, 0), duration: 1.2, note: 'D5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(27, 2), duration: 0.9, note: 'Bb4', instrument: 'funkGuitar', gain: 0.32 },
 
-  { beat: 72, duration: 0.75, note: 'C6', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 72, duration: 0.75, note: 'Ab5', instrument: 'lead', gain: 0.27 },
-  { beat: 73.5, duration: 0.5, note: 'Bb5', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 74, duration: 0.75, note: 'Ab5', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 75.5, duration: 0.5, note: 'Bb5', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 76, duration: 0.75, note: 'C6', instrument: 'synthBrass', gain: 0.33 },
-  { beat: 77.5, duration: 0.5, note: 'Bb5', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 78.5, duration: 1.0, note: 'D6', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 80, duration: 0.75, note: 'Eb6', instrument: 'synthBrass', gain: 0.35 },
-  { beat: 80, duration: 0.75, note: 'Bb5', instrument: 'lead', gain: 0.27 },
-  { beat: 81.5, duration: 0.5, note: 'D6', instrument: 'synthBrass', gain: 0.32 },
-  { beat: 82.5, duration: 1.0, note: 'Bb5', instrument: 'synthBrass', gain: 0.32 },
-  { beat: 84, duration: 0.75, note: 'C6', instrument: 'synthBrass', gain: 0.33 },
-  { beat: 85.5, duration: 0.5, note: 'Bb5', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 86.5, duration: 1.0, note: 'G5', instrument: 'synthBrass', gain: 0.32 },
+  // 2절 벌스 (마디 28~33): 하프타임 그루브 변주
+  { beat: at(28, 0), duration: 1.0, note: 'G4', instrument: 'rhodes', gain: 0.31 },
+  { beat: at(28, 2), duration: 0.8, note: 'Eb4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(29, 0), duration: 1.0, note: 'F4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(29, 1.5), duration: 0.7, note: 'Bb4', instrument: 'funkGuitar', gain: 0.30 },
+  { beat: at(29, 2.5), duration: 0.8, note: 'D5', instrument: 'rhodes', gain: 0.31 },
+  { beat: at(30, 0), duration: 1.0, note: 'Bb4', instrument: 'rhodes', gain: 0.31 },
+  { beat: at(30, 2), duration: 0.9, note: 'G4', instrument: 'funkGuitar', gain: 0.30 },
+  { beat: at(31, 0), duration: 1.0, note: 'C5', instrument: 'rhodes', gain: 0.32 },
+  { beat: at(31, 2), duration: 0.9, note: 'Eb5', instrument: 'rhodes', gain: 0.32 },
+  { beat: at(32, 0), duration: 1.0, note: 'Ab4', instrument: 'rhodes', gain: 0.31 },
+  { beat: at(32, 2), duration: 0.8, note: 'F4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(33, 0), duration: 1.2, note: 'Bb4', instrument: 'synthBrass', gain: 0.32 },
+  { beat: at(33, 2), duration: 0.9, note: 'D5', instrument: 'synthBrass', gain: 0.33 },
 
-  // K-POP 댄스 브레이크 (88~104박, 리드 + 펑키 싱코페이션)
-  { beat: 88, duration: 0.75, note: 'C6', instrument: 'lead', gain: 0.33 },
-  { beat: 88, duration: 0.75, note: 'G5', instrument: 'synthBrass', gain: 0.26 },
-  { beat: 89.5, duration: 0.5, note: 'Bb5', instrument: 'lead', gain: 0.31 },
-  { beat: 90.5, duration: 0.5, note: 'G5', instrument: 'lead', gain: 0.31 },
-  { beat: 91, duration: 0.75, note: 'Eb5', instrument: 'lead', gain: 0.3 },
-  { beat: 92, duration: 0.75, note: 'F5', instrument: 'lead', gain: 0.31 },
-  { beat: 93.5, duration: 0.5, note: 'Ab5', instrument: 'lead', gain: 0.31 },
-  { beat: 94.5, duration: 1.0, note: 'G5', instrument: 'lead', gain: 0.32 },
-  { beat: 96, duration: 0.75, note: 'Ab5', instrument: 'lead', gain: 0.31 },
-  { beat: 97.5, duration: 0.5, note: 'C6', instrument: 'lead', gain: 0.33 },
-  { beat: 98.5, duration: 0.5, note: 'Bb5', instrument: 'lead', gain: 0.31 },
-  { beat: 99, duration: 0.75, note: 'G5', instrument: 'lead', gain: 0.31 },
-  { beat: 100, duration: 0.75, note: 'F5', instrument: 'lead', gain: 0.31 },
-  { beat: 101.5, duration: 0.5, note: 'G5', instrument: 'lead', gain: 0.31 },
-  { beat: 102.5, duration: 1.0, note: 'Bb5', instrument: 'lead', gain: 0.32 },
+  // 브릿지 & 파이널 빌드업 (마디 34~37, 151~152박 정적!)
+  { beat: at(34, 0), duration: 2.0, note: 'Ab4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(35, 0), duration: 2.0, note: 'Bb4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(36, 0), duration: 1.4, note: 'C5', instrument: 'rhodes', gain: 0.31 },
+  { beat: at(36, 2), duration: 1.2, note: 'Eb5', instrument: 'synthBrass', gain: 0.33 },
+  { beat: at(37, 0), duration: 0.8, note: 'E5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(37, 1), duration: 0.8, note: 'C5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(37, 2), duration: 0.9, note: 'G5', instrument: 'synthBrass', gain: 0.37 },
+  { beat: at(37, 2), duration: 0.9, note: 'C5', instrument: 'rhodes', gain: 0.31 },
 
-  // 2절 벌스 변주 (104~136박, 로즈EP & 리드)
-  { beat: 104, duration: 0.75, note: 'G5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 105.5, duration: 0.5, note: 'Eb5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 106.5, duration: 0.5, note: 'C5', instrument: 'rhodes', gain: 0.28 },
-  { beat: 107, duration: 0.75, note: 'Eb5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 108, duration: 0.75, note: 'F5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 109.5, duration: 0.5, note: 'G5', instrument: 'rhodes', gain: 0.31 },
-  { beat: 110.5, duration: 1.0, note: 'F5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 112, duration: 0.75, note: 'D5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 113.5, duration: 0.5, note: 'F5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 114.5, duration: 0.5, note: 'G5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 115, duration: 0.75, note: 'Bb5', instrument: 'rhodes', gain: 0.31 },
-  { beat: 116, duration: 0.75, note: 'G5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 117.5, duration: 0.5, note: 'F5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 118.5, duration: 1.0, note: 'Eb5', instrument: 'rhodes', gain: 0.31 },
+  // 파이널 클라이막스 (마디 38~47): Eb -> F (+2반음 전조!) 더블타임 폭발
+  { beat: at(38, 0), duration: 0.75, note: 'F5', instrument: 'synthBrass', gain: 0.38 },
+  { beat: at(38, 0), duration: 0.75, note: 'D5', instrument: 'rhodes', gain: 0.31 },
+  { beat: at(38, 1), duration: 0.65, note: 'D5', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(38, 1.5), duration: 0.5, note: 'F5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(38, 2), duration: 0.75, note: 'A5', instrument: 'synthBrass', gain: 0.37 },
+  { beat: at(38, 3), duration: 0.65, note: 'F5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(39, 0), duration: 0.75, note: 'E5', instrument: 'synthBrass', gain: 0.36 },
+  { beat: at(39, 1.5), duration: 0.5, note: 'C5', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(39, 2), duration: 0.75, note: 'G5', instrument: 'synthBrass', gain: 0.36 },
+  { beat: at(39, 3), duration: 0.65, note: 'E5', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(40, 0), duration: 0.75, note: 'C5', instrument: 'synthBrass', gain: 0.36 },
+  { beat: at(40, 0), duration: 0.75, note: 'A4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(40, 1.5), duration: 0.5, note: 'E5', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(40, 2), duration: 0.75, note: 'C5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(40, 3), duration: 0.65, note: 'A4', instrument: 'synthBrass', gain: 0.33 },
+  { beat: at(41, 0), duration: 0.75, note: 'D5', instrument: 'synthBrass', gain: 0.36 },
+  { beat: at(41, 1.5), duration: 0.5, note: 'F5', instrument: 'synthBrass', gain: 0.36 },
+  { beat: at(41, 2), duration: 1.1, note: 'A4', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(42, 0), duration: 0.75, note: 'D5', instrument: 'synthBrass', gain: 0.36 },
+  { beat: at(42, 0), duration: 0.75, note: 'Bb4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(42, 1.5), duration: 0.5, note: 'Bb4', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(42, 2), duration: 0.75, note: 'G4', instrument: 'synthBrass', gain: 0.34 },
+  { beat: at(42, 3), duration: 0.65, note: 'D5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(43, 0), duration: 0.75, note: 'E5', instrument: 'synthBrass', gain: 0.36 },
+  { beat: at(43, 1.5), duration: 0.5, note: 'G5', instrument: 'synthBrass', gain: 0.36 },
+  { beat: at(43, 2), duration: 1.1, note: 'C5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(44, 0), duration: 0.9, note: 'F5', instrument: 'synthBrass', gain: 0.38 },
+  { beat: at(44, 0), duration: 0.9, note: 'A4', instrument: 'rhodes', gain: 0.31 },
+  { beat: at(44, 2), duration: 1.1, note: 'C5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(45, 0), duration: 0.85, note: 'D5', instrument: 'synthBrass', gain: 0.36 },
+  { beat: at(45, 2), duration: 1.1, note: 'A4', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(46, 0), duration: 0.8, note: 'Bb4', instrument: 'synthBrass', gain: 0.36 },
+  { beat: at(46, 1.5), duration: 0.5, note: 'D5', instrument: 'synthBrass', gain: 0.35 },
+  { beat: at(46, 2.5), duration: 0.8, note: 'G5', instrument: 'synthBrass', gain: 0.37 },
+  { beat: at(47, 0), duration: 1.3, note: 'E5', instrument: 'synthBrass', gain: 0.38 },
+  { beat: at(47, 0), duration: 1.3, note: 'C5', instrument: 'rhodes', gain: 0.31 },
+  { beat: at(47, 2), duration: 1.2, note: 'G5', instrument: 'synthBrass', gain: 0.37 },
 
-  { beat: 120, duration: 0.75, note: 'Ab5', instrument: 'lead', gain: 0.31 },
-  { beat: 121.5, duration: 0.5, note: 'G5', instrument: 'lead', gain: 0.3 },
-  { beat: 122, duration: 0.75, note: 'F5', instrument: 'lead', gain: 0.3 },
-  { beat: 123, duration: 0.75, note: 'Eb5', instrument: 'lead', gain: 0.3 },
-  { beat: 124, duration: 0.75, note: 'F5', instrument: 'lead', gain: 0.3 },
-  { beat: 125.5, duration: 0.5, note: 'Ab5', instrument: 'lead', gain: 0.32 },
-  { beat: 126.5, duration: 1.0, note: 'G5', instrument: 'lead', gain: 0.32 },
-  { beat: 128, duration: 0.75, note: 'Bb5', instrument: 'lead', gain: 0.31 },
-  { beat: 129.5, duration: 0.5, note: 'G5', instrument: 'lead', gain: 0.3 },
-  { beat: 130.5, duration: 1.0, note: 'Eb5', instrument: 'lead', gain: 0.31 },
-  { beat: 132, duration: 0.75, note: 'F5', instrument: 'lead', gain: 0.3 },
-  { beat: 133.5, duration: 0.5, note: 'G5', instrument: 'lead', gain: 0.31 },
-  { beat: 134.5, duration: 1.0, note: 'Eb5', instrument: 'lead', gain: 0.31 },
-
-  // 브릿지 로즈EP 감성 구간 + C13 파이널 빌드업 (136~152박, 151~152박 1박 완전 무음 브레이크!)
-  { beat: 136, duration: 1.5, note: 'Ab5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 138, duration: 0.75, note: 'G5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 139, duration: 0.75, note: 'F5', instrument: 'rhodes', gain: 0.28 },
-  { beat: 140, duration: 1.5, note: 'Bb5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 142, duration: 0.75, note: 'G5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 143, duration: 0.75, note: 'Bb5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 144, duration: 1.5, note: 'C6', instrument: 'rhodes', gain: 0.31 },
-  { beat: 146, duration: 0.75, note: 'Bb5', instrument: 'rhodes', gain: 0.3 },
-  { beat: 147, duration: 0.75, note: 'C6', instrument: 'rhodes', gain: 0.32 },
-  { beat: 148, duration: 0.75, note: 'D6', instrument: 'synthBrass', gain: 0.33 },
-  { beat: 149, duration: 0.75, note: 'E6', instrument: 'synthBrass', gain: 0.35 },
-  { beat: 150, duration: 0.75, note: 'C6', instrument: 'synthBrass', gain: 0.36 },
-  { beat: 150, duration: 0.75, note: 'G5', instrument: 'lead', gain: 0.3 },
-
-  // 파이널 클라이막스 1 (152~168박, Eb -> F(+2반음) 전조! 신스브라스 + 리드 폭발!)
-  { beat: 152, duration: 0.75, note: 'D6', instrument: 'synthBrass', gain: 0.37 },
-  { beat: 152, duration: 0.75, note: 'A5', instrument: 'lead', gain: 0.31 },
-  { beat: 153.5, duration: 0.5, note: 'C6', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 154, duration: 0.75, note: 'A5', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 155.5, duration: 0.5, note: 'C6', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 156, duration: 0.75, note: 'D6', instrument: 'synthBrass', gain: 0.36 },
-  { beat: 156, duration: 0.75, note: 'G5', instrument: 'lead', gain: 0.3 },
-  { beat: 157.5, duration: 0.5, note: 'C6', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 158.5, duration: 1.0, note: 'A5', instrument: 'synthBrass', gain: 0.35 },
-  { beat: 160, duration: 0.75, note: 'C6', instrument: 'synthBrass', gain: 0.36 },
-  { beat: 160, duration: 0.75, note: 'G5', instrument: 'lead', gain: 0.3 },
-  { beat: 161.5, duration: 0.5, note: 'A5', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 162, duration: 0.75, note: 'G5', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 163.5, duration: 0.5, note: 'A5', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 164, duration: 0.75, note: 'C6', instrument: 'synthBrass', gain: 0.36 },
-  { beat: 165.5, duration: 0.5, note: 'A5', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 166.5, duration: 1.0, note: 'F5', instrument: 'synthBrass', gain: 0.35 },
-
-  // 파이널 클라이막스 2 (168~184박, F 메이저 화려한 피날레 훅)
-  { beat: 168, duration: 0.75, note: 'D6', instrument: 'synthBrass', gain: 0.37 },
-  { beat: 168, duration: 0.75, note: 'Bb5', instrument: 'lead', gain: 0.31 },
-  { beat: 169.5, duration: 0.5, note: 'C6', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 170, duration: 0.75, note: 'Bb5', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 171.5, duration: 0.5, note: 'C6', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 172, duration: 0.75, note: 'D6', instrument: 'synthBrass', gain: 0.36 },
-  { beat: 172, duration: 0.75, note: 'A5', instrument: 'lead', gain: 0.3 },
-  { beat: 173.5, duration: 0.5, note: 'C6', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 174.5, duration: 1.0, note: 'E6', instrument: 'synthBrass', gain: 0.37 },
-  { beat: 176, duration: 0.75, note: 'F6', instrument: 'synthBrass', gain: 0.38 },
-  { beat: 176, duration: 0.75, note: 'C6', instrument: 'lead', gain: 0.32 },
-  { beat: 177.5, duration: 0.5, note: 'E6', instrument: 'synthBrass', gain: 0.35 },
-  { beat: 178.5, duration: 1.0, note: 'C6', instrument: 'synthBrass', gain: 0.36 },
-  { beat: 180, duration: 0.75, note: 'D6', instrument: 'synthBrass', gain: 0.36 },
-  { beat: 181.5, duration: 0.5, note: 'C6', instrument: 'synthBrass', gain: 0.34 },
-  { beat: 182.5, duration: 1.0, note: 'A5', instrument: 'synthBrass', gain: 0.35 },
-
-  // 아웃트로 & 엔딩 (184~200박, F 메이저 여운)
-  { beat: 184, duration: 0.75, note: 'Bb5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 185.5, duration: 0.5, note: 'C6', instrument: 'rhodes', gain: 0.29 },
-  { beat: 186.5, duration: 1.0, note: 'D6', instrument: 'rhodes', gain: 0.3 },
-  { beat: 188, duration: 0.75, note: 'C6', instrument: 'rhodes', gain: 0.29 },
-  { beat: 189.5, duration: 0.5, note: 'A5', instrument: 'rhodes', gain: 0.28 },
-  { beat: 190.5, duration: 1.0, note: 'G5', instrument: 'rhodes', gain: 0.28 },
-  { beat: 192, duration: 0.75, note: 'A5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 193.5, duration: 0.5, note: 'C6', instrument: 'rhodes', gain: 0.29 },
-  { beat: 194.5, duration: 1.0, note: 'A5', instrument: 'rhodes', gain: 0.29 },
-  { beat: 196, duration: 2.5, note: 'F6', instrument: 'synthBrass', gain: 0.31 },
-  { beat: 196, duration: 2.5, note: 'A5', instrument: 'rhodes', gain: 0.26 },
+  // 아웃트로 & 엔딩 (마디 48~51): F 메이저 하프타임 여운
+  { beat: at(48, 0), duration: 1.5, note: 'D5', instrument: 'rhodes', gain: 0.29 },
+  { beat: at(49, 0), duration: 1.5, note: 'C5', instrument: 'rhodes', gain: 0.28 },
+  { beat: at(50, 0), duration: 1.5, note: 'A4', instrument: 'rhodes', gain: 0.27 },
+  { beat: at(51, 0), duration: 3.0, note: 'F4', instrument: 'rhodes', gain: 0.30 },
+  { beat: at(51, 0), duration: 3.0, note: 'C5', instrument: 'synthBrass', gain: 0.29 },
 ];
 
-// 반주(로즈EP 코드, 펑키 기타 컷팅, 신스 베이스, 포온더플로어 킥, 클랩, 오픈햇, 라이저, 크래시) 생성
+// 반주(SF 4종: rhodes, synthBrass, synthBass, funkGuitar + 808 트랩/더블타임 드럼) 생성
 function buildSynthEvents(usedMelodyIndices) {
   const events = MELODY_EVENTS.filter((_, index) => !usedMelodyIndices.has(index));
 
-  // 인트로 캐치한 신스브라스 오프닝 리프 (0~4박)
-  events.push({ beat: 0, duration: 0.5, note: 'Eb5', instrument: 'synthBrass', gain: 0.22 });
-  events.push({ beat: 0.5, duration: 0.5, note: 'G5', instrument: 'synthBrass', gain: 0.22 });
-  events.push({ beat: 1, duration: 0.5, note: 'Bb5', instrument: 'synthBrass', gain: 0.24 });
-  events.push({ beat: 1.5, duration: 0.5, note: 'G5', instrument: 'synthBrass', gain: 0.22 });
-  events.push({ beat: 2, duration: 1.5, note: 'C6', instrument: 'synthBrass', gain: 0.25 });
+  // 드롭 임팩트, 서브드롭, 라이저, 크래시
+  events.push({ beat: at(0, 0), duration: 2.5, note: null, instrument: 'subDrop', gain: 0.42 });
+  events.push({ beat: at(13, 0), duration: 11.0, note: null, instrument: 'riser', gain: 0.28 });
+  events.push({ beat: at(16, 0), duration: 2.6, note: null, instrument: 'subDrop', gain: 0.50 });
+  events.push({ beat: at(16, 0), duration: 2.6, note: null, instrument: 'crash', gain: 0.36 });
+  events.push({ beat: at(24, 0), duration: 2.4, note: null, instrument: 'subDrop', gain: 0.48 });
+  events.push({ beat: at(35, 0), duration: 11.0, note: null, instrument: 'riser', gain: 0.34 });
+  events.push({ beat: at(38, 0), duration: 3.0, note: null, instrument: 'subDrop', gain: 0.54 });
+  events.push({ beat: at(38, 0), duration: 3.0, note: null, instrument: 'crash', gain: 0.42 });
+  events.push({ beat: at(46, 0), duration: 2.4, note: null, instrument: 'crash', gain: 0.34 });
+  events.push({ beat: at(51, 0), duration: 3.2, note: null, instrument: 'subDrop', gain: 0.44 });
 
   for (const item of PROGRESSION) {
-    const startBeat = item.bar * 4;
+    const startBeat = at(item.bar, 0);
     const chord = CHORDS[item.chord];
     const sec = item.section;
     const isIntro = sec === 'intro';
-    const isPreBuild = sec === 'preBuild';
+    const isTrapVerse = sec === 'trapVerse';
+    const isTrapBreak = sec === 'trapBreak';
+    const isVerse2 = sec === 'verse2';
+    const isHalftime = isTrapVerse || isTrapBreak || isVerse2;
+    const isPre = sec === 'pre';
+    const isPreBreak = sec === 'preBreak';
     const isBridge = sec === 'bridge';
-    const isBridgeBuild = sec === 'bridgeBuild';
-    const isBuild = isPreBuild || isBridgeBuild;
+    const isBridgeBreak = sec === 'bridgeBreak';
+    const isBreakBar = isPreBreak || isBridgeBreak;
     const isChorus = sec === 'chorus';
     const isFinalChorus = sec === 'finalChorus';
-    const isAnyChorus = isChorus || isFinalChorus;
-    const isDanceBreak = sec === 'danceBreak' || sec === 'danceBreakFill';
+    const isDoubletime = isChorus || isFinalChorus;
     const isOutro = sec === 'outro';
     const isEnding = sec === 'ending';
 
-    // 코러스·파이널 클라이막스 크래시 심벌
-    if (item.bar === 14 || item.bar === 38) {
-      events.push({
-        beat: startBeat,
-        duration: 2.4,
-        note: null,
-        instrument: 'crash',
-        gain: item.bar === 38 ? 0.36 : 0.3,
-      });
-    } else if (item.bar === 18 || item.bar === 42) {
-      events.push({ beat: startBeat, duration: 2.0, note: null, instrument: 'crash', gain: 0.26 });
-    }
-
-    // 빌드업 라이저 (1박 완전 무음 브레이크 직전 3박 동안 상승!)
-    if (isPreBuild) {
-      events.push({ beat: startBeat, duration: 3.0, note: null, instrument: 'riser', gain: 0.26 });
-    } else if (isBridgeBuild) {
-      events.push({ beat: startBeat, duration: 3.0, note: null, instrument: 'riser', gain: 0.32 });
-    }
-
-    // 로즈EP 시티팝 9th/13th 코드 컴핑 (빌드업 3~4박 무음 브레이크 준수)
+    // 1. 로즈EP 패드/컴핑
     for (const padNote of chord.pad) {
-      if (isBridge) {
-        // 브릿지: 감성적인 로즈EP 서스테인 패드
-        events.push({ beat: startBeat, duration: 3.7, note: padNote, instrument: 'rhodes', gain: 0.125 });
-      } else if (isBuild) {
-        events.push({ beat: startBeat, duration: 1.4, note: padNote, instrument: 'rhodes', gain: 0.11 });
-        events.push({ beat: startBeat + 1.5, duration: 1.2, note: padNote, instrument: 'rhodes', gain: 0.12 });
-      } else if (isDanceBreak) {
-        events.push({ beat: startBeat, duration: 0.55, note: padNote, instrument: 'rhodes', gain: 0.11 });
-        events.push({ beat: startBeat + 2.5, duration: 0.55, note: padNote, instrument: 'rhodes', gain: 0.1 });
+      if (isIntro || isBridge || isOutro) {
+        events.push({ beat: startBeat, duration: 3.6, note: padNote, instrument: 'rhodes', gain: 0.11 });
+      } else if (isEnding) {
+        events.push({ beat: startBeat, duration: 3.8, note: padNote, instrument: 'rhodes', gain: 0.12 });
+      } else if (isBreakBar) {
+        events.push({ beat: startBeat, duration: 2.7, note: padNote, instrument: 'rhodes', gain: 0.115 });
+      } else if (isHalftime) {
+        events.push({ beat: startBeat, duration: 2.2, note: padNote, instrument: 'rhodes', gain: 0.10 });
       } else {
-        events.push({
-          beat: startBeat,
-          duration: isEnding ? 3.8 : 1.3,
-          note: padNote,
-          instrument: 'rhodes',
-          gain: isFinalChorus ? 0.135 : isChorus ? 0.12 : 0.1,
-        });
-        if (!isEnding && !isIntro) {
-          events.push({
-            beat: startBeat + 1.5,
-            duration: 0.75,
-            note: padNote,
-            instrument: 'rhodes',
-            gain: isAnyChorus ? 0.1 : 0.085,
-          });
-          events.push({
-            beat: startBeat + 2.5,
-            duration: 1.1,
-            note: padNote,
-            instrument: 'rhodes',
-            gain: isAnyChorus ? 0.11 : 0.09,
-          });
-        }
+        events.push({ beat: startBeat, duration: 1.2, note: padNote, instrument: 'rhodes', gain: 0.11 });
+        events.push({ beat: at(item.bar, 1.5), duration: 0.7, note: padNote, instrument: 'rhodes', gain: 0.095 });
+        events.push({ beat: at(item.bar, 2.5), duration: 1.0, note: padNote, instrument: 'rhodes', gain: 0.105 });
       }
     }
 
-    // 브릿지 감성 아르페지오 장식
-    if (isBridge) {
-      chord.arp.forEach((arpNote, idx) => {
-        events.push({ beat: startBeat + idx * 0.75, duration: 0.9, note: arpNote, instrument: 'rhodes', gain: 0.11 });
-      });
-    }
-
-    // 펑키 기타 컷팅 (브릿지·빌드업·엔딩 제외하고 찰진 16분/8분 싱코페이션!)
-    if (!isBridge && !isBuild && !isEnding && !isIntro) {
-      const cutOffsets = isAnyChorus || isDanceBreak
-        ? [0.5, 1.25, 1.5, 2.5, 3.25, 3.5]
-        : [0.5, 1.5, 2.5, 3.5];
-      const cutGain = isFinalChorus ? 0.165 : isChorus || isDanceBreak ? 0.15 : 0.125;
-      cutOffsets.forEach((offset, idx) => {
+    // 2. 펑키기타 16분 컷팅 (코러스 더블타임 & 트랩 브레이크 포인트)
+    if (isDoubletime || isTrapBreak || isVerse2) {
+      const cutOffsets = isDoubletime ? [0.5, 1.25, 1.5, 2.5, 3.25, 3.5] : [1.75, 3.5];
+      const cutGain = isFinalChorus ? 0.155 : isChorus ? 0.14 : 0.125;
+      cutOffsets.forEach((off, idx) => {
         events.push({
-          beat: startBeat + offset,
-          duration: 0.22,
+          beat: at(item.bar, off),
+          duration: 0.2,
           note: chord.arp[idx % 4],
           instrument: 'funkGuitar',
           gain: cutGain,
@@ -406,123 +333,157 @@ function buildSynthEvents(usedMelodyIndices) {
       });
     }
 
-    // 파이널 클라이막스: 신스브라스 펀치 스탭 보강
+    // 3. 파이널 클라이막스 신스브라스 스탭 보강
     if (isFinalChorus) {
-      events.push({ beat: startBeat, duration: 0.45, note: chord.arp[2], instrument: 'synthBrass', gain: 0.15 });
-      events.push({ beat: startBeat + 2.5, duration: 0.45, note: chord.arp[3], instrument: 'synthBrass', gain: 0.14 });
+      events.push({ beat: startBeat, duration: 0.45, note: chord.arp[2], instrument: 'synthBrass', gain: 0.145 });
+      events.push({
+        beat: at(item.bar, 2.5),
+        duration: 0.45,
+        note: chord.arp[3],
+        instrument: 'synthBrass',
+        gain: 0.14,
+      });
     }
 
-    // 신스 베이스 (브릿지 감성 구간은 얇게, 빌드업 3~4박은 무음 브레이크!)
-    if (!isIntro) {
-      if (isBridge) {
-        events.push({ beat: startBeat, duration: 3.6, note: chord.bass, instrument: 'synthBass', gain: 0.22 });
-      } else if (isBuild) {
-        events.push({ beat: startBeat, duration: 0.85, note: chord.bass, instrument: 'synthBass', gain: 0.3 });
-        events.push({ beat: startBeat + 1, duration: 0.85, note: chord.bassHigh, instrument: 'synthBass', gain: 0.28 });
-        events.push({ beat: startBeat + 2, duration: 0.8, note: chord.bass, instrument: 'synthBass', gain: 0.32 });
-      } else if (isEnding) {
-        events.push({ beat: startBeat, duration: 3.5, note: chord.bass, instrument: 'synthBass', gain: 0.32 });
-      } else if (isDanceBreak) {
-        events.push({ beat: startBeat, duration: 0.6, note: chord.bass, instrument: 'synthBass', gain: 0.36 });
-        events.push({ beat: startBeat + 0.75, duration: 0.35, note: chord.bassHigh, instrument: 'synthBass', gain: 0.28 });
-        events.push({ beat: startBeat + 1.5, duration: 0.45, note: chord.bassHigh, instrument: 'synthBass', gain: 0.3 });
-        events.push({ beat: startBeat + 2, duration: 0.6, note: chord.bass, instrument: 'synthBass', gain: 0.34 });
-        events.push({ beat: startBeat + 2.75, duration: 0.35, note: chord.bassHigh, instrument: 'synthBass', gain: 0.28 });
-        events.push({ beat: startBeat + 3.5, duration: 0.45, note: chord.bassHigh, instrument: 'synthBass', gain: 0.3 });
-      } else {
-        const bGain = isFinalChorus ? 0.36 : isChorus ? 0.34 : 0.29;
-        events.push({ beat: startBeat, duration: 0.85, note: chord.bass, instrument: 'synthBass', gain: bGain });
-        events.push({ beat: startBeat + 1.5, duration: 0.4, note: chord.bassHigh, instrument: 'synthBass', gain: bGain * 0.82 });
-        events.push({ beat: startBeat + 2, duration: 0.85, note: chord.bass, instrument: 'synthBass', gain: bGain * 0.94 });
-        events.push({ beat: startBeat + 3.5, duration: 0.4, note: chord.bassHigh, instrument: 'synthBass', gain: bGain * 0.78 });
-      }
-    }
-
-    // 엔딩은 킥 한 방으로 깔끔하게 마무리
+    // 4. 808 롱 신스베이스 (하프타임: 길게 끄는 808 / 더블타임: 펌핑 싱코페이션)
     if (isEnding) {
-      events.push({ beat: startBeat, duration: 0.25, note: null, instrument: 'kick', gain: 0.46 });
+      events.push({ beat: startBeat, duration: 3.6, note: chord.bass, instrument: 'synthBass', gain: 0.36 });
+    } else if (isIntro || isBridge) {
+      events.push({ beat: startBeat, duration: 3.5, note: chord.bass, instrument: 'synthBass', gain: 0.26 });
+    } else if (isBreakBar) {
+      events.push({ beat: startBeat, duration: 2.6, note: chord.bass, instrument: 'synthBass', gain: 0.34 });
+    } else if (isHalftime) {
+      events.push({ beat: startBeat, duration: 1.65, note: chord.bass, instrument: 'synthBass', gain: 0.36 });
+      events.push({ beat: at(item.bar, 1.75), duration: 0.7, note: chord.bass, instrument: 'synthBass', gain: 0.32 });
+      events.push({
+        beat: at(item.bar, 2.5),
+        duration: 1.25,
+        note: chord.bassHigh,
+        instrument: 'synthBass',
+        gain: 0.30,
+      });
+    } else if (isDoubletime) {
+      const bGain = isFinalChorus ? 0.36 : 0.34;
+      events.push({ beat: startBeat, duration: 0.8, note: chord.bass, instrument: 'synthBass', gain: bGain });
+      events.push({
+        beat: at(item.bar, 1.5),
+        duration: 0.4,
+        note: chord.bassHigh,
+        instrument: 'synthBass',
+        gain: bGain * 0.8,
+      });
+      events.push({
+        beat: at(item.bar, 2),
+        duration: 0.8,
+        note: chord.bass,
+        instrument: 'synthBass',
+        gain: bGain * 0.94,
+      });
+      events.push({
+        beat: at(item.bar, 3.5),
+        duration: 0.4,
+        note: chord.bassHigh,
+        instrument: 'synthBass',
+        gain: bGain * 0.78,
+      });
+    } else {
+      events.push({ beat: startBeat, duration: 2.0, note: chord.bass, instrument: 'synthBass', gain: 0.28 });
+    }
+
+    // 5. 드럼: 진짜 808 트랩 하프타임 <-> K-POP 더블타임 전환!
+    if (isEnding) {
+      events.push({ beat: startBeat, duration: 0.3, note: null, instrument: 'kick', gain: 0.50 });
       continue;
     }
 
-    // 브릿지 감성 구간은 드럼을 완전히 빼서 정적 대비!
     if (isBridge) {
       continue;
     }
 
-    // 빌드업 마디: 스네어·클랩 가속 롤 + 3~4박 1박 완전 무음 브레이크!
-    if (isBuild) {
-      events.push({ beat: startBeat, duration: 0.2, note: null, instrument: 'kick', gain: 0.5 });
-      events.push({ beat: startBeat + 1, duration: 0.2, note: null, instrument: 'kick', gain: 0.5 });
-      events.push({ beat: startBeat + 2, duration: 0.2, note: null, instrument: 'kick', gain: 0.52 });
-      const rollStep = isBridgeBuild ? 0.25 : 0.5;
-      const rollCount = Math.floor(3 / rollStep);
-      for (let i = 0; i < rollCount; i += 1) {
-        events.push({
-          beat: startBeat + i * rollStep,
-          duration: 0.12,
-          note: null,
-          instrument: i % 2 === 0 ? 'snare' : 'clap',
-          gain: 0.24 + (i / rollCount) * 0.16,
+    if (isIntro) {
+      // 인트로 마지막 마디 32분 트랩 햇 롤 티저
+      if (item.bar === 3) {
+        [2.5, 2.75, 3.0, 3.125, 3.25, 3.375, 3.5, 3.625, 3.75, 3.875].forEach((off, idx) => {
+          events.push({
+            beat: at(item.bar, off),
+            duration: 0.05,
+            note: null,
+            instrument: 'hat',
+            gain: 0.07 + idx * 0.01,
+          });
         });
       }
-      // startBeat + 3 ~ startBeat + 4 는 완전 무음 브레이크!
       continue;
     }
 
-    // 오프비트 오픈햇 + 8분 클로즈드 하이햇
-    for (let beatIdx = 0; beatIdx < 4; beatIdx += 1) {
-      events.push({
-        beat: startBeat + beatIdx,
-        duration: 0.06,
-        note: null,
-        instrument: 'hat',
-        gain: isOutro ? 0.09 : 0.13,
-      });
-      if (!isOutro) {
+    if (isBreakBar) {
+      // 0~2.75박 스네어/클랩 가속 롤 -> 3~4박 1박 무음 브레이크!
+      events.push({ beat: startBeat, duration: 0.24, note: null, instrument: 'kick', gain: 0.54 });
+      [0, 0.5, 1, 1.5, 2, 2.25, 2.5, 2.75].forEach((off, idx) => {
         events.push({
-          beat: startBeat + beatIdx + 0.5,
-          duration: 0.18,
+          beat: at(item.bar, off),
+          duration: 0.11,
           note: null,
-          instrument: 'openHat',
-          gain: isFinalChorus ? 0.18 : isChorus || isDanceBreak ? 0.15 : 0.11,
+          instrument: idx % 2 === 0 ? 'snare' : 'clap',
+          gain: 0.22 + idx * 0.03,
+        });
+      });
+      continue;
+    }
+
+    if (isHalftime || isPre || isOutro) {
+      // 진짜 808 트랩 하프타임: 스네어/클랩은 오직 3박째(beat 2)에 1회만!
+      events.push({ beat: startBeat, duration: 0.3, note: null, instrument: 'kick', gain: 0.54 });
+      if (!isOutro) {
+        events.push({ beat: at(item.bar, 1.75), duration: 0.24, note: null, instrument: 'kick', gain: 0.44 });
+        if (item.bar % 2 === 1) {
+          events.push({ beat: at(item.bar, 3.5), duration: 0.2, note: null, instrument: 'kick', gain: 0.40 });
+        }
+        events.push({ beat: at(item.bar, 2), duration: 0.2, note: null, instrument: 'clap', gain: 0.36 });
+        events.push({ beat: at(item.bar, 2), duration: 0.18, note: null, instrument: 'snare', gain: 0.30 });
+      }
+      // 16분/32분 트랩 하이햇 롤!
+      for (let h = 0; h < 4; h += 0.5) {
+        events.push({
+          beat: at(item.bar, h),
+          duration: 0.05,
+          note: null,
+          instrument: 'hat',
+          gain: h % 1 === 0 ? 0.11 : 0.08,
         });
       }
-    }
-
-    // 포온더플로어 킥 패턴
-    if (isIntro) {
-      events.push({ beat: startBeat, duration: 0.2, note: null, instrument: 'kick', gain: 0.42 });
-      events.push({ beat: startBeat + 2, duration: 0.2, note: null, instrument: 'kick', gain: 0.4 });
-    } else if (isAnyChorus) {
+      if (!isOutro) {
+        // 16분 롤 (2.5~3.25)
+        [2.75, 3.25].forEach((off) => {
+          events.push({ beat: at(item.bar, off), duration: 0.04, note: null, instrument: 'hat', gain: 0.10 });
+        });
+        // 32분 트랩 하이햇 롤 (3.5~3.875, 0.125박 간격!)
+        if (item.bar % 2 === 1 || isTrapBreak || isPre) {
+          [3.625, 3.75, 3.875].forEach((off) => {
+            events.push({ beat: at(item.bar, off), duration: 0.035, note: null, instrument: 'hat', gain: 0.12 });
+          });
+        }
+        events.push({ beat: at(item.bar, 1.5), duration: 0.16, note: null, instrument: 'openHat', gain: 0.12 });
+      }
+    } else if (isDoubletime) {
+      // K-POP 더블타임 폭발: 포온더플로어 킥 + 2·4박 클랩/스네어 + 오프비트 오픈햇!
       const kGain = isFinalChorus ? 0.56 : 0.52;
       for (let b = 0; b < 4; b += 1) {
-        events.push({ beat: startBeat + b, duration: 0.2, note: null, instrument: 'kick', gain: kGain });
+        events.push({ beat: at(item.bar, b), duration: 0.2, note: null, instrument: 'kick', gain: kGain });
+        events.push({ beat: at(item.bar, b), duration: 0.05, note: null, instrument: 'hat', gain: 0.12 });
+        events.push({
+          beat: at(item.bar, b + 0.5),
+          duration: 0.17,
+          note: null,
+          instrument: 'openHat',
+          gain: isFinalChorus ? 0.17 : 0.14,
+        });
       }
-    } else if (isDanceBreak) {
-      events.push({ beat: startBeat, duration: 0.2, note: null, instrument: 'kick', gain: 0.52 });
-      events.push({ beat: startBeat + 0.75, duration: 0.16, note: null, instrument: 'kick', gain: 0.38 });
-      events.push({ beat: startBeat + 2, duration: 0.2, note: null, instrument: 'kick', gain: 0.5 });
-      events.push({ beat: startBeat + 2.75, duration: 0.16, note: null, instrument: 'kick', gain: 0.38 });
-    } else {
-      events.push({ beat: startBeat, duration: 0.2, note: null, instrument: 'kick', gain: 0.48 });
-      events.push({ beat: startBeat + 1.5, duration: 0.18, note: null, instrument: 'kick', gain: 0.36 });
-      events.push({ beat: startBeat + 2, duration: 0.2, note: null, instrument: 'kick', gain: 0.46 });
-      if (!isOutro) {
-        events.push({ beat: startBeat + 3, duration: 0.18, note: null, instrument: 'kick', gain: 0.42 });
-      }
-    }
-
-    // 2·4박 두툼한 핸드클랩 + 스네어 레이어
-    if (!isIntro) {
-      const clapGain = isFinalChorus ? 0.36 : isChorus || isDanceBreak ? 0.32 : 0.26;
-      const snareGain = isFinalChorus ? 0.32 : isChorus || isDanceBreak ? 0.28 : 0.22;
-      events.push({ beat: startBeat + 1, duration: 0.16, note: null, instrument: 'clap', gain: clapGain });
-      events.push({ beat: startBeat + 3, duration: 0.16, note: null, instrument: 'clap', gain: clapGain * 1.05 });
-      events.push({ beat: startBeat + 1, duration: 0.16, note: null, instrument: 'snare', gain: snareGain });
-      events.push({ beat: startBeat + 3, duration: 0.16, note: null, instrument: 'snare', gain: snareGain * 1.05 });
-      if (sec === 'danceBreakFill') {
-        events.push({ beat: startBeat + 3.5, duration: 0.14, note: null, instrument: 'clap', gain: 0.32 });
-      }
+      const cGain = isFinalChorus ? 0.36 : 0.32;
+      events.push({ beat: at(item.bar, 1), duration: 0.15, note: null, instrument: 'clap', gain: cGain });
+      events.push({ beat: at(item.bar, 3), duration: 0.15, note: null, instrument: 'clap', gain: cGain * 1.05 });
+      events.push({ beat: at(item.bar, 1), duration: 0.15, note: null, instrument: 'snare', gain: cGain * 0.85 });
+      events.push({ beat: at(item.bar, 3), duration: 0.15, note: null, instrument: 'snare', gain: cGain * 0.90 });
     }
   }
 
@@ -530,209 +491,204 @@ function buildSynthEvents(usedMelodyIndices) {
   return events;
 }
 
-// 4키 채보 (총 186개 노트, 쉬움 Lv.2, K-POP 댄스 싱코페이션 패턴, 교차 홀드 없음)
+// 4키 쉬움+(Lv.2) 808 트랩 하프타임 <-> K-POP 더블타임 채보 (총 174개 노트)
 const NOTES = [
-  // 인트로 워밍업 (4~8박)
-  { beat: 4, lane: 1 },
-  { beat: 5.5, lane: 2 },
-  { beat: 6.5, lane: 3, length: 1.0 },
+  // 인트로 (마디 0~3, 호흡 여백 3박 이상!)
+  { beat: at(0, 0), lane: 1, length: 1.5 },
+  { beat: at(1, 0), lane: 3, length: 1.2 },
+  { beat: at(2, 0), lane: 0 },
+  { beat: at(2, 1.5), lane: 2 },
+  { beat: at(3, 0), lane: 0, length: 1.5 },
 
-  // 1절 벌스 A (8~24박, 로즈EP)
-  { beat: 8, lane: 1 },
-  { beat: 9.5, lane: 2 },
-  { beat: 10.5, lane: 1 },
-  { beat: 11, lane: 0 },
-  { beat: 12, lane: 1 },
-  { beat: 13.5, lane: 2 },
-  { beat: 14.5, lane: 3, length: 1.0 },
-  { beat: 16, lane: 3 },
-  { beat: 17.5, lane: 2 },
-  { beat: 18.5, lane: 1 },
-  { beat: 19, lane: 0 },
-  { beat: 20, lane: 1 },
-  { beat: 21.5, lane: 2 },
-  { beat: 22.5, lane: 1, length: 1.0 },
+  // 1절 트랩 하프타임 벌스 (마디 4~11): 묵직한 808 싱코페이션과 호흡
+  { beat: at(4, 0), lane: 0 },
+  { beat: at(4, 1.5), lane: 2 },
+  { beat: at(4, 2), lane: 3 },
+  { beat: at(4, 3.5), lane: 1 },
+  { beat: at(5, 0), lane: 1 },
+  { beat: at(5, 1.5), lane: 3 },
+  { beat: at(5, 2.5), lane: 2 },
+  { beat: at(6, 0), lane: 2 },
+  { beat: at(6, 1.5), lane: 0 },
+  { beat: at(6, 2), lane: 1 },
+  { beat: at(6, 3.5), lane: 3 },
+  { beat: at(7, 0), lane: 3 },
+  { beat: at(7, 1.5), lane: 1 },
+  { beat: at(7, 2.5), lane: 0 },
+  { beat: at(8, 0), lane: 0 },
+  { beat: at(8, 1.5), lane: 2 },
+  { beat: at(8, 2.5), lane: 2 },
+  { beat: at(8, 3.5), lane: 0 },
+  { beat: at(9, 0), lane: 3 },
+  { beat: at(9, 2), lane: 1 },
+  { beat: at(9, 3), lane: 0 },
+  { beat: at(10, 0), lane: 1, length: 1.0 },
+  { beat: at(10, 2), lane: 3 },
+  { beat: at(10, 3.5), lane: 2 },
+  { beat: at(11, 0), lane: 0, length: 1.2 },
+  { beat: at(11, 2.5), lane: 2 },
 
-  // 1절 벌스 B (24~40박)
-  { beat: 24, lane: 2 },
-  { beat: 25.5, lane: 1 },
-  { beat: 26, lane: 0 },
-  { beat: 27, lane: 1 },
-  { beat: 28, lane: 2 },
-  { beat: 29.5, lane: 3 },
-  { beat: 30.5, lane: 2, length: 1.0 },
-  { beat: 32, lane: 1 },
-  { beat: 33.5, lane: 2 },
-  { beat: 34.5, lane: 3, length: 1.0 },
-  { beat: 36, lane: 2 },
-  { beat: 37.5, lane: 1 },
-  { beat: 38.5, lane: 0, length: 1.0 },
+  // 프리코러스 & 빌드업 (마디 12~15, 63~64박 무음 브레이크)
+  { beat: at(12, 0), lane: 0 },
+  { beat: at(12, 1.5), lane: 2 },
+  { beat: at(12, 2.5), lane: 1 },
+  { beat: at(13, 0), lane: 3 },
+  { beat: at(13, 1.5), lane: 1 },
+  { beat: at(13, 2), lane: 0 },
+  { beat: at(14, 0), lane: 1 },
+  { beat: at(14, 1), lane: 3 },
+  { beat: at(14, 2), lane: 2 },
+  { beat: at(14, 3), lane: 0 },
+  { beat: at(15, 0), lane: 3 },
+  { beat: at(15, 1), lane: 1 },
+  { beat: at(15, 2), lane: 0 },
+  { beat: at(15, 2), lane: 3 },
 
-  // 프리코러스 & 브레이크다운 (40~56박, 55~56박 무음 브레이크!)
-  { beat: 40, lane: 1 },
-  { beat: 41.5, lane: 2 },
-  { beat: 42.5, lane: 3, length: 1.0 },
-  { beat: 44, lane: 2 },
-  { beat: 45.5, lane: 3 },
-  { beat: 46.5, lane: 2, length: 1.0 },
-  { beat: 48, lane: 2 },
-  { beat: 49, lane: 1 },
-  { beat: 50, lane: 2 },
-  { beat: 51, lane: 3 },
-  { beat: 52, lane: 1 },
-  { beat: 53, lane: 2 },
-  { beat: 54, lane: 0, length: 0.75 },
-  { beat: 54, lane: 3, length: 0.75 },
+  // 1코러스 (마디 16~23): K-POP 더블타임 폭발!
+  { beat: at(16, 0), lane: 0 },
+  { beat: at(16, 0), lane: 3 },
+  { beat: at(16, 1), lane: 2 },
+  { beat: at(16, 1.5), lane: 3 },
+  { beat: at(16, 2), lane: 1 },
+  { beat: at(16, 2.5), lane: 2 },
+  { beat: at(16, 3), lane: 0 },
+  { beat: at(16, 3.5), lane: 1 },
+  { beat: at(17, 0), lane: 3 },
+  { beat: at(17, 1), lane: 1 },
+  { beat: at(17, 1.5), lane: 2 },
+  { beat: at(17, 2), lane: 2 },
+  { beat: at(17, 3), lane: 0 },
+  { beat: at(17, 3.5), lane: 3 },
+  { beat: at(18, 0), lane: 1 },
+  { beat: at(18, 0), lane: 3 },
+  { beat: at(18, 1.5), lane: 0 },
+  { beat: at(18, 2), lane: 2 },
+  { beat: at(18, 2.5), lane: 1 },
+  { beat: at(18, 3), lane: 0 },
+  { beat: at(19, 0), lane: 3 },
+  { beat: at(19, 1.5), lane: 1 },
+  { beat: at(19, 2), lane: 2, length: 1.0 },
+  { beat: at(20, 0), lane: 0 },
+  { beat: at(20, 0), lane: 2 },
+  { beat: at(20, 1), lane: 1 },
+  { beat: at(20, 1.5), lane: 3 },
+  { beat: at(20, 2), lane: 2 },
+  { beat: at(20, 3), lane: 0 },
+  { beat: at(20, 3.5), lane: 1 },
+  { beat: at(21, 0), lane: 0 },
+  { beat: at(21, 1.5), lane: 2 },
+  { beat: at(21, 2), lane: 0, length: 1.0 },
+  { beat: at(22, 0), lane: 0 },
+  { beat: at(22, 0), lane: 3 },
+  { beat: at(22, 1.5), lane: 2 },
+  { beat: at(22, 2), lane: 1, length: 1.0 },
+  { beat: at(23, 0), lane: 1 },
+  { beat: at(23, 1.5), lane: 3 },
+  { beat: at(23, 2), lane: 2, length: 1.0 },
 
-  // 1코러스 (56~88박, 신스브라스 훅 폭발!)
-  { beat: 56, lane: 0 },
-  { beat: 56, lane: 3 },
-  { beat: 57.5, lane: 2 },
-  { beat: 58, lane: 1 },
-  { beat: 59.5, lane: 2 },
-  { beat: 60, lane: 3 },
-  { beat: 61.5, lane: 2 },
-  { beat: 62.5, lane: 1, length: 1.0 },
-  { beat: 64, lane: 2 },
-  { beat: 65.5, lane: 1 },
-  { beat: 66, lane: 0 },
-  { beat: 67.5, lane: 1 },
-  { beat: 68, lane: 2 },
-  { beat: 69.5, lane: 1 },
-  { beat: 70.5, lane: 0, length: 1.0 },
+  // 트랩 댄스 브레이크 (마디 24~27): 하프타임 808 스웨그
+  { beat: at(24, 0), lane: 0 },
+  { beat: at(24, 1.75), lane: 2 },
+  { beat: at(24, 2.5), lane: 3 },
+  { beat: at(24, 3.5), lane: 1 },
+  { beat: at(25, 0), lane: 1 },
+  { beat: at(25, 1.75), lane: 3 },
+  { beat: at(25, 2), lane: 2 },
+  { beat: at(26, 0), lane: 2 },
+  { beat: at(26, 1.5), lane: 0 },
+  { beat: at(26, 2.5), lane: 3 },
+  { beat: at(26, 3.5), lane: 1 },
+  { beat: at(27, 0), lane: 0, length: 1.0 },
+  { beat: at(27, 2), lane: 2 },
 
-  { beat: 72, lane: 1 },
-  { beat: 72, lane: 3 },
-  { beat: 73.5, lane: 2 },
-  { beat: 74, lane: 1 },
-  { beat: 75.5, lane: 2 },
-  { beat: 76, lane: 2 },
-  { beat: 77.5, lane: 1 },
-  { beat: 78.5, lane: 3, length: 1.0 },
-  { beat: 80, lane: 0 },
-  { beat: 80, lane: 3 },
-  { beat: 81.5, lane: 2 },
-  { beat: 82.5, lane: 1, length: 1.0 },
-  { beat: 84, lane: 2 },
-  { beat: 85.5, lane: 1 },
-  { beat: 86.5, lane: 0, length: 1.0 },
+  // 2절 벌스 (마디 28~33): 하프타임 그루브 변주
+  { beat: at(28, 0), lane: 3 },
+  { beat: at(28, 1.5), lane: 1 },
+  { beat: at(28, 2), lane: 0 },
+  { beat: at(28, 3.5), lane: 2 },
+  { beat: at(29, 0), lane: 0 },
+  { beat: at(29, 1.5), lane: 1 },
+  { beat: at(29, 2.5), lane: 0 },
+  { beat: at(30, 0), lane: 3 },
+  { beat: at(30, 1.5), lane: 1 },
+  { beat: at(30, 2), lane: 2 },
+  { beat: at(31, 0), lane: 2 },
+  { beat: at(31, 1.5), lane: 0 },
+  { beat: at(31, 2), lane: 3 },
+  { beat: at(32, 0), lane: 1 },
+  { beat: at(32, 1.5), lane: 2 },
+  { beat: at(32, 2), lane: 3 },
+  { beat: at(33, 0), lane: 0 },
+  { beat: at(33, 1.5), lane: 2 },
+  { beat: at(33, 2), lane: 3 },
 
-  // K-POP 댄스 브레이크 (88~104박)
-  { beat: 88, lane: 0 },
-  { beat: 88, lane: 3 },
-  { beat: 89.5, lane: 2 },
-  { beat: 90.5, lane: 1 },
-  { beat: 91, lane: 0 },
-  { beat: 92, lane: 1 },
-  { beat: 93.5, lane: 2 },
-  { beat: 94.5, lane: 3, length: 1.0 },
-  { beat: 96, lane: 2 },
-  { beat: 97.5, lane: 3 },
-  { beat: 98.5, lane: 2 },
-  { beat: 99, lane: 1 },
-  { beat: 100, lane: 0 },
-  { beat: 101.5, lane: 1 },
-  { beat: 102.5, lane: 2, length: 1.0 },
+  // 브릿지 & 파이널 빌드업 (마디 34~37, 2박+ 여백 & 151~152박 정적)
+  { beat: at(34, 0), lane: 1, length: 1.5 },
+  { beat: at(35, 0), lane: 3, length: 1.5 },
+  { beat: at(36, 0), lane: 0, length: 1.2 },
+  { beat: at(36, 2), lane: 2, length: 1.0 },
+  { beat: at(37, 0), lane: 3 },
+  { beat: at(37, 1), lane: 1 },
+  { beat: at(37, 2), lane: 0 },
+  { beat: at(37, 2), lane: 3 },
 
-  // 2절 벌스 변주 (104~136박)
-  { beat: 104, lane: 2 },
-  { beat: 105.5, lane: 1 },
-  { beat: 106.5, lane: 0 },
-  { beat: 107, lane: 1 },
-  { beat: 108, lane: 2 },
-  { beat: 109.5, lane: 3 },
-  { beat: 110.5, lane: 2, length: 1.0 },
-  { beat: 112, lane: 0 },
-  { beat: 113.5, lane: 1 },
-  { beat: 114.5, lane: 2 },
-  { beat: 115, lane: 3 },
-  { beat: 116, lane: 2 },
-  { beat: 117.5, lane: 1 },
-  { beat: 118.5, lane: 0, length: 1.0 },
+  // 파이널 클라이막스 (마디 38~47): Eb -> F 전조 더블타임 대폭발!
+  { beat: at(38, 0), lane: 0 },
+  { beat: at(38, 0), lane: 3 },
+  { beat: at(38, 1), lane: 2 },
+  { beat: at(38, 1.5), lane: 1 },
+  { beat: at(38, 2), lane: 3 },
+  { beat: at(38, 2.5), lane: 2 },
+  { beat: at(38, 3), lane: 1 },
+  { beat: at(38, 3.5), lane: 0 },
+  { beat: at(39, 0), lane: 0 },
+  { beat: at(39, 1.5), lane: 2 },
+  { beat: at(39, 2), lane: 2 },
+  { beat: at(39, 3), lane: 0 },
+  { beat: at(39, 3.5), lane: 3 },
+  { beat: at(40, 0), lane: 1 },
+  { beat: at(40, 0), lane: 3 },
+  { beat: at(40, 1.5), lane: 0 },
+  { beat: at(40, 2), lane: 2 },
+  { beat: at(40, 2.5), lane: 1 },
+  { beat: at(40, 3), lane: 3 },
+  { beat: at(41, 0), lane: 0 },
+  { beat: at(41, 1.5), lane: 2 },
+  { beat: at(41, 2), lane: 1, length: 1.0 },
+  { beat: at(42, 0), lane: 0 },
+  { beat: at(42, 0), lane: 2 },
+  { beat: at(42, 1.5), lane: 3 },
+  { beat: at(42, 2), lane: 1 },
+  { beat: at(42, 2.5), lane: 2 },
+  { beat: at(42, 3), lane: 0 },
+  { beat: at(43, 0), lane: 0 },
+  { beat: at(43, 1.5), lane: 2 },
+  { beat: at(43, 2), lane: 3, length: 1.0 },
+  { beat: at(44, 0), lane: 1 },
+  { beat: at(44, 0), lane: 3 },
+  { beat: at(44, 1.5), lane: 0 },
+  { beat: at(44, 2), lane: 2, length: 1.0 },
+  { beat: at(45, 0), lane: 2 },
+  { beat: at(45, 1.5), lane: 0 },
+  { beat: at(45, 2), lane: 3, length: 1.0 },
+  { beat: at(46, 0), lane: 3 },
+  { beat: at(46, 1.5), lane: 1 },
+  { beat: at(46, 2.5), lane: 3 },
+  { beat: at(47, 0), lane: 0, length: 1.0 },
+  { beat: at(47, 0), lane: 3, length: 1.0 },
+  { beat: at(47, 2), lane: 2, length: 1.0 },
 
-  { beat: 120, lane: 3 },
-  { beat: 121.5, lane: 2 },
-  { beat: 122, lane: 1 },
-  { beat: 123, lane: 0 },
-  { beat: 124, lane: 1 },
-  { beat: 125.5, lane: 2 },
-  { beat: 126.5, lane: 3, length: 1.0 },
-  { beat: 128, lane: 3 },
-  { beat: 129.5, lane: 2 },
-  { beat: 130.5, lane: 1, length: 1.0 },
-  { beat: 132, lane: 2 },
-  { beat: 133.5, lane: 3 },
-  { beat: 134.5, lane: 1, length: 1.0 },
-
-  // 브릿지 로즈EP 감성 구간 + 빌드업 (136~152박, 151~152박 무음 브레이크!)
-  { beat: 136, lane: 1, length: 1.5 },
-  { beat: 138, lane: 2 },
-  { beat: 139, lane: 1 },
-  { beat: 140, lane: 2, length: 1.5 },
-  { beat: 142, lane: 1 },
-  { beat: 143, lane: 2 },
-  { beat: 144, lane: 3, length: 1.5 },
-  { beat: 146, lane: 2 },
-  { beat: 147, lane: 3 },
-  { beat: 148, lane: 1 },
-  { beat: 149, lane: 2 },
-  { beat: 150, lane: 0, length: 0.75 },
-  { beat: 150, lane: 3, length: 0.75 },
-
-  // 파이널 클라이막스 1 (152~168박, F 메이저 전조! 동시타 강화)
-  { beat: 152, lane: 0 },
-  { beat: 152, lane: 3 },
-  { beat: 153.5, lane: 2 },
-  { beat: 154, lane: 1 },
-  { beat: 155.5, lane: 2 },
-  { beat: 156, lane: 1 },
-  { beat: 156, lane: 3 },
-  { beat: 157.5, lane: 2 },
-  { beat: 158.5, lane: 1, length: 1.0 },
-  { beat: 160, lane: 0 },
-  { beat: 160, lane: 2 },
-  { beat: 161.5, lane: 1 },
-  { beat: 162, lane: 0 },
-  { beat: 163.5, lane: 1 },
-  { beat: 164, lane: 2 },
-  { beat: 165.5, lane: 1 },
-  { beat: 166.5, lane: 0, length: 1.0 },
-
-  // 파이널 클라이막스 2 (168~184박)
-  { beat: 168, lane: 1 },
-  { beat: 168, lane: 3 },
-  { beat: 169.5, lane: 2 },
-  { beat: 170, lane: 1 },
-  { beat: 171.5, lane: 2 },
-  { beat: 172, lane: 0 },
-  { beat: 172, lane: 2 },
-  { beat: 173.5, lane: 1 },
-  { beat: 174.5, lane: 3, length: 1.0 },
-  { beat: 176, lane: 0 },
-  { beat: 176, lane: 3 },
-  { beat: 177.5, lane: 2 },
-  { beat: 178.5, lane: 1, length: 1.0 },
-  { beat: 180, lane: 2 },
-  { beat: 181.5, lane: 1 },
-  { beat: 182.5, lane: 0, length: 1.0 },
-
-  // 아웃트로 & 엔딩 (184~199박)
-  { beat: 184, lane: 1 },
-  { beat: 185.5, lane: 2 },
-  { beat: 186.5, lane: 3, length: 1.0 },
-  { beat: 188, lane: 2 },
-  { beat: 189.5, lane: 1 },
-  { beat: 190.5, lane: 0, length: 1.0 },
-  { beat: 192, lane: 1 },
-  { beat: 193.5, lane: 2 },
-  { beat: 194.5, lane: 1, length: 1.0 },
-  { beat: 196, lane: 0, length: 2.5 },
-  { beat: 196, lane: 3, length: 2.5 },
+  // 아웃트로 & 엔딩 (마디 48~51, 여백 3박 이상!)
+  { beat: at(48, 0), lane: 1, length: 1.2 },
+  { beat: at(49, 0), lane: 3, length: 1.2 },
+  { beat: at(50, 0), lane: 0, length: 1.2 },
+  { beat: at(51, 0), lane: 0, length: 2.5 },
+  { beat: at(51, 0), lane: 3, length: 2.5 },
 ];
 
 // 동시타 보조 화음 음정을 해당 마디 코드에서 선택
 function getHarmonyNote(beat, primaryNote) {
-  const bar = Math.floor(beat / 4);
+  const bar = Math.floor(beat / BAR_BEATS);
   const progressionItem = PROGRESSION.find((item) => item.bar === bar)
     || PROGRESSION[PROGRESSION.length - 1];
   const chord = CHORDS[progressionItem.chord];
@@ -744,7 +700,7 @@ function getHarmonyNote(beat, primaryNote) {
       return candidate;
     }
   }
-  return chord.arp[1] || 'G5';
+  return chord.arp[1] || 'G4';
 }
 
 // 섹션별 키음 악기를 유지하며 멜로디 이벤트를 채보 노트에 매핑
@@ -815,6 +771,8 @@ export const pinkSpotlight = {
   title: '핑크 스포트라이트',
   subtitle: 'Pink Spotlight',
   artist: 'Antigravity Synth',
+  category: 'original',
+  tag: '808 트랩 팝',
   bpm: BPM,
   difficulty: '쉬움',
   level: 2,
