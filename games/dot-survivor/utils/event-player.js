@@ -12,7 +12,8 @@ import { C, SHARD_COLORS } from '../logic/models.js';
 import { EVOLUTIONS } from '../logic/evolutions.js';
 import { ULTIMATE_OF } from '../logic/ultimates.js';
 import { GIFT_COURAGE } from '../logic/merchant.js';
-import { ROAR, SONG, BLESSING } from '../logic/ids.js';
+import { PET_OF, PET_STAGES, GROW_LEVELS } from '../logic/pets.js';
+import { ROAR, SONG, BLESSING, FAIRY, DRAGON, TURTLE, RABBIT } from '../logic/ids.js';
 import { artOf } from './weapons/index.js';
 import {
   EVENT_HIT, EVENT_KILL, EVENT_HURT, EVENT_DUST, EVENT_WEAPON, EVENT_SHIELD_HIT, EVENT_SHIELD_BREAK,
@@ -20,6 +21,7 @@ import {
   EVENT_WAVE, EVENT_LEVEL_UP, EVENT_BOSS_COME, EVENT_BOSS_DOWN, EVENT_SLAM, EVENT_CHEST, EVENT_EVOLVE,
   EVENT_GRAZE, EVENT_FRENZY, EVENT_LAST, EVENT_DODGE, EVENT_HEAL, EVENT_FREEZE, EVENT_THORN,
   EVENT_STONE_COME, EVENT_SHROOM_COME, EVENT_BURST, EVENT_MERCHANT, EVENT_ULTIMATE, EVENT_SMITE,
+  EVENT_PET, EVENT_PET_GROW, EVENT_PET_ACT,
   BAT, GOLEM, STONE, SHROOM, isBoss
 } from '../logic/constants.js';
 import { BOSS_LABELS } from './boss-view.js';
@@ -58,6 +60,17 @@ const ULTIMATE_BURSTS = {
   [SONG]: [20, 100, WIND_COLOR, 1, 1.4, 'wind'],
   [BLESSING]: [26, 90, BLESSING_COLOR, 1, 1.6, 'blessing']
 };
+// 펫마다 [첫 색 번호, 색의 수]
+const PET_COLORS = {
+  [FAIRY]: [SHARD_COLORS.indexOf(C.fairyWing), 2],
+  [DRAGON]: [FIRE_COLOR, 2],
+  [TURTLE]: [SHARD_COLORS.indexOf(C.turtleMoss), 2],
+  [RABBIT]: [SHARD_COLORS.indexOf(C.rabbitFur), 2]
+};
+const PET_JOIN_SHARDS = 26;
+const PET_GROW_SHARDS = 16;
+// 펫이 행동한 자리의 파편 수. 요정과 거북은 잦으므로 조금만 튀고, 용은 불이 보이므로 튀지 않는다
+const PET_ACT_SHARDS = { [FAIRY]: 2, [DRAGON]: 0, [TURTLE]: 2, [RABBIT]: 5 };
 // 쓰러진 적의 종류마다 [파편 수, 첫 색 번호]. 색은 네 가지를 쓴다. 버섯은 터질 때 크게 튀므로 조금만 튄다
 const KILL_BURSTS = { [BAT]: [KILL_SHARDS, BAT_COLOR], [STONE]: [16, STONE_COLOR], [SHROOM]: [4, SHROOM_COLOR] };
 
@@ -68,14 +81,16 @@ function nightName(night) {
 }
 
 export class EventPlayer {
-  /** onHurt는 주인공이 체력을 잃었을 때 부른다 */
-  constructor({ world, shards, noticeView, popView, trialView, onHurt }) {
+  /** onHurt는 주인공이 체력을 잃었을 때, onPetAct(x, y, 번호)는 펫이 행동했을 때 부른다 */
+  constructor({ world, shards, noticeView, popView, trialView, onHurt, onPetAct }) {
     this.world = world;
     this.shards = shards;
     this.noticeView = noticeView;
     this.popView = popView;
     this.trialView = trialView;
     this.onHurt = onHurt;
+    this.onPetAct = onPetAct;
+    this.grown = [];              // 이번에 자란 펫의 번호. 알림을 하나로 묶는다
     this.handlers = this._createHandlers();
     this.isCourageExplained = false;
     this.startRun(0);
@@ -99,6 +114,7 @@ export class EventPlayer {
       this._play(world.eventType[i], world.eventX[i], world.eventY[i], world.eventKind[i]);
     }
     world.clearEvents();
+    this._announceGrowth();
   }
 
   _play(type, x, y, kind) {
@@ -172,6 +188,18 @@ export class EventPlayer {
         shards.burst(x, y, amount, power, color, count, lift);
         popView.show(`${ULTIMATE_OF[kind].name}!`, tone);
       },
+      [EVENT_PET]: (x, y, kind) => {
+        shards.burst(x, y, PET_JOIN_SHARDS, 80, ...PET_COLORS[kind], 1.5);
+        noticeView.push(`새 친구, ${PET_OF[kind].name}!`, 'good', `레벨 ${GROW_LEVELS[1]}마다 저절로 자라요`);
+      },
+      [EVENT_PET_GROW]: (x, y, kind) => {
+        shards.burst(x, y, PET_GROW_SHARDS, 70, ...PET_COLORS[kind], 1.4);
+        if (!this.grown.includes(kind)) this.grown.push(kind);
+      },
+      [EVENT_PET_ACT]: (x, y, kind) => {
+        shards.burst(x, y, PET_ACT_SHARDS[kind], 45, ...PET_COLORS[kind], 0.9);
+        this.onPetAct(x, y, kind);
+      },
       [EVENT_SMITE]: burst(SMITE_SHARDS, 80, BLESSING_COLOR, 1, 0.8),
       [EVENT_TRIAL_APPEAR]: () => this._explainCourage(),
       [EVENT_TRIAL_START]: trial(EVENT_TRIAL_START),
@@ -179,6 +207,17 @@ export class EventPlayer {
       [EVENT_TRIAL_FAIL]: trial(EVENT_TRIAL_FAIL),
       [EVENT_TRIAL_EXPIRE]: trial(EVENT_TRIAL_EXPIRE)
     };
+  }
+
+  /** 두 마리가 함께 자라도, 한꺼번에 두 단계를 자라도 한 번만 알린다 */
+  _announceGrowth() {
+    const { grown } = this;
+    if (!grown.length) return;
+    const { stage } = this.world.pets;
+    const names = grown.map((id) => PET_OF[id].name).join(', ');
+    const step = stage === PET_STAGES ? '다 자랐어요' : `${stage}단계가 됐어요`;
+    this.noticeView.push('펫이 쑥쑥 자랐어요!', 'good', `${names} · ${step}`);
+    grown.length = 0;
   }
 
   /** 시련이 처음 나타났을 때 한 번만, 용기를 어디에 쓰는지 알린다. 게임을 닫았다 열면 다시 알린다 */

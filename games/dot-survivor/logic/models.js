@@ -181,7 +181,30 @@ const COLOR_TABLE = {
   shroomBrow: [58, 14, 48, 1],
   shroomEye: [255, 244, 214, 1],
   shroomHot: [255, 104, 72, 1],
-  shroomSpore: [255, 190, 120, 1]
+  shroomSpore: [255, 190, 120, 1],
+  // 펫. 적과 헷갈리지 않게 밝은 색으로 한다. 아기 용은 '용의 포효'의 용과 같은 풀빛에 붉은 날개를,
+  // 이끼 거북은 청록 등딱지에 크림색 테두리를 둔다
+  petEye: [50, 32, 60, 1],
+  fairyHair: [255, 150, 188],
+  fairyDress: [134, 226, 150],
+  fairyWing: [186, 255, 230, 1],
+  fairyWingTip: [255, 255, 240, 1],
+  dragonBody: [108, 222, 122],
+  dragonBelly: [255, 240, 176],
+  dragonSnout: [176, 244, 152],
+  dragonWing: [255, 150, 74],
+  dragonHorn: [255, 220, 110],
+  dragonSpike: [238, 88, 66],
+  dragonNose: [44, 116, 82],
+  turtleShell: [62, 160, 136],
+  turtleSeam: [36, 108, 108],
+  turtleRim: [255, 232, 170],
+  turtleSkin: [214, 236, 128],
+  turtleMoss: [132, 214, 92],
+  turtleFlower: [255, 178, 214],
+  rabbitFur: [255, 252, 248],
+  rabbitEar: [255, 164, 192],
+  rabbitMoon: [255, 206, 74, 1]
 };
 
 const COLOR_NAMES = Object.keys(COLOR_TABLE);
@@ -545,5 +568,6 @@ export const SHARD_COLORS = [
   C.seedSprout, C.seedShell, C.seedCap,
   C.frostSeed, C.frostSeedCore,
   C.boulder, C.boulderDark, C.boulderLight, C.boulderMoss,
-  C.shroomCap, C.shroomCapDark, C.shroomBand, C.shroomStem, C.shroomHot, C.shroomSpore
+  C.shroomCap, C.shroomCapDark, C.shroomBand, C.shroomStem, C.shroomHot, C.shroomSpore,
+  C.fairyWing, C.fairyWingTip, C.turtleMoss, C.turtleFlower, C.rabbitFur, C.rabbitMoon
 ];

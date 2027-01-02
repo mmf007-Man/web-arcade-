@@ -2,7 +2,7 @@
  * 도트 서바이벌 - 공격, 방어, 보조의 번호
  *
  * 종류마다 자리를 넉넉히 떼어 두어, 하나를 더해도 다른 것의 번호가 밀리지 않는다.
- *   0~19 공격 · 20~29 방어 · 30~39 보조 · 40~49 레벨이 없는 추가 카드 · 50부터는 별 상인이 파는 필살기
+ *   0~19 공격 · 20~29 방어 · 30~39 보조 · 40~49 레벨이 없는 추가 카드 · 50~59 별 상인이 파는 필살기 · 60부터는 펫
  * 번호는 레벨 배열의 칸 번호이자, 사건의 종류 칸(Uint8)에 담기는 값이다.
  */
 
@@ -42,6 +42,11 @@ export const DUST = 42;
 export const ROAR = 50;           // 용의 포효
 export const SONG = 51;           // 바람의 노래
 export const BLESSING = 52;       // 별의 축복
+
+export const FAIRY = 60;          // 꼬마 요정
+export const DRAGON = 61;         // 아기 용
+export const TURTLE = 62;         // 이끼 거북
+export const RABBIT = 63;         // 달토끼
 
 export const NO_WEAPON = 255;     // 무기가 아닌 것으로 때릴 때
 

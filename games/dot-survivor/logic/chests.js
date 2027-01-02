@@ -6,6 +6,7 @@
  *   1. 10웨이브부터, 8레벨이고 짝을 가진 무기가 있으면 진화. 언제 나온 상자인지는 따지지 않고 주울 때를 본다.
  *   2. 가진 무기 가운데 8레벨이 아닌 가장 높은 것이 1레벨 오름
  *   3. 모두 8레벨이면 체력 회복
+ * 첫 펫만 함께 다닐 때는 이것에 더해 둘째 펫의 알이 나온다. (logic/pets.js)
  */
 
 import { HERO_RADIUS, EVENT_CHEST } from './constants.js';
@@ -77,7 +78,8 @@ export class Chests {
 
   /** 진화는 화면이 시간을 멈추고 고르게 한 뒤에 알린다 */
   _reward(x, y) {
-    const { growth, defense, waves } = this.world;
+    const { growth, defense, waves, pets } = this.world;
+    pets.layEgg();
     if (waves.wave >= EVOLVE_WAVE && growth.offerEvolution()) return;
     const id = growth.raiseBestAttack();
     if (id < 0) defense.heal(defense.maxHp * HEAL_RATIO);

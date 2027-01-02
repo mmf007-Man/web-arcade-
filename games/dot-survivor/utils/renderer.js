@@ -16,6 +16,7 @@ import { FLOOR_W, FLOOR_H } from './floor-sprites.js';
 import { GearView, MAX_GEAR_ITEMS } from './gear-view.js';
 import { BossPainter } from './boss-painter.js';
 import { MonsterPainter } from './monster-painter.js';
+import { PetPainter, MAX_PETS } from './pet-art.js';
 import { ZonePainter } from './zone-view.js';
 import { TAU, SLIME, BAT, STONE, SHROOM, isBoss } from '../logic/constants.js';
 import { BAT_FRAMES } from '../logic/bat-model.js';
@@ -59,11 +60,12 @@ const STAR_FALL_SPIN = 20;        // 큰 별이 1초에 넘기는 장면 수
 const RING_FADE_TIME = 0.35;      // 시련의 원이 서서히 나타나는 시간
 const RING_WARN_TIME = 3;         // 사라지기 전에 깜빡이는 시간
 
-// 줄에 거는 번호: 주인공, 적, 부푼 버섯, 무기와 별 조각, 장식의 차례
+// 줄에 거는 번호: 주인공, 적, 부푼 버섯, 무기와 별 조각, 펫, 장식의 차례
 const ENEMY_BASE = 1;
 const SWELL_BASE = ENEMY_BASE + MAX_ENEMIES;
 const GEAR_BASE = SWELL_BASE + MAX_SWELLS;
-const DECOR_BASE = GEAR_BASE + MAX_GEAR_ITEMS;
+const PET_BASE = GEAR_BASE + MAX_GEAR_ITEMS;
+const DECOR_BASE = PET_BASE + MAX_PETS;
 
 // 적의 종류마다 다른 그림자. 없으면 슬라임의 것이다
 const SHADOWS = { [BAT]: SHADOW_BAT, [STONE]: SHADOW_STONE };
@@ -110,6 +112,7 @@ export class Renderer {
     this.gearView = new GearView(this, GEAR_BASE);
     this.bossPainter = new BossPainter(this);
     this.monsterPainter = new MonsterPainter(this, SWELL_BASE);
+    this.petPainter = new PetPainter(this, PET_BASE);
     this.zonePainter = new ZonePainter(this);
   }
 
@@ -202,6 +205,7 @@ export class Renderer {
     this.drawFloor();
     this.drawRings(world, clock);
     this.gearView.drawGround(world);
+    this.petPainter.drawGround(world, alpha);
     this.monsterPainter.drawGround(world);
     this.zonePainter.drawGround(world.bosses); // 피해야 할 자리이므로 다른 바닥 그림보다 위에
     this.rowHead.fill(-1);
@@ -226,6 +230,7 @@ export class Renderer {
     }
     this.monsterPainter.queueSwells(world);
     this.gearView.queueItems(world, alpha);
+    this.petPainter.queueItems(world, alpha);
     this.put(core.shadow, SHADOW_HERO, this.centerX, this.centerY);
     this.queue(0, this.centerY);
 
@@ -236,6 +241,7 @@ export class Renderer {
       for (let id = this.rowHead[row]; id >= 0; id = this.itemNext[id]) {
         const y = row - this.rowMargin;
         if (id >= DECOR_BASE) this.drawDecor(world.decor, id - DECOR_BASE, y);
+        else if (id >= PET_BASE) this.petPainter.drawItem(world, id - PET_BASE, y, alpha);
         else if (id >= GEAR_BASE) this.gearView.drawItem(world, id - GEAR_BASE, y, alpha);
         else if (id >= SWELL_BASE) this.monsterPainter.drawSwell(world, id - SWELL_BASE, y);
         else if (id >= ENEMY_BASE) this.drawWalker(world, id - ENEMY_BASE, y, alpha);
@@ -258,6 +264,7 @@ export class Renderer {
     }
 
     // 4. 놓치면 안 되는 상자와 예고는 무리에 가려지지 않게 그 위에 그린다
+    this.petPainter.drawEffects(world, alpha);
     this.bossPainter.drawChests(world, alpha, clock);
     this.monsterPainter.drawCovers(world);
     this.zonePainter.drawCovers(world.bosses);

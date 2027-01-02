@@ -65,6 +65,9 @@ export const EVENT_BURST = 29;        // 심술 버섯이 터질 때
 export const EVENT_MERCHANT = 30;     // 별 상인이 용기를 주고 갔을 때
 export const EVENT_ULTIMATE = 31;     // 필살기를 썼을 때. 종류 칸에 필살기의 번호를 담는다
 export const EVENT_SMITE = 32;        // 별의 축복이 부딪힌 적을 다치게 할 때
+export const EVENT_PET = 33;          // 펫이 새 친구가 되었을 때. 펫 사건은 모두 종류 칸에 펫의 번호를 담는다
+export const EVENT_PET_GROW = 34;     // 펫이 한 단계 자랐을 때
+export const EVENT_PET_ACT = 35;      // 펫이 때리거나, 불을 뿜거나, 밀어내거나, 회복해 줄 때
 
 /** 각도 차이를 -π ~ π로 맞춘다 */
 export function angleGap(from, to) {

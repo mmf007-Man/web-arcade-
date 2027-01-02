@@ -1659,7 +1659,148 @@
 }
 
 /* ──────────────────────────────────────────
-   10. 주인공 머리 위의 말
+   10. 펫
+   ────────────────────────────────────────── */
+.ds-pet {
+  background: radial-gradient(circle at top, rgba(52, 104, 108, 0.95), rgba(20, 14, 40, 0.93) 70%);
+}
+
+/* 네 장이 작은 화면에 다 들어가도록 알을 제목 옆에 둔다 */
+.ds-pet .ds-level-head {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    "egg title"
+    "egg hint";
+  align-items: center;
+  justify-content: center;
+  gap: 0 12px;
+  text-align: left;
+}
+
+.ds-pet .ds-title {
+  grid-area: title;
+  align-self: end;
+  white-space: nowrap;
+}
+
+.ds-pet .ds-sub {
+  grid-area: hint;
+  align-self: start;
+}
+
+.ds-pet-egg {
+  position: relative;
+  grid-area: egg;
+  width: 1em;
+  height: 1em;
+  font-size: 52px;
+  line-height: 0;
+}
+
+.ds-pet-shell {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 45%, 17% 56%, 33% 45%, 50% 56%, 67% 45%, 83% 56%, 100% 45%, 100% 100%, 0 100%);
+  animation: ds-egg-rock 0.6s linear;
+}
+
+/* 위쪽 껍데기: 흔들리다가 튀어 올라 비스듬히 걸린다 */
+.ds-pet-lid {
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 83% 56%, 67% 45%, 50% 56%, 33% 45%, 17% 56%, 0 45%);
+  transform: translate(26%, -20%) rotate(32deg);
+  animation: ds-egg-top 0.9s ease-out;
+}
+
+/* 깨진 틈에서 새어 나오는 빛 */
+.ds-pet-light {
+  position: absolute;
+  inset: -45%;
+  background: radial-gradient(circle, rgba(255, 246, 190, 0.95), rgba(255, 224, 120, 0.35) 40%, transparent 68%);
+  animation: ds-egg-light 0.9s ease-out;
+}
+
+@keyframes ds-egg-rock {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  20%,
+  70% {
+    transform: rotate(-9deg);
+  }
+
+  35%,
+  85% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes ds-egg-top {
+  0%,
+  33%,
+  66% {
+    transform: rotate(0deg);
+  }
+
+  13%,
+  46% {
+    transform: rotate(-9deg);
+  }
+
+  23%,
+  56% {
+    transform: rotate(9deg);
+  }
+
+  82% {
+    transform: translate(18%, -62%) rotate(20deg);
+  }
+}
+
+@keyframes ds-egg-light {
+  0%,
+  60% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  80% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
+
+/* 알이 깨진 다음에 카드가 나온다 */
+.ds-pet .ds-level-cards {
+  animation-delay: 0.6s;
+  animation-fill-mode: backwards;
+}
+
+.ds-pet .ds-level-foot {
+  justify-content: center;
+}
+
+.ds-pet-hint {
+  color: #ffe88a;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* 가진 것 줄의 펫. 자리가 넉넉한 화면(index.js의 layout())에서만 보인다 */
+.ds-slots-pet {
+  display: none;
+}
+
+.ds-roomy .ds-slots-pet {
+  display: flex;
+}
+
+/* ──────────────────────────────────────────
+   11. 주인공 머리 위의 말
    ────────────────────────────────────────── */
 
 /* 주인공 머리 위에 잠깐 뜨는 말. 높이는 utils/pop-view.js가 정한다 */
@@ -1723,7 +1864,7 @@
 }
 
 /* ──────────────────────────────────────────
-   11. 가로로 긴 화면과 낮은 화면
+   12. 가로로 긴 화면과 낮은 화면
    ────────────────────────────────────────── */
 
 /* 가로로 긴 화면에서는 카드를 나란히 놓는다 */
@@ -1972,6 +2113,33 @@
   display: block;
 }
 
+/* 펫: 네 장이 320x568에 다 들어가게 줄이고, 낮으면 알과 글을 한 줄에 놓는다 */
+.ds-narrow .ds-pet-card {
+  min-height: 80px;
+}
+
+.ds-low .ds-pet .ds-level-head {
+  display: flex;
+  align-items: center;
+}
+
+.ds-low .ds-pet-egg {
+  font-size: 30px;
+}
+
+.ds-low .ds-pet .ds-title,
+.ds-low .ds-pet .ds-sub {
+  align-self: center;
+}
+
+.ds-low .ds-pet-card {
+  min-height: 0;
+}
+
+.ds-low .ds-pet-hint {
+  font-size: 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ds-level-cards,
   .ds-tree-steps,
@@ -1979,6 +2147,8 @@
   .ds-mark-bat,
   .ds-ult-time.last,
   .ds-evo-to,
+  .ds-pet-shell,
+  .ds-pet-light,
   .ds-root .ds-evo {
     animation: none;
   }

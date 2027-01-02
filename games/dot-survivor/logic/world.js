@@ -10,7 +10,7 @@
  * 여기에는 진행의 차례, 주인공의 움직임, 적의 배열, 맞고 때리는 일을 두고 나머지는 나눠 맡긴다.
  *   공격 weapons/ · 체력 defense.js · 얼음 꽃과 가시 wards.js · 레벨과 카드 growth.js · 진화 evolutions.js
  *   시련 trials.js · 용기의 나무 courage-tree.js와 courage-powers.js · 별 조각 stars.js · 보물 상자 chests.js
- *   별가루와 필살기 ultimates.js · 별 상인 merchant.js
+ *   별가루와 필살기 ultimates.js · 별 상인 merchant.js · 펫 pets.js와 pets/
  *   웨이브 waves.js · 슬라임 무리 crowd.js · 바위 골렘 stones.js · 심술 버섯 shrooms.js · 박쥐 bats.js · 보스 bosses.js
  *   공간 격자 grid.js · 나무와 바위 decor.js
  */
@@ -33,6 +33,7 @@ import { CourageTree, STEP_COUNT } from './courage-tree.js';
 import { CouragePowers } from './courage-powers.js';
 import { Ultimates } from './ultimates.js';
 import { Merchant } from './merchant.js';
+import { Pets } from './pets.js';
 import { Stars } from './stars.js';
 import { Grid, LEAVE_MARGIN } from './grid.js';
 import { Crowd } from './crowd.js';
@@ -135,6 +136,7 @@ export class World {
     this.wards = new Wards(this);
     this.ultimates = new Ultimates(this);
     this.merchant = new Merchant(this);
+    this.pets = new Pets(this);
     this.weapons = new Weapons(this);
     this.stars = new Stars();
     this.crowd = new Crowd(this);
@@ -189,6 +191,7 @@ export class World {
     this.wards.reset();
     this.ultimates.reset();
     this.merchant.reset();
+    this.pets.reset();
     this.weapons.reset();
     this.stars.reset();
     this.crowd.reset();
@@ -265,6 +268,7 @@ export class World {
     this.weapons.step(TICK);
     this.powers.stepBlades(TICK);
     this.wards.step(TICK);
+    this.pets.step(TICK);
     this.shrooms.step(TICK);
     this.sweepDead();
     if (this.isOver) return;      // 버섯이 터져 쓰러졌다
@@ -300,12 +304,24 @@ export class World {
 
   /** 화면이 시간을 멈추고 무언가를 고르게 해야 하는지 */
   get isChoiceReady() {
-    return this.isEvolveReady || this.isCardReady || this.isShopReady || this.isTreeReady;
+    return this.isEvolveReady || this.isCardReady || this.isPetReady || this.isShopReady || this.isTreeReady;
   }
 
-  /** 별 상인이 와서 상점을 열어야 하는지. 진화와 카드를 모두 고른 뒤다 */
+  /** 알이 깨어나 펫을 골라야 하는지. 진화와 카드를 모두 고른 뒤이며, 카드를 미루는 동안에는 함께 미룬다 */
+  get isPetReady() {
+    return !this.isOver && !this.isEvolveReady && !this.growth.pending && this.pets.choices.length > 0;
+  }
+
+  /** pets.choices의 index번과 친구가 된다. 고를 수 없으면 false */
+  takePet(index) {
+    if (!this.isPetReady || !this.pets.take(index)) return false;
+    this.protectHero();
+    return true;
+  }
+
+  /** 별 상인이 와서 상점을 열어야 하는지. 진화, 카드, 펫을 모두 고른 뒤다 */
   get isShopReady() {
-    return !this.isOver && !this.isEvolveReady && this.merchant.isReady;
+    return !this.isOver && !this.isEvolveReady && !this.isPetReady && this.merchant.isReady;
   }
 
   /** 상점에서 필살기 하나를 산다. 화면은 closeShop()을 부를 때까지 열려 있다 */
@@ -326,7 +342,7 @@ export class World {
 
   /** 밤을 넘겨 용기의 나무를 열어야 하는지. 상점까지 닫은 뒤다 */
   get isTreeReady() {
-    return !this.isOver && !this.isEvolveReady && !this.isShopReady && this.tree.isReady;
+    return !this.isOver && !this.isEvolveReady && !this.isPetReady && !this.isShopReady && this.tree.isReady;
   }
 
   /** 용기의 나무에서 한 가지의 다음 단계를 찍는다. 화면은 closeTree()를 부를 때까지 열려 있다 */

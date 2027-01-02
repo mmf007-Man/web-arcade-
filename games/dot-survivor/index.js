@@ -10,7 +10,7 @@
  * 별 조각과 웨이브로 레벨을 올려(logic/growth.js) 공격(logic/weapons/), 방어(logic/defenses.js), 보조(logic/supports.js)를
  * 고르고, 다섯 웨이브마다 오는 보스(logic/bosses.js)의 보물 상자에서 무기를 진화시킨다(logic/evolutions.js).
  * 시련의 원(logic/trials.js)을 버텨 얻은 용기로는 밤을 넘길 때마다 용기의 나무(logic/courage-tree.js)를 키우고,
- * 모은 별가루로는 별 상인에게 필살기(logic/ultimates.js)를 사서 원할 때 쓴다.
+ * 모은 별가루로는 별 상인에게 필살기(logic/ultimates.js)를 사서 원할 때 쓴다. 알에서 깨어난 펫(logic/pets.js)은 곁에서 돕는다.
  * 최고 기록은 utils/storage.js가 남긴다. 무기를 더하는 법은 logic/weapons/index.js에 적혀 있다.
  */
 
@@ -22,6 +22,7 @@ import { Shards } from './utils/effects.js';
 import { TrialView } from './utils/trial-view.js';
 import { LevelUpView } from './utils/level-up-view.js';
 import { EvolutionView } from './utils/evolution-view.js';
+import { PetView } from './utils/pet-view.js';
 import { ShopView } from './utils/shop-view.js';
 import { TreeView } from './utils/tree-view.js';
 import { UltimateView, ultimateSlot } from './utils/ultimate-view.js';
@@ -39,12 +40,12 @@ import { loadBest, saveBest } from './utils/storage.js';
 export const meta = {
   id: 'dot-survivor',
   title: '도트 서바이벌 (Dot Survivor)',
-  description: '도트를 층층이 쌓은 입체 세상에서 별 조각을 모아 무기를 진화시키고, 시련을 버텨 용기의 나무를 키우고, 별 상인에게 산 필살기로 위기를 넘기며, 슬라임과 그림자 박쥐, 바위 골렘과 심술 버섯, 밤마다 오는 보스를 버티며 몇 번째 웨이브까지 가는지 겨뤄 보세요! (시험판)',
+  description: '도트를 층층이 쌓은 입체 세상에서 별 조각을 모아 무기를 진화시키고, 알에서 깨어난 펫과 함께 용기의 나무와 필살기를 키우며, 몰려오는 괴물과 밤마다 오는 보스를 몇 번째 웨이브까지 버티는지 겨뤄 보세요! (시험판)',
   author: 'Antigravity Team',
   category: '액션 / 서바이벌',
   icon: '🗡️',
   thumbnailColor: 'linear-gradient(135deg, #1e3a5f 0%, #2f7d6b 55%, #f6b23e 100%)',
-  version: '0.10.0',
+  version: '0.11.0',
   responsive: true // 화면 크기를 스스로 맞추므로 확대용 무대를 쓰지 않는다
 };
 
@@ -59,6 +60,9 @@ const HURT_FADE = 2.6;            // 화면 가장자리의 붉은빛이 사라�
 
 const LOW_HEIGHT = 520;           // 화면이 이보다 낮으면 카드 화면을 촘촘하게 놓는다(CSS px)
 const NARROW_WIDTH = 390;         // 화면이 이보다 좁으면 위쪽 표시를 촘촘하게 놓는다(CSS px)
+// 카드 화면의 가진 것 줄에 펫까지 들어가는 크기(CSS px). 세로로 길면 높이가, 가로로 길면 폭이 넉넉해야 한다
+const PET_SLOT_HEIGHT = 660;
+const PET_SLOT_WIDTH = 760;
 // 남은 그림을 미리 굽는 데 쓰는 시간(밀리초). 화면을 그리느라 바쁜 프레임에는 쉰다
 const BAKE_PLAY_MS = 2.5;
 const BAKE_STILL_MS = 8;          // 멈춰 있는 동안
@@ -70,9 +74,10 @@ const STATE_PLAYING = 'playing';
 const STATE_PAUSED = 'paused';
 const STATE_LEVEL_UP = 'level-up';
 const STATE_EVOLVE = 'evolve';
+const STATE_PET = 'pet';
 const STATE_SHOP = 'shop';
 const STATE_TREE = 'tree';
-const CHOOSING_STATES = [STATE_LEVEL_UP, STATE_EVOLVE, STATE_SHOP, STATE_TREE];
+const CHOOSING_STATES = [STATE_LEVEL_UP, STATE_EVOLVE, STATE_PET, STATE_SHOP, STATE_TREE];
 const STATE_OVER = 'over';
 
 export class Game {
@@ -134,6 +139,7 @@ export class Game {
       onReroll: () => this.rerollCards()
     });
     this.evolutionView = new EvolutionView(this.root, { onPick: (index) => this.pickEvolution(index) });
+    this.petView = new PetView(this.root, { onPick: (index) => this.pickPet(index) });
     this.shopView = new ShopView(this.root, {
       onPick: (index) => this.pickUltimate(index),
       onClose: () => this.closeShop()
@@ -142,9 +148,11 @@ export class Game {
       onPick: (branch) => this.pickBranch(branch),
       onClose: () => this.closeTree()
     });
+    [this.levelUpView, this.evolutionView].forEach((view) => { view.pets = this.world.pets; });
     this.choiceViews = {
       [STATE_LEVEL_UP]: this.levelUpView,
       [STATE_EVOLVE]: this.evolutionView,
+      [STATE_PET]: this.petView,
       [STATE_SHOP]: this.shopView,
       [STATE_TREE]: this.treeView
     };
@@ -157,7 +165,8 @@ export class Game {
       noticeView: this.noticeView,
       popView: this.popView,
       trialView: this.trialView,
-      onHurt: () => { this.hurtGlow = 1; }
+      onHurt: () => { this.hurtGlow = 1; },
+      onPetAct: (x, y, id) => this.renderer.petPainter.act(x, y, id)
     });
     this.bindEvents();
     this.layout();
@@ -183,6 +192,7 @@ export class Game {
     this.noticeView = null;
     this.levelUpView = null;
     this.evolutionView = null;
+    this.petView = null;
     this.shopView = null;
     this.treeView = null;
     this.choiceViews = null;
@@ -284,6 +294,8 @@ export class Game {
     this.root.classList.toggle('ds-wide', w > h);
     this.root.classList.toggle('ds-low', h < LOW_HEIGHT);
     this.root.classList.toggle('ds-narrow', w < NARROW_WIDTH);
+    const isRoomy = w > h ? w >= PET_SLOT_WIDTH : w >= NARROW_WIDTH && h >= PET_SLOT_HEIGHT;
+    this.root.classList.toggle('ds-roomy', isRoomy);
     const view = this.renderer.resize(w, h, dpr);
     this.world.setView(view.halfW, view.halfH, view.halfDown);
     this.draw(1); // 크기를 바꾸면 캔버스가 비므로 바로 다시 그려 깜빡이지 않게 한다
@@ -400,6 +412,7 @@ export class Game {
     this.world.reset(loadTarget);
     this.readBest();
     this.shards.clear();
+    this.renderer.petPainter.clear();
     this.clearNotices();
     this.closeChoices();
     this.accumulator = 0;
@@ -429,7 +442,7 @@ export class Game {
     this.perfView.reset();
   }
 
-  /* ────────────── 멈추고 고르기: 진화, 레벨업, 별 상인, 용기의 나무 ────────────── */
+  /* ────────────── 멈추고 고르기: 진화, 레벨업, 펫, 별 상인, 용기의 나무 ────────────── */
 
   /** 시간을 멈추고 고르는 중인지. 이때는 창을 벗어나도 따로 일시정지하지 않는다 */
   get isChoosing() {
@@ -440,13 +453,14 @@ export class Game {
     Object.values(this.choiceViews).forEach((view) => view.close());
   }
 
-  /** 고를 것이 있으면 시간을 멈추고 화면을 연다. 진화 → 오른 레벨만큼의 카드 → 별 상인 → 용기의 나무 차례다 */
+  /** 고를 것이 있으면 시간을 멈추고 화면을 연다. 진화 → 오른 레벨만큼의 카드 → 펫 → 별 상인 → 용기의 나무 차례다 */
   openChoice() {
     const { world } = this;
     const { growth } = world;
     let state = '';
     if (world.isEvolveReady) state = STATE_EVOLVE;
     else if (world.openCards()) state = STATE_LEVEL_UP;
+    else if (world.isPetReady) state = STATE_PET;
     else if (world.isShopReady) state = STATE_SHOP;
     else if (world.isTreeReady) state = STATE_TREE;
     if (!state) return false;
@@ -459,11 +473,14 @@ export class Game {
     // 고를 수 있는 것의 그림부터 구워 두어, 고르고 나서 바로 쓸 수 있게 한다
     if (state === STATE_EVOLVE) this.renderer.sheet.prefer(growth.evolvable, true);
     else if (state === STATE_LEVEL_UP) this.renderer.sheet.prefer(growth.cards);
+    else if (state === STATE_PET) this.renderer.sheet.prefer(world.pets.choices);
     else if (state === STATE_SHOP) {
       this.renderer.sheet.prefer(ULTIMATES.map(({ id }) => id));
       this.eventPlayer.noteShop();
     }
-    const rules = { [STATE_SHOP]: world.ultimates, [STATE_TREE]: world.tree }[state] ?? growth;
+    const rules = {
+      [STATE_PET]: world.pets, [STATE_SHOP]: world.ultimates, [STATE_TREE]: world.tree
+    }[state] ?? growth;
     this.choiceViews[state].open(rules, this.usesKeys);
     return true;
   }
@@ -488,6 +505,14 @@ export class Game {
     const id = this.world.growth.evolvable[index];
     if (!this.world.evolve(id)) return;
     this.renderer.sheet.ready(id, true);
+    this.continueRun();
+  }
+
+  pickPet(index) {
+    if (this.state !== STATE_PET) return;
+    const id = this.world.pets.choices[index];
+    if (!this.world.takePet(index)) return;
+    this.renderer.sheet.ready(id);
     this.continueRun();
   }
 
