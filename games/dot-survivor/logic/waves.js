@@ -20,7 +20,7 @@ const HP_STEP = 0.6;
 const HP_CURVE = 0.06;
 const DAMAGE_STEP = 0.2;
 const HP_LATE = 1.2;
-const DAMAGE_LATE = 1.15;
+const DAMAGE_LATE = 1.2;
 
 export const STAR_FALL_TIME = 0.7; // 큰 별이 내려오는 시간
 const HOLD_BEFORE = 5;            // 웨이브가 끝나기 전 이만큼은 카드를 미룬다

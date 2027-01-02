@@ -19,7 +19,7 @@ export const GARDEN_RADII = [22, 26, 29, 42]; // 꽃밭 하나의 반지름. 1�
 export const ROSE = GARDEN_RADII.length - 1;  // 크기 번호가 이것이면 장미 미궁이다
 export const MAX_GARDENS = 12;
 export const GARDEN_OPEN_TIME = 0.2;          // 피어나는 시간. 다 핀 뒤부터 피해를 준다
-const DAMAGE = 6.5;
+const DAMAGE = 8;
 const TICK_INTERVAL = 0.6;        // 같은 적이 피해를 받는 간격
 const BLOOM_INTERVAL = 2;         // 꽃밭이 피는 간격
 const LIFE = 3.4;
@@ -135,6 +135,6 @@ export const garden = {
     name: '장미 미궁',
     partner: THORN,
     texts: ['가시 돋친 장미밭이 훨씬 넓게 둘러쌈', `안에 든 적의 속도 -${percent(ROSE_SLOW)}`],
-    stats: { damage: 12, interval: 0.48, amount: 3, shape: ROSE, life: LONG_LIFE, bossFactor: 1.2 }
+    stats: { damage: 15, interval: 0.48, amount: 3, shape: ROSE, life: LONG_LIFE, bossFactor: 1.2 }
   }
 };

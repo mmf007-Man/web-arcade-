@@ -80,7 +80,7 @@
   position: absolute;
   top: 15px;
   left: 8px;
-  right: 66px; /* 오른쪽 위 성능 버튼 자리 */
+  right: 66px; /* 오른쪽 위 일시정지 버튼 자리 */
   max-width: 340px;
   pointer-events: none;
 }
@@ -211,19 +211,26 @@
   color: inherit;
 }
 
-/* 좁은 화면에서도 처치 수와 별가루가 다섯 자리일 때까지 한 줄에 들어가게, 성능 버튼을 줄이고 그 밑까지 쓴다 */
+/* 좁은 화면에서도 처치 수와 별가루가 다섯 자리일 때까지 한 줄에 들어가게, 일시정지 버튼을 줄이고 그 밑까지 쓴다 */
 .ds-narrow .ds-stats {
   gap: 3px;
-  margin-right: -58px; /* .ds-hud가 비워 둔 성능 버튼 자리(66px)에서 화면 가장자리의 여백을 뺀 만큼 */
+  margin-right: -58px; /* .ds-hud가 비워 둔 일시정지 버튼 자리(66px)에서 화면 가장자리의 여백을 뺀 만큼 */
 }
 
 .ds-narrow .ds-stat {
   padding: 2px 3px;
 }
 
-.ds-narrow .ds-perf-btn {
+.ds-narrow .ds-pause-btn {
   top: 12px;
   height: 31px;
+}
+
+/* 줄인 버튼도 누르는 자리는 36px보다 크게 둔다 */
+.ds-narrow .ds-pause-btn::after {
+  position: absolute;
+  inset: -4px;
+  content: '';
 }
 
 .ds-narrow .ds-wave {
@@ -255,7 +262,7 @@
 /* ──────────────────────────────────────────
    2. 성능 확인
    ────────────────────────────────────────── */
-.ds-perf-btn {
+.ds-pause-btn {
   position: absolute;
   top: 15px;
   right: 8px;
@@ -265,13 +272,17 @@
   background: rgba(30, 20, 52, 0.78);
   border: 1px solid rgba(255, 246, 224, 0.3);
   border-radius: 6px;
-  font-size: 12px;
-  font-weight: 700;
 }
 
-.ds-perf-btn.active {
-  background: #ffd05c;
-  color: #1e1434;
+/* 글꼴에 따라 그림 문자로 바뀌지 않게 두 막대를 직접 그린다 */
+.ds-pause-btn::before {
+  display: block;
+  width: 4px;
+  height: 14px;
+  margin: 0 auto;
+  border-right: 5px solid #fff6e0;
+  border-left: 5px solid #fff6e0;
+  content: '';
 }
 
 .ds-perf {
@@ -498,6 +509,80 @@
   padding: 12px;
   background: rgba(20, 14, 40, 0.62);
   border: 0;
+}
+
+/* 일시정지 화면. 빈 곳을 누르면 이어서 한다 */
+.ds-pause {
+  box-sizing: border-box;
+  overflow-y: auto;
+  text-align: center;
+  cursor: pointer;
+}
+
+.ds-pause-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: min(240px, 100%);
+  margin-top: 4px;
+}
+
+.ds-root .ds-pause-item {
+  min-height: 44px;
+  padding: 0 8px;
+  background: #2a1a3e;
+  border: 2px solid rgba(255, 246, 224, 0.35);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ds-root .ds-pause-item[aria-pressed='false'] {
+  color: #b7a9cc;
+  border-style: dashed;
+}
+
+.ds-root .ds-pause-resume {
+  grid-column: 1 / -1;
+  background: #ffd05c;
+  border-color: #ffd05c;
+  color: #1e1434;
+}
+
+.ds-root .ds-pause-resume:focus-visible {
+  outline-color: #fff6e0;
+}
+
+.ds-root .ds-perf-btn {
+  grid-column: 1 / -1;
+}
+
+.ds-root .ds-perf-btn.active {
+  background: #ffd05c;
+  color: #1e1434;
+}
+
+/* 낮은 화면에서는 단추 셋을 한 줄에 놓아, 제목이 위쪽의 보스 이름과 겹치지 않게 한다 */
+.ds-low .ds-pause-menu {
+  grid-template-columns: repeat(3, 1fr);
+  width: min(330px, 100%);
+}
+
+.ds-root.ds-low .ds-perf-btn {
+  grid-column: auto;
+}
+
+/* 키 안내는 키보드가 있을 만한 기기에서만 보인다 */
+.ds-pause-key {
+  display: none;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ds-pause-key {
+    display: block;
+  }
 }
 
 .ds-title {

@@ -1,5 +1,5 @@
 /**
- * 도트 서바이벌 - 최고 기록 저장
+ * 도트 서바이벌 - 최고 기록과 소리 설정 저장
  *
  * 도달한 웨이브, 가장 오래 버틴 시간(초, 정수), 가장 많은 처치 수를 따로 갱신한다.
  * 웨이브를 적지 않던 때의 기록은 버틴 시간에서 웨이브를 구한다.
@@ -61,4 +61,31 @@ export function saveBest(run) {
     // 저장이 막힌 환경: memory에만 남긴다
   }
   return next;
+}
+
+/* ────────────── 소리 설정 ────────────── */
+
+const SOUND_KEY = 'arcade_dot_survivor_sound';
+const soundMemory = { effects: true, music: true };
+
+/** { effects, music }. 저장한 것이 없거나 깨졌으면 둘 다 켬. 저장이 막혀 있으면 이 창에서 고른 것을 쓴다 */
+export function loadSound() {
+  try {
+    const data = JSON.parse(localStorage.getItem(SOUND_KEY)) || {};
+    Object.keys(soundMemory).forEach((key) => {
+      if (typeof data[key] === 'boolean') soundMemory[key] = data[key];
+    });
+  } catch (err) {
+    // 저장이 막힌 환경: soundMemory를 쓴다
+  }
+  return { ...soundMemory };
+}
+
+export function saveSound({ effects, music }) {
+  Object.assign(soundMemory, { effects, music });
+  try {
+    localStorage.setItem(SOUND_KEY, JSON.stringify(soundMemory));
+  } catch (err) {
+    // 저장이 막힌 환경: soundMemory에만 남긴다
+  }
 }

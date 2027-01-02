@@ -23,7 +23,7 @@ export const MAX_SEED_BLASTS = 24;
 export const SEED_BLAST_TIME = 0.32;
 export const SEED_ARM_TIME = 0.25;            // 떨어진 뒤 밟을 수 있게 되기까지
 export const SEED_LIFE = 6;
-const DAMAGE = 20;
+const DAMAGE = 23;
 const INTERVAL = 0.9;
 const SPREAD = 15;                // 여럿을 떨어뜨릴 때 옆으로 벌어지는 거리
 const ECHO_DELAY = 0.3;           // 한 번 더 터지기까지
@@ -137,7 +137,7 @@ export const seed = {
     partner: ICE,
     texts: ['얼음 씨앗이 훨씬 크게 두 번 터짐', `둘레의 적을 ${FREEZE_TIME}초 동안 얼림 (보스는 느려짐)`],
     stats: {
-      damage: 30, interval: 0.72, amount: 3, shape: FROST_SEED, isDouble: true, freeze: true, bossFactor: 1.2
+      damage: 34, interval: 0.72, amount: 3, shape: FROST_SEED, isDouble: true, freeze: true, bossFactor: 1.2
     }
   }
 };

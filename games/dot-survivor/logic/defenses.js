@@ -18,12 +18,12 @@ const SHIELD_INTERVAL = [12, 11, 10, 9, 8, 7.5, 7, 6.5];
 // 1레벨부터 1레벨 도끼가 닿는 끝(40)을 덮고, 8레벨이면 세로 휴대폰 화면의 폭을 거의 채운다. 넓은 대신 덜 늦춘다
 export const FROST_RADII = [42, 48, 54, 60, 66, 72, 78, 84];
 const FROST_SLOW = [0.2, 0.23, 0.26, 0.29, 0.32, 0.35, 0.38, 0.4];
-const MOON_HEAL = [10, 15, 20, 25, 30, 35, 40, 46];
-const MOON_INTERVAL = [8, 7.5, 7, 6.5, 6, 5.7, 5.4, 5];
-const WINGS_CHANCE = [0.18, 0.28, 0.37, 0.45, 0.5, 0.54, 0.57, 0.6];
+const MOON_HEAL = [14, 20, 26, 31, 36, 41, 46, 50];
+const MOON_INTERVAL = [6.5, 6.2, 5.9, 5.7, 5.5, 5.3, 5.1, 5];
+const WINGS_CHANCE = [0.22, 0.32, 0.41, 0.48, 0.53, 0.56, 0.58, 0.6];
 export const ICE_RADII = [50, 56, 62, 68, 74, 80, 85, 90];
-const ICE_FREEZE = [1.4, 1.6, 1.8, 2, 2.1, 2.2, 2.3, 2.4];
-const ICE_INTERVAL = [8, 7.5, 7, 6.5, 6, 5.6, 5.2, 4.8];
+const ICE_FREEZE = [1.9, 2, 2.1, 2.2, 2.2, 2.3, 2.3, 2.4];
+const ICE_INTERVAL = [6, 5.8, 5.6, 5.4, 5.2, 5.1, 4.9, 4.8];
 const THORN_DAMAGE = [30, 55, 85, 120, 160, 205, 250, 300];
 
 const BODY = '신체 강화';

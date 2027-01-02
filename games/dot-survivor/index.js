@@ -11,6 +11,7 @@
  * 고르고, 다섯 웨이브마다 오는 보스(logic/bosses.js)의 보물 상자에서 무기를 진화시킨다(logic/evolutions.js).
  * 시련의 원(logic/trials.js)을 버텨 얻은 용기로는 밤을 넘길 때마다 용기의 나무(logic/courage-tree.js)를 키우고,
  * 모은 별가루로는 별 상인에게 필살기(logic/ultimates.js)를 사서 원할 때 쓴다. 알에서 깨어난 펫(logic/pets.js)은 곁에서 돕는다.
+ * 효과음과 배경 음악은 utils/sound/가 맡는다. 파형은 코드로 만들며, 음원 파일은 없다.
  * 최고 기록은 utils/storage.js가 남긴다. 무기를 더하는 법은 logic/weapons/index.js에 적혀 있다.
  */
 
@@ -35,6 +36,8 @@ import { HudView, HUD_HTML } from './utils/hud-view.js';
 import { PerfView, perfHtml } from './utils/perf-view.js';
 import { ResultView, RESULT_HTML } from './utils/result-view.js';
 import { Controls, isMoveKey } from './utils/controls.js';
+import { PauseView, PAUSE_HTML, PAUSE_OVERLAY_HTML } from './utils/pause-view.js';
+import { GameSound, MODE_PLAY, MODE_CHOOSE, MODE_PAUSED, MODE_OVER } from './utils/sound/game-sound.js';
 import { loadBest, saveBest } from './utils/storage.js';
 
 export const meta = {
@@ -45,7 +48,7 @@ export const meta = {
   category: '액션 / 서바이벌',
   icon: '🗡️',
   thumbnailColor: 'linear-gradient(135deg, #1e3a5f 0%, #2f7d6b 55%, #f6b23e 100%)',
-  version: '0.11.0',
+  version: '0.12.0',
   responsive: true // 화면 크기를 스스로 맞추므로 확대용 무대를 쓰지 않는다
 };
 
@@ -67,6 +70,12 @@ const PET_SLOT_WIDTH = 760;
 const BAKE_PLAY_MS = 2.5;
 const BAKE_STILL_MS = 8;          // 멈춰 있는 동안
 const BAKE_BUSY_MS = 8;           // 이 프레임에 이보다 오래 걸렸으면 굽지 않는다
+// 남은 소리를 미리 굽는 데 쓰는 시간(밀리초). 적어도 하나는 굽는다
+const SOUND_BAKE_PLAY_MS = 1;
+const SOUND_BAKE_STILL_MS = 4;
+
+// 사용자 조작으로 인정되는 사건. 터치에서는 pointerdown이 인정되지 않는 브라우저가 있다
+const WAKE_EVENTS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
 
 const SAFE_TOP = 69;              // 위쪽 상태 표시 바로 아래(CSS px)
 
@@ -90,6 +99,8 @@ export class Game {
     this.handleKeyUp = this.handleKeyUp.bind(this);
     this.handleBlur = this.handleBlur.bind(this);
     this.handleVisibility = this.handleVisibility.bind(this);
+    this.handleFocus = this.handleFocus.bind(this);
+    this.wakeSound = this.wakeSound.bind(this);
     this.recordRun = this.recordRun.bind(this);
     this.handlePointerDown = this.handlePointerDown.bind(this);
     this.handlePointerMove = this.handlePointerMove.bind(this);
@@ -158,6 +169,23 @@ export class Game {
     };
     this.popView = new PopView(this.root);
     this.perfView = new PerfView(this.root, (count) => this.toggleLoad(count));
+    this.sound = new GameSound(this.world);
+    this.pauseView = new PauseView(this.root, {
+      onPause: () => {
+        this.pause();
+        this.sound.cue('button');
+      },
+      onResume: () => {
+        this.resume();
+        this.sound.cue('button');
+      },
+      onToggle: (kind) => {
+        this.sound.toggle(kind);
+        this.pauseView.showSound(this.sound.settings);
+        this.sound.cue('button');
+      }
+    });
+    this.pauseView.showSound(this.sound.settings);
     this.resultView = new ResultView(this.root, () => this.restart());
     this.eventPlayer = new EventPlayer({
       world: this.world,
@@ -165,6 +193,7 @@ export class Game {
       noticeView: this.noticeView,
       popView: this.popView,
       trialView: this.trialView,
+      sound: this.sound,
       onHurt: () => { this.hurtGlow = 1; },
       onPetAct: (x, y, id) => this.renderer.petPainter.act(x, y, id)
     });
@@ -201,6 +230,9 @@ export class Game {
     this.resultView = null;
     this.controls = null;
     this.eventPlayer = null;
+    this.sound.dispose();
+    this.sound = null;
+    this.pauseView = null;
     this.world = null;
     this.shards = null;
     this.root.remove();
@@ -219,6 +251,7 @@ export class Game {
         <div class="ds-hurt" id="ds-hurt" style="opacity: 0;"></div>
 
         ${HUD_HTML}
+        ${PAUSE_HTML}
         ${perfHtml(LOAD_LEVELS)}
 
         <div class="ds-hint" id="ds-hint">화면을 누르고 끌거나 <b>방향키 · WASD</b>로 이동<br>
@@ -226,10 +259,7 @@ export class Game {
           밤을 넘기면 오는 <b>별 상인</b>에게 <b>필살기</b>를 살 수 있어요</div>
         <div class="ds-stick" id="ds-stick" hidden><span class="ds-stick-knob" id="ds-stick-knob"></span></div>
 
-        <button type="button" class="ds-overlay ds-pause" id="ds-pause" hidden>
-          <span class="ds-title">일시정지</span>
-          <span class="ds-sub">누르거나 이동 키를 치면 이어서 해요</span>
-        </button>
+        ${PAUSE_OVERLAY_HTML}
 
         ${RESULT_HTML}
       </div>
@@ -240,7 +270,6 @@ export class Game {
     this.canvas = $('canvas');
     this.hurtEl = $('hurt');
     this.hintEl = $('hint');
-    this.pauseEl = $('pause');
   }
 
   bindEvents() {
@@ -250,6 +279,9 @@ export class Game {
     window.addEventListener('resize', this.layout);
     window.addEventListener('pagehide', this.recordRun);
     document.addEventListener('visibilitychange', this.handleVisibility);
+    window.addEventListener('focus', this.handleFocus);
+    // 버튼이 눌리는 처리보다 먼저 소리를 깨우도록 내려가는 단계에서 받는다
+    WAKE_EVENTS.forEach((type) => window.addEventListener(type, this.wakeSound, true));
 
     // 아래 리스너는 요소와 함께 사라진다
     this.root.addEventListener('pointerdown', this.handlePointerDown);
@@ -258,7 +290,6 @@ export class Game {
     this.root.addEventListener('pointercancel', this.handlePointerEnd);
     this.root.addEventListener('lostpointercapture', this.handlePointerEnd);
     this.root.addEventListener('contextmenu', (e) => e.preventDefault());
-    this.pauseEl.addEventListener('click', () => this.resume());
 
     if (typeof ResizeObserver === 'function') {
       this.resizeObserver = new ResizeObserver(this.layout);
@@ -273,6 +304,8 @@ export class Game {
     window.removeEventListener('resize', this.layout);
     window.removeEventListener('pagehide', this.recordRun);
     document.removeEventListener('visibilitychange', this.handleVisibility);
+    window.removeEventListener('focus', this.handleFocus);
+    WAKE_EVENTS.forEach((type) => window.removeEventListener(type, this.wakeSound, true));
     if (this.resizeObserver) this.resizeObserver.disconnect();
     this.resizeObserver = null;
   }
@@ -310,6 +343,8 @@ export class Game {
     this.lastFrame = now;
     if (this.state === STATE_PAUSED || this.isChoosing) {
       this.renderer.sheet.bake(BAKE_STILL_MS);
+      this.sound.tick(this.soundMode);
+      this.sound.bake(SOUND_BAKE_STILL_MS);
       return;
     }
 
@@ -324,6 +359,7 @@ export class Game {
         this.world.step();
       }
       this.eventPlayer.play();
+      this.sound.watch();
       if (this.world.isOver) this.finish();
       else this.openChoice();
     }
@@ -335,7 +371,11 @@ export class Game {
     if (this.state === STATE_PLAYING) {
       this.updateViews(dt);
     }
-    if (performance.now() - startedAt < BAKE_BUSY_MS) this.renderer.sheet.bake(BAKE_PLAY_MS);
+    this.sound.tick(this.soundMode);
+    if (performance.now() - startedAt < BAKE_BUSY_MS) {
+      this.renderer.sheet.bake(BAKE_PLAY_MS);
+      this.sound.bake(SOUND_BAKE_PLAY_MS);
+    }
     this.perfView.measure(
       now, elapsed, performance.now() - startedAt, this.world.enemyCount, this.renderer.visibleEnemies
     );
@@ -387,6 +427,9 @@ export class Game {
     this.overAt = performance.now();
     this.releaseInput();
     this.clearNotices();
+    this.pauseView.showButton(false);
+    this.sound.setMode(MODE_OVER);
+    this.sound.cue('gameOver');
     this.resultView.show(this.world, this.best);
   }
 
@@ -403,6 +446,7 @@ export class Game {
   restart() {
     if (this.state === STATE_OVER && performance.now() - this.overAt < RESTART_GUARD_MS) return;
     this.startRun(0);
+    this.sound.cue('button');
   }
 
   /** loadTarget이 0이면 일반 모드, 아니면 그 수를 유지하는 부하 시험 */
@@ -420,7 +464,9 @@ export class Game {
     this.hurtEl.style.opacity = '0';
     this.state = STATE_PLAYING;
     this.resultView.hide();
-    this.pauseEl.hidden = true;
+    this.pauseView.show(false);
+    this.pauseView.showButton(true);
+    this.sound.restart();
     this.perfView.showLoad(loadTarget);
     if (document.activeElement && this.root.contains(document.activeElement)) document.activeElement.blur();
     this.perfView.reset();
@@ -430,15 +476,17 @@ export class Game {
     this.releaseInput();
     if (this.state !== STATE_PLAYING) return;
     this.state = STATE_PAUSED;
-    this.pauseEl.hidden = false;
+    this.pauseView.show(true);
+    this.sound.setMode(MODE_PAUSED);
   }
 
   resume() {
     if (this.state !== STATE_PAUSED) return;
     this.state = STATE_PLAYING;
     this.lastFrame = 0;           // 멈춰 있던 시간은 계산하지 않는다
-    this.pauseEl.hidden = true;
-    this.pauseEl.blur();
+    this.pauseView.show(false);
+    if (document.activeElement && this.root.contains(document.activeElement)) document.activeElement.blur();
+    this.sound.setMode(MODE_PLAY);
     this.perfView.reset();
   }
 
@@ -447,6 +495,13 @@ export class Game {
   /** 시간을 멈추고 고르는 중인지. 이때는 창을 벗어나도 따로 일시정지하지 않는다 */
   get isChoosing() {
     return CHOOSING_STATES.includes(this.state);
+  }
+
+  /** 지금 상태에 맞는 소리의 결 */
+  get soundMode() {
+    if (this.state === STATE_PAUSED) return MODE_PAUSED;
+    if (this.state === STATE_OVER) return MODE_OVER;
+    return this.isChoosing ? MODE_CHOOSE : MODE_PLAY;
   }
 
   closeChoices() {
@@ -467,6 +522,11 @@ export class Game {
     this.releaseInput();
     this.accumulator = 0;
     this.state = state;
+    this.pauseView.showButton(false);
+    this.sound.setMode(MODE_CHOOSE);
+    // 진화는 상자를 열었을 때, 상점은 상인을 만났을 때의 소리다
+    if (state === STATE_EVOLVE) this.sound.cue('chest');
+    else if (state === STATE_SHOP) this.sound.cue('shopOpen');
     Object.entries(this.choiceViews).forEach(([name, view]) => {
       if (name !== state) view.close();
     });
@@ -488,6 +548,7 @@ export class Game {
   rerollCards() {
     const { world } = this;
     if (this.state !== STATE_LEVEL_UP || !world.rerollCards()) return;
+    this.sound.cue('reroll');
     this.renderer.sheet.prefer(world.growth.cards);
     this.levelUpView.refresh(world.growth, this.usesKeys);
   }
@@ -496,6 +557,7 @@ export class Game {
     if (this.state !== STATE_LEVEL_UP) return;
     const id = this.world.growth.cards[index];
     if (!this.world.takeCard(index)) return;
+    this.sound.cue('card');
     this.renderer.sheet.ready(id);
     this.continueRun();
   }
@@ -504,6 +566,7 @@ export class Game {
     if (this.state !== STATE_EVOLVE) return;
     const id = this.world.growth.evolvable[index];
     if (!this.world.evolve(id)) return;
+    this.sound.cue('card');
     this.renderer.sheet.ready(id, true);
     this.continueRun();
   }
@@ -512,6 +575,7 @@ export class Game {
     if (this.state !== STATE_PET) return;
     const id = this.world.pets.choices[index];
     if (!this.world.takePet(index)) return;
+    this.sound.cue('card');
     this.renderer.sheet.ready(id);
     this.continueRun();
   }
@@ -521,6 +585,7 @@ export class Game {
     if (this.state !== STATE_SHOP) return;
     const { id } = ULTIMATES[index];
     if (!this.world.buyUltimate(id)) return;
+    this.sound.cue('buy');
     this.renderer.sheet.ready(id);
     this.hudView.update(this.world);
     this.shopView.refresh(this.world.ultimates, index, this.usesKeys);
@@ -529,12 +594,14 @@ export class Game {
   closeShop() {
     if (this.state !== STATE_SHOP) return;
     this.world.closeShop();
+    this.sound.cue('shopClose');
     this.continueRun();
   }
 
   /** 찍은 뒤에도 화면은 열어 둔다. 이어서 찍거나 모아 두고 나간다 */
   pickBranch(branch) {
     if (this.state !== STATE_TREE || !this.world.pickBranch(branch)) return;
+    this.sound.cue('tree');
     this.hudView.update(this.world);
     this.treeView.refresh(this.world.tree, branch, this.usesKeys);
   }
@@ -542,6 +609,7 @@ export class Game {
   closeTree() {
     if (this.state !== STATE_TREE) return;
     this.world.closeTree();
+    this.sound.cue('button');
     this.continueRun();
   }
 
@@ -552,6 +620,8 @@ export class Game {
     this.closeChoices();
     this.releaseInput();
     this.state = STATE_PLAYING;
+    this.pauseView.showButton(true);
+    this.sound.setMode(MODE_PLAY);
     this.lastFrame = 0;           // 고르는 동안 흐른 시간은 계산하지 않는다
     this.perfView.reset();
     this.explainUltimate();
@@ -570,7 +640,10 @@ export class Game {
     const { world } = this;
     if (this.state !== STATE_PLAYING || world.ultimates.held[slot] < 0) return;
     if (world.useUltimate(slot)) this.ultimateView.update(world.ultimates);
-    else this.popView.show('아직 쓰는 중이에요', ''); // 같은 것이 아직 한창이라 쓰지 않았다
+    else { // 같은 것이 아직 한창이라 쓰지 않았다
+      this.popView.show('아직 쓰는 중이에요', '');
+      this.sound.cue('denied');
+    }
   }
 
   toggleLoad(count) {
@@ -587,14 +660,34 @@ export class Game {
     this.world.setInput(...this.controls.direction);
   }
 
+  /* ────────────── 소리 ────────────── */
+
+  wakeSound() {
+    // 창으로 돌아왔다는 알림 없이 조작이 먼저 올 수도 있다
+    if (!document.hidden) this.sound.setAway(false);
+    this.sound.wake();
+  }
+
+  /** M 키: 효과음과 음악을 한꺼번에 끄고 켠다 */
+  toggleAllSound() {
+    const isOn = this.sound.toggleAll();
+    this.pauseView.showSound(this.sound.settings);
+    if (this.state === STATE_PLAYING) this.popView.show(isOn ? '소리 켬' : '소리 끔', '');
+  }
+
   /** 스페이스는 일시정지를 푼다. 그 밖에는 페이지가 스크롤되지 않게 막기만 한다 */
   handleSpace(e) {
     if (this.state === STATE_OVER) return; // 결과 화면에서는 '다시 시작' 버튼을 누르는 키로 둔다
+    if (this.pauseView.owns(e.target)) return; // 초점이 있는 버튼을 누르는 키로 둔다
     e.preventDefault();
     if (!e.repeat) this.resume();
   }
 
   handleKeyDown(e) {
+    if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (!e.repeat) this.toggleAllSound();
+      return;
+    }
     if (this.isChoosing) {
       this.usesKeys = true;
       this.usesTouch = false;
@@ -629,9 +722,15 @@ export class Game {
 
   handleBlur() {
     this.pause();
+    this.sound.setAway(true);
+  }
+
+  handleFocus() {
+    this.sound.setAway(false);
   }
 
   handleVisibility() {
+    this.sound.setAway(Boolean(document.hidden));
     if (!document.hidden) return;
     this.pause();
     this.recordRun();             // 휴대폰에서는 화면을 벗어난 채로 창이 사라질 수 있다

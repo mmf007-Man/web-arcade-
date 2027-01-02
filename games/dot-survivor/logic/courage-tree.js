@@ -15,7 +15,7 @@ import {
   FRENZY_TIME, FRENZY_SPEED, NEAR_DAMAGE, NEAR_REACH, RUSH_TIME, RUSH_SPEED, LAST_HP, LAST_POWER, HERO_BODY
 } from './courage-powers.js';
 
-export const STEP_COSTS = [2, 4, 6];  // 단계마다 드는 용기
+export const STEP_COSTS = [3, 6, 10];  // 단계마다 드는 용기
 export const STEP_COUNT = STEP_COSTS.length;
 
 const BODY_COUNT = { 0.5: '반', 4: '네' };

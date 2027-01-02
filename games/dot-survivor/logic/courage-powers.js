@@ -48,7 +48,7 @@ export const FRENZY_TIME = 5;
 export const FRENZY_SPEED = 0.3;
 
 // 용맹
-export const NEAR_DAMAGE = 0.2;
+export const NEAR_DAMAGE = 0.3;
 export const NEAR_REACH = 40;     // 주인공의 가운데에서 적의 몸까지. 1레벨 도끼가 닿는 끝과 같다
 export const RUSH_TIME = 1;
 export const RUSH_SPEED = 0.2;

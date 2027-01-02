@@ -24,9 +24,9 @@ export const METEOR_HOP_TIME = 0.42;          // 튀어 올라 다시 떨어지�
 export const LIGHT_RADIUS = 9;    // 별빛 하나의 크기. 주인공의 몸이 닿으면 밟은 것이다
 export const LIGHT_TIME = 3.5;
 export const MAX_LIGHTS = 10;     // 넘치면 가장 오래된 것부터 사라진다
-const DAMAGE = 14;
+const DAMAGE = 18;
 const INTERVAL = 1.3;
-const PICKS = 4;                  // 무작위로 이만큼 뽑아 가장 가까운 적을 노린다. 클수록 곁의 적에게 몰린다
+const PICKS = 12;                 // 무작위로 이만큼 뽑아 가장 가까운 적을 노린다. 클수록 곁의 적에게 몰린다
 const STAGGER = 0.09;             // 여러 개가 잇달아 떨어지는 간격
 const HOP_RANGE = 80;             // 튀어 오른 별이 다음 적을 찾는 거리
 const PUSH = 120;
@@ -213,7 +213,7 @@ export const meteor = {
       `남은 별빛을 밟으면 체력 ${LIGHT_HEAL} 회복 (1초에 ${LIGHT_HEAL_LIMIT}까지)`
     ],
     stats: {
-      damage: 17, interval: 0.9, amount: 5, shape: 2, hops: 1, heal: LIGHT_HEAL, healLimit: LIGHT_HEAL_LIMIT,
+      damage: 22, interval: 0.9, amount: 5, shape: 2, hops: 1, heal: LIGHT_HEAL, healLimit: LIGHT_HEAL_LIMIT,
       bossFactor: 0.9
     }
   }

@@ -81,13 +81,17 @@ function nightName(night) {
 }
 
 export class EventPlayer {
-  /** onHurt는 주인공이 체력을 잃었을 때, onPetAct(x, y, 번호)는 펫이 행동했을 때 부른다 */
-  constructor({ world, shards, noticeView, popView, trialView, onHurt, onPetAct }) {
+  /**
+   * onHurt는 주인공이 체력을 잃었을 때, onPetAct(x, y, 번호)는 펫이 행동했을 때 부른다.
+   * sound(sound/game-sound.js)는 사건마다 효과음을 낸다. 없어도 된다
+   */
+  constructor({ world, shards, noticeView, popView, trialView, sound, onHurt, onPetAct }) {
     this.world = world;
     this.shards = shards;
     this.noticeView = noticeView;
     this.popView = popView;
     this.trialView = trialView;
+    this.sound = sound;
     this.onHurt = onHurt;
     this.onPetAct = onPetAct;
     this.grown = [];              // 이번에 자란 펫의 번호. 알림을 하나로 묶는다
@@ -118,6 +122,7 @@ export class EventPlayer {
   }
 
   _play(type, x, y, kind) {
+    this.sound?.event(type, kind, x);
     const show = this.handlers[type];
     if (show) show(x, y, kind);
   }
@@ -232,6 +237,7 @@ export class EventPlayer {
     const isSeen = this.isShopSeen;
     this.isShopSeen = false;
     if (isSeen) return;
+    this.sound?.cue('merchant');
     const { isFull } = this.world.ultimates;
     const sub = isFull ? '필살기 두 칸이 가득 찼어요' : '별가루를 모으면 필살기를 살 수 있어요';
     this.noticeView.push(`별 상인이 용기 ${GIFT_COURAGE}을 주고 갔어요`, 'good', sub);
@@ -256,7 +262,10 @@ export class EventPlayer {
     const isBest = this.bestWave > 1 && wave > this.bestWave && !this.isBestNoticed;
     if (isBest) this.isBestNoticed = true;
     const text = isBest ? `최고 기록! 웨이브 ${wave}` : `웨이브 ${wave}`;
-    if (wave % WAVES_PER_NIGHT === 1) noticeView.push(`${nightName(night - 1)}을 넘겼어요!`, 'night', text);
+    const isNewNight = wave % WAVES_PER_NIGHT === 1;
+    this.sound?.cue(isNewNight ? 'night' : 'wave');
+    if (isBest) this.sound?.cue('record', { delay: isNewNight ? 1.2 : 0.4 });
+    if (isNewNight) noticeView.push(`${nightName(night - 1)}을 넘겼어요!`, 'night', text);
     else if (isBest) noticeView.push(text, 'good');
     else if (!world.bosses.isTonight) noticeView.push(text); // 보스가 나왔으면 보스 알림에 함께 적는다
   }

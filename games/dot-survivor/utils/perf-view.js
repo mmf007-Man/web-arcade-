@@ -1,5 +1,7 @@
 /**
  * 도트 서바이벌 - 성능 표시와 부하 시험 버튼
+ *
+ * 성능 창을 여닫는 버튼(#ds-perf-btn)은 일시정지 화면(pause-view.js)에 있다.
  */
 
 const INTERVAL_MS = 500;          // 표시를 고치는 간격
@@ -10,7 +12,6 @@ export function perfHtml(loadLevels) {
     .map((n) => `<button type="button" class="ds-load-btn" data-load="${n}" aria-pressed="false">${n}</button>`)
     .join('');
   return `
-    <button type="button" class="ds-perf-btn" id="ds-perf-btn" aria-expanded="false">성능</button>
     <div class="ds-perf" id="ds-perf" hidden>
       <div class="ds-perf-row"><span>FPS</span><b id="ds-fps">-</b></div>
       <div class="ds-perf-row"><span>처리 평균</span><b id="ds-avg">-</b></div>
